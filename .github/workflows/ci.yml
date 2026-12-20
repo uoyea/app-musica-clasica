@@ -2,63 +2,82 @@ name: CI
 
 on:
   push:
+    branches: [main]
   pull_request:
+    branches: [main]
 
+# Mínimo privilegio: solo lectura del repo.
 permissions:
   contents: read
 
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
+# Las actions van fijadas por SHA, porque una etiqueta se puede mover. Dependabot las actualiza.
 jobs:
-  calidad:
-    name: Lint, tipos y tests unitarios
+  quality:
+    name: Lint, tipos, tests unitarios y build
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v7
-      - uses: pnpm/action-setup@v6
-      - uses: actions/setup-node@v7
+      - &checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - &pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - &node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .node-version
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm preparar
+      - run: pnpm run setup
       - run: pnpm lint
-      - run: pnpm tipos
+      - run: pnpm format:check
+      - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm build
 
-  integracion:
-    name: Tests de integración (PostgreSQL real)
+  integration:
+    name: Integración con PostgreSQL real y cobertura
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v7
-      - uses: pnpm/action-setup@v6
-      - uses: actions/setup-node@v7
-        with:
-          node-version-file: .node-version
-          cache: pnpm
+      - *checkout
+      - *pnpm
+      - *node
       - run: pnpm install --frozen-lockfile
-      - run: pnpm preparar
-      - run: pnpm test:integracion
+      - run: pnpm run setup
+      # Unitarios e integración juntos: la cobertura suma los dos.
+      - run: pnpm test:cov
 
   e2e:
-    name: Tests E2E (móvil y escritorio)
+    name: E2E (Android, iPhone y escritorio)
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v7
-      - uses: pnpm/action-setup@v6
-      - uses: actions/setup-node@v7
-        with:
-          node-version-file: .node-version
-          cache: pnpm
+      - *checkout
+      - *pnpm
+      - *node
       - run: pnpm install --frozen-lockfile
-      - run: pnpm preparar
-      - run: pnpm --filter web exec playwright install --with-deps chromium
+      - run: pnpm run setup
+      - run: pnpm --filter web exec playwright install --with-deps chromium webkit
       - run: pnpm test:e2e
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
         with:
-          name: resultados-e2e
+          name: e2e-results
           path: apps/web/test-results
+          retention-days: 7
+
+  audit:
+    name: Auditoría de dependencias
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - *checkout
+      - *pnpm
+      - *node
+      - run: pnpm audit --audit-level high
