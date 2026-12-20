@@ -1,0 +1,23 @@
+name: app-musica-clasica
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?falta en .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?falta en .env}
+      POSTGRES_DB: ${POSTGRES_DB:?falta en .env}
+    ports:
+      # Solo accesible desde este equipo.
+      - "127.0.0.1:${POSTGRES_PORT:-5434}:5432"
+    volumes:
+      - postgres-datos:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  postgres-datos:

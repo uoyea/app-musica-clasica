@@ -1,0 +1,14 @@
+packages:
+  - apps/*
+  - packages/*
+
+# Solo se permite ejecutar scripts de instalación a lo que lo necesita (motor de migraciones de Prisma).
+allowBuilds:
+  "@prisma/engines": true
+  prisma: true
+  "@parcel/watcher": false
+  "@scarf/scarf": false
+  "@swc/core": false
+  cpu-features: false
+  protobufjs: false
+  ssh2: false

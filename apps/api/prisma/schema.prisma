@@ -1,0 +1,9 @@
+// Los modelos se añaden con cada funcionalidad, a partir de su spec.
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}

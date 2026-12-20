@@ -1,0 +1,7 @@
+pnpm-lock.yaml
+dist
+.next
+apps/api/src/generated
+test-results
+playwright-report
+next-env.d.ts

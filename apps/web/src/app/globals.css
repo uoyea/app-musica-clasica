@@ -1,0 +1,15 @@
+@import "tailwindcss";
+
+/* Paleta aprobada "sala de conciertos". Las fuentes están por decidir. */
+@theme {
+  --color-papel: #f5efe3;
+  --color-tinta: #1c1b22;
+  --color-granate: #8a1e2c;
+  --color-dorado: #d9a84e;
+  --color-gris: #5e5a55;
+  --color-linea: #ddd3c2;
+}
+
+body {
+  @apply bg-papel text-tinta antialiased dark:bg-tinta dark:text-papel;
+}

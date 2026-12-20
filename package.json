@@ -1,0 +1,35 @@
+{
+  "name": "app-musica-clasica",
+  "private": true,
+  "version": "0.0.0",
+  "license": "UNLICENSED",
+  "type": "module",
+  "packageManager": "pnpm@12.21.0",
+  "engines": {
+    "node": ">=26"
+  },
+  "scripts": {
+    "preparar": "pnpm --filter \"./packages/*\" build && pnpm --filter api prisma:generate",
+    "dev": "pnpm preparar && pnpm -r --parallel dev",
+    "build": "pnpm preparar && pnpm --filter \"./apps/*\" build",
+    "lint": "eslint . && pnpm --filter web lint && prettier --check .",
+    "formato": "prettier --write .",
+    "tipos": "pnpm -r --parallel tipos",
+    "test": "pnpm -r --parallel test",
+    "test:integracion": "pnpm --filter api test:integracion",
+    "test:e2e": "pnpm --filter web test:e2e",
+    "db:arriba": "docker compose up -d --wait",
+    "db:abajo": "docker compose down",
+    "db:migrar": "pnpm --filter api prisma:migrar"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "@types/node": "^26.6.12",
+    "eslint": "^9.39.5",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.3",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.76.0",
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "Inicio": {
+    "descripcion": "Escucha activa de música clásica",
+    "enConstruccion": "Estamos preparando la sala."
+  },
+  "SinConexion": {
+    "titulo": "Sin conexión",
+    "texto": "Comprueba tu conexión a internet y vuelve a intentarlo.",
+    "reintentar": "Reintentar"
+  }
+}
