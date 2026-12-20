@@ -9,18 +9,20 @@
     "node": ">=26"
   },
   "scripts": {
-    "preparar": "pnpm --filter \"./packages/*\" build && pnpm --filter api prisma:generate",
-    "dev": "pnpm preparar && pnpm -r --parallel dev",
-    "build": "pnpm preparar && pnpm --filter \"./apps/*\" build",
-    "lint": "eslint . && pnpm --filter web lint && prettier --check .",
-    "formato": "prettier --write .",
-    "tipos": "pnpm -r --parallel tipos",
+    "setup": "pnpm --filter \"./packages/*\" build && pnpm --filter api prisma:generate",
+    "dev": "pnpm run setup && pnpm -r --parallel dev",
+    "build": "pnpm run setup && pnpm --filter \"./apps/*\" build",
+    "lint": "eslint . && pnpm --filter web lint",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "pnpm -r --parallel typecheck",
     "test": "pnpm -r --parallel test",
-    "test:integracion": "pnpm --filter api test:integracion",
+    "test:integration": "pnpm --filter api test:integration",
+    "test:cov": "pnpm --filter api test:cov",
     "test:e2e": "pnpm --filter web test:e2e",
-    "db:arriba": "docker compose up -d --wait",
-    "db:abajo": "docker compose down",
-    "db:migrar": "pnpm --filter api prisma:migrar"
+    "db:up": "docker compose up -d --wait",
+    "db:down": "docker compose down",
+    "db:migrate": "pnpm --filter api prisma:migrate"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",

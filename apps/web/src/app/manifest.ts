@@ -1,23 +1,23 @@
-import { IDIOMA_POR_DEFECTO } from "@musica/esquemas";
+import { DEFAULT_LOCALE } from "@music/schemas";
 import type { MetadataRoute } from "next";
-import { COLORES, NOMBRE_APP, NOMBRE_CORTO } from "@/config/marca";
+import { COLORS, APP_NAME, APP_SHORT_NAME } from "@/config/brand";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: "/",
-    name: NOMBRE_APP[IDIOMA_POR_DEFECTO],
-    short_name: NOMBRE_CORTO,
-    lang: IDIOMA_POR_DEFECTO,
+    name: APP_NAME[DEFAULT_LOCALE],
+    short_name: APP_SHORT_NAME,
+    lang: DEFAULT_LOCALE,
     start_url: "/",
     scope: "/",
     display: "standalone",
-    background_color: COLORES.papel,
-    theme_color: COLORES.granate,
+    background_color: COLORS.paper,
+    theme_color: COLORS.burgundy,
     icons: [
-      { src: "/iconos/icono-192.png", sizes: "192x192", type: "image/png" },
-      { src: "/iconos/icono-512.png", sizes: "512x512", type: "image/png" },
+      { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+      { src: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
       {
-        src: "/iconos/icono-512-maskable.png",
+        src: "/icons/icon-512-maskable.png",
         sizes: "512x512",
         type: "image/png",
         purpose: "maskable",

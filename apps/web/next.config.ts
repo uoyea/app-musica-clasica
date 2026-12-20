@@ -16,4 +16,4 @@ const config: NextConfig = {
   },
 };
 
-export default createNextIntlPlugin("./src/i18n/peticion.ts")(config);
+export default createNextIntlPlugin("./src/i18n/request.ts")(config);

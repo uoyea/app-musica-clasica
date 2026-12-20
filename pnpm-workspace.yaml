@@ -12,3 +12,8 @@ allowBuilds:
   cpu-features: false
   protobufjs: false
   ssh2: false
+
+# Solo para dependencias transitivas con vulnerabilidades. Se quitan cuando el paquete las actualice.
+overrides:
+  # GHSA-7589-6fvf-x4pw (ReDoS, alta): @prisma/config 7.10.1 fija una versión afectada (ADR 0002).
+  "@prisma/config>effect": ^3.22.4

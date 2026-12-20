@@ -8,12 +8,13 @@
     "build": "next build",
     "start": "next start --port 3000",
     "lint": "eslint .",
-    "tipos": "next typegen && tsc --noEmit",
+    "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "test:e2e:install": "playwright install chromium webkit"
   },
   "dependencies": {
-    "@musica/esquemas": "workspace:*",
+    "@music/schemas": "workspace:*",
     "next": "^16.5.3",
     "next-intl": "^4.17.4",
     "react": "^19.3.1",

@@ -1,8 +1,8 @@
 import createMiddleware from "next-intl/middleware";
-import { rutas } from "./i18n/rutas";
+import { routing } from "./i18n/routing";
 
 // Envía "/" al idioma del navegador: /es o /ca.
-export default createMiddleware(rutas);
+export default createMiddleware(routing);
 
 export const config = {
   // Todo menos los archivos internos de Next.js y los que llevan extensión.

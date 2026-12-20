@@ -1,11 +1,11 @@
 {
-  "Inicio": {
-    "descripcion": "Escolta activa de música clàssica",
-    "enConstruccion": "Estem preparant la sala."
+  "Home": {
+    "description": "Escolta activa de música clàssica",
+    "underConstruction": "Estem preparant la sala."
   },
-  "SinConexion": {
-    "titulo": "Sense connexió",
-    "texto": "Comprova la connexió a internet i torna-ho a provar.",
-    "reintentar": "Torna-ho a provar"
+  "Offline": {
+    "title": "Sense connexió",
+    "text": "Comprova la connexió a internet i torna-ho a provar.",
+    "retry": "Torna-ho a provar"
   }
 }

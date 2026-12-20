@@ -7,14 +7,15 @@
     "build": "nest build",
     "dev": "nest start --watch",
     "start": "node dist/main.js",
-    "tipos": "tsc --noEmit",
-    "test": "vitest run --project unitarios",
-    "test:integracion": "vitest run --project integracion",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --project unit",
+    "test:integration": "vitest run --project integration",
+    "test:cov": "vitest run --coverage",
     "prisma:generate": "prisma generate",
-    "prisma:migrar": "prisma migrate deploy"
+    "prisma:migrate": "prisma migrate deploy"
   },
   "dependencies": {
-    "@musica/esquemas": "workspace:*",
+    "@music/schemas": "workspace:*",
     "@nestjs/common": "^12.7.3",
     "@nestjs/config": "^12.1.1",
     "@nestjs/core": "^12.7.3",
@@ -31,6 +32,7 @@
     "@nestjs/testing": "^12.7.3",
     "@testcontainers/postgresql": "^12.2.3",
     "@types/supertest": "^7.2.1",
+    "@vitest/coverage-v8": "^5.1.2",
     "prisma": "^7.10.1",
     "supertest": "^7.3.2"
   }

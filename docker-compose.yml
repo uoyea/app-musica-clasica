@@ -12,7 +12,7 @@ services:
       # Solo accesible desde este equipo.
       - "127.0.0.1:${POSTGRES_PORT:-5434}:5432"
     volumes:
-      - postgres-datos:/var/lib/postgresql/data
+      - postgres-data:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
       interval: 3s
@@ -20,4 +20,4 @@ services:
       retries: 20
 
 volumes:
-  postgres-datos:
+  postgres-data:
