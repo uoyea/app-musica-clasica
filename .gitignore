@@ -8,6 +8,8 @@ playwright-report/
 *.tsbuildinfo
 next-env.d.ts
 apps/api/src/generated/
+# Lo genera "next dev" para sus avisos de actualización
+apps/web/AGENTS.md
 
 # Secretos: nunca se suben
 .env
