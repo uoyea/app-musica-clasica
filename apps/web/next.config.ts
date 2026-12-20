@@ -4,6 +4,8 @@ import createNextIntlPlugin from "next-intl/plugin";
 
 const config: NextConfig = {
   poweredByHeader: false,
+  // Sin esto, "next dev" crea un AGENTS.md en la carpeta.
+  agentRules: false,
   turbopack: { root: fileURLToPath(new URL("../..", import.meta.url)) },
   async headers() {
     return [
