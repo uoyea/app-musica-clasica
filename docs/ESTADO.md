@@ -15,7 +15,7 @@ Todavía no hay ninguna funcionalidad.
 
 ## Siguiente
 
-1. Escribir y aprobar las specs del resto del MVP, una a una, antes de programar: F-10 a F-13, F-15 y F-16. En curso: F-10 (diario de escucha).
+1. Escribir y aprobar las specs del resto del MVP, una a una, antes de programar: F-10 a F-13, F-15 y F-16. En curso: [F-10](../specs/F-10.md) (diario de escucha), en borrador.
 2. Implementar F-01, con los textos de Privacidad y Condiciones, y después F-18.
 3. Instalar Ollama y escribir su guía.
 
