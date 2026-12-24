@@ -53,7 +53,7 @@ El título en cada idioma sale de la primera opción que exista:
 
 ### Retratos
 
-- El retrato de cada compositor es el que indica Wikidata, descargado de Wikimedia Commons en un tamaño reducido, de unos 500 píxeles de ancho. Hoy lo cumplen al menos 235 de los 250.
+- El retrato de cada compositor es el que indica Wikidata, descargado de Wikimedia Commons en un tamaño reducido, de unos 500 píxeles de ancho. Hoy tienen uno con licencia válida al menos 235 de los 250.
 - Solo entran imágenes de dominio público o con una licencia que permita el uso comercial: CC0, CC BY o CC BY-SA (RN-23). Cualquier otra, o una imagen sin licencia clara, se descarta.
 - De cada retrato se guarda el autor, la licencia, el enlace a la licencia y el enlace al original. La app muestra ese crédito junto a la imagen.
 - **Revisión a mano:** una imagen de dominio público de un compositor muerto en 1900 o después, vivo o sin fecha de muerte conocida no se usa hasta que alguien la aprueba en la lista de retratos del repositorio. Puede ser de dominio público en Estados Unidos y no en España.

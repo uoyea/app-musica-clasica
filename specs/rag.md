@@ -140,7 +140,7 @@ Pendientes de aprobar con esta spec.
 | --------------------------- | ------------------------------------------ | ---------- |
 | `@huggingface/transformers` | Ejecutar el modelo de embeddings en la API | Apache 2.0 |
 
-Trae consigo `onnxruntime-node` (MIT), que ocupa unos 300 MB instalado. Antes de darla por buena hay que comprobar que funciona con Node 26 y medir su consumo de memoria.
+Trae consigo `onnxruntime-node` (MIT), que ocupa unos 300 MB instalado, `onnxruntime-web` (MIT), en una versión preliminar que no usamos, y `sharp` (Apache 2.0). `onnxruntime-node` ejecuta un script al instalarse, que hay que revisar antes de permitirlo en pnpm. Antes de darla por buena hay que comprobar que funciona con Node 26 y medir su consumo de memoria.
 
 ## Dudas abiertas
 
