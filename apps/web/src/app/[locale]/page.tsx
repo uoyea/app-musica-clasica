@@ -7,19 +7,16 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   setRequestLocale(locale);
   const t = await getTranslations("Home");
   return (
-    <main className="mx-auto flex min-h-dvh max-w-xl flex-col items-center justify-center gap-6 px-6 text-center">
+    <main className="mx-auto flex max-w-xl flex-1 flex-col items-center justify-center gap-6 px-6 py-12 text-center">
       <h1>
-        <picture>
-          <source srcSet="/icons/logo-stacked-dark.svg" media="(prefers-color-scheme: dark)" />
-          <img
-            src="/icons/logo-stacked-light.svg"
-            alt={APP_NAME[locale]}
-            className="w-64 sm:w-80"
-          />
-        </picture>
+        <span className="sr-only">{APP_NAME[locale]}</span>
+        {/* eslint-disable @next/next/no-img-element -- son SVG */}
+        <img src="/icons/logo-stacked-light.svg" alt="" className="w-64 sm:w-80 dark:hidden" />
+        <img src="/icons/logo-stacked-dark.svg" alt="" className="hidden w-64 sm:w-80 dark:block" />
+        {/* eslint-enable @next/next/no-img-element */}
       </h1>
       <p className="text-lg">{t("description")}</p>
-      <p className="text-muted dark:text-line">{t("underConstruction")}</p>
+      <p className="text-soft">{t("underConstruction")}</p>
     </main>
   );
 }

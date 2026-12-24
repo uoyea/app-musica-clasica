@@ -1,15 +1,102 @@
 @import "tailwindcss";
 
-/* Paleta aprobada "sala de conciertos". Las fuentes están por decidir. */
+/* Paleta aprobada "sala de conciertos". Las fuentes están por decidir: se cambian solo aquí. */
 @theme {
   --color-paper: #f5efe3;
   --color-ink: #1c1b22;
   --color-burgundy: #8a1e2c;
   --color-gold: #d9a84e;
-  --color-muted: #5e5a55;
-  --color-line: #ddd3c2;
+
+  --font-display: Georgia, "Times New Roman", serif;
+  --font-body: system-ui, sans-serif;
+}
+
+/* Colores por función, que cambian con el tema. Los componentes usan estos. */
+@theme inline {
+  --color-page: var(--page);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-text: var(--text);
+  --color-soft: var(--soft);
+  --color-line: var(--line);
+  --color-control: var(--control);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-tint: var(--tint);
+  --color-alert: var(--alert);
+  --color-alert-line: var(--alert-line);
+}
+
+:root {
+  color-scheme: light;
+  --page: #f5efe3;
+  --surface: #fbf8f1;
+  --raised: #ffffff;
+  --text: #1c1b22;
+  --soft: #5e5a55;
+  --line: #ddd3c2;
+  --control: #c9beab;
+  --accent: #8a1e2c;
+  --on-accent: #f5efe3;
+  --tint: rgb(138 30 44 / 0.08);
+  --alert: #f6e3e1;
+  --alert-line: #e2b9b4;
+}
+
+/* El tema sigue al dispositivo, salvo que la persona elija uno (data-theme). */
+:root {
+  @variant dark {
+    color-scheme: dark;
+    --page: #1c1b22;
+    --surface: #26252d;
+    --raised: #2e2d36;
+    --text: #f5efe3;
+    --soft: #b9b3a8;
+    --line: #3a3842;
+    --control: #5a5764;
+    --accent: #d9a84e;
+    --on-accent: #1c1b22;
+    --tint: rgb(217 168 78 / 0.14);
+    --alert: #3b2529;
+    --alert-line: #6d3a42;
+  }
+}
+
+@custom-variant dark {
+  @media (prefers-color-scheme: dark) {
+    &:where(:not([data-theme="light"], [data-theme="light"] *)) {
+      @slot;
+    }
+  }
+  &:where([data-theme="dark"], [data-theme="dark"] *) {
+    @slot;
+  }
 }
 
 body {
-  @apply bg-paper text-ink antialiased dark:bg-ink dark:text-paper;
+  @apply bg-page font-body text-text flex min-h-dvh flex-col antialiased;
+}
+
+@utility eyebrow {
+  @apply text-accent text-xs font-semibold tracking-[0.14em] uppercase;
+}
+
+@utility focus-ring {
+  @apply focus-visible:outline-accent focus-visible:outline-2 focus-visible:outline-offset-2;
+}
+
+@utility btn {
+  @apply focus-ring inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-full px-6 font-semibold transition disabled:cursor-not-allowed;
+}
+
+@utility btn-primary {
+  @apply btn bg-accent text-on-accent disabled:bg-line disabled:text-soft hover:brightness-110 disabled:hover:brightness-100;
+}
+
+@utility btn-outline {
+  @apply btn border-control hover:bg-tint border;
+}
+
+@utility link {
+  @apply text-accent focus-ring rounded-sm underline underline-offset-2;
 }

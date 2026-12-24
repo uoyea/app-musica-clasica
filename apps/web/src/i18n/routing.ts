@@ -1,8 +1,20 @@
-import { DEFAULT_LOCALE, LOCALES } from "@music/schemas";
+import { DEFAULT_LOCALE, LOCALES, PAGE_PATHS } from "@music/schemas";
 import { defineRouting } from "next-intl/routing";
 
 export const routing = defineRouting({
   locales: LOCALES,
   defaultLocale: DEFAULT_LOCALE,
   localePrefix: "always",
+  // Abrir un enlace a otro idioma no cambia el de la persona: solo cuenta elegirlo (F-19).
+  // La cookie la escribe el selector y la lee src/proxy.ts.
+  localeCookie: false,
+  // La carpeta de cada página va en inglés; su dirección pública, en cada idioma.
+  pathnames: {
+    "/": "/",
+    "/sign-in": PAGE_PATHS.signIn,
+    "/onboarding": PAGE_PATHS.onboarding,
+    "/profile": PAGE_PATHS.profile,
+    "/privacy": PAGE_PATHS.privacy,
+    "/terms": PAGE_PATHS.terms,
+  },
 });
