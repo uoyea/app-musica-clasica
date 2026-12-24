@@ -4,7 +4,7 @@
 
 ## Objetivo
 
-Que la app conozca desde el primer día miles de obras y sus compositores, con títulos en castellano y catalán, para que casi cualquier búsqueda encuentre la obra al momento.
+Que la app conozca desde el primer día miles de obras y sus compositores, con títulos en castellano y catalán y el retrato de los compositores, para que casi cualquier búsqueda encuentre la obra al momento.
 
 Es un trabajo interno, sin pantallas. No tiene número propio: es la base de F-02 (búsqueda), F-03 (ficha) y F-22 (lotes).
 
@@ -12,7 +12,7 @@ Es un trabajo interno, sin pantallas. No tiene número propio: es la base de F-0
 
 Son dos comandos, que lanza quien mantiene la app:
 
-1. `pnpm catalog:refresh` descarga los datos de Open Opus y Wikidata y los guarda en una copia dentro del repositorio. Solo se usa para crear la copia o renovarla.
+1. `pnpm catalog:refresh` descarga los datos de Open Opus y Wikidata, y los retratos de Wikimedia Commons, y los guarda en una copia dentro del repositorio. Solo se usa para crear la copia o renovarla.
 2. `pnpm catalog:import` lee esa copia y la guarda en PostgreSQL, sin conectarse a internet. Se lanza una vez en cada entorno, y otra cuando la copia cambia.
 
 Al terminar, cada comando muestra un resumen: añadidos, actualizados, sin cambios y descartados, con el motivo de cada descarte.
@@ -51,6 +51,17 @@ El título en cada idioma sale de la primera opción que exista:
 - Los nombres de los compositores siguen los pasos 1 y 3.
 - Si un Admin corrige un título, las cargas siguientes lo respetan. La pantalla para corregirlos no es de esta spec.
 
+### Retratos
+
+- El retrato de cada compositor es el que indica Wikidata, descargado de Wikimedia Commons en un tamaño reducido, de unos 500 píxeles de ancho. Hoy lo tienen al menos 236 de los 250.
+- Solo entran imágenes de dominio público o con una licencia que permita el uso comercial: CC0, CC BY, CC BY-SA o la que solo pide citar al autor. Cualquier otra, o una imagen sin licencia clara, se descarta.
+- De cada retrato se guarda el autor, la licencia, el enlace a la licencia y el enlace al original. La app muestra ese crédito junto a la imagen.
+- **Revisión a mano:** una imagen de dominio público de un compositor muerto en 1900 o después, vivo o sin fecha de muerte conocida no se usa hasta que alguien la aprueba en la lista de retratos del repositorio. Puede ser de dominio público en Estados Unidos y no en España.
+- Sin retrato, o mientras está pendiente de revisar, se muestran las iniciales.
+- Los retratos los sirve la propia app: el navegador del visitante nunca se conecta a Wikimedia.
+- Se comprueba que cada archivo descargado es de verdad una imagen JPEG, PNG o WebP y que no pasa de 1 MB.
+- En la lista se puede cambiar o quitar el retrato de un compositor, por ejemplo si su autor lo pide.
+
 ### Validación y fallos
 
 - La copia se valida con Zod al crearla y al leerla. Una obra con datos no válidos se descarta y las demás siguen.
@@ -62,15 +73,16 @@ El título en cada idioma sale de la primera opción que exista:
 ### Fuentes
 
 - Open Opus declara sus datos de [dominio público](https://openopus.org), y los de Wikidata son [CC0](https://www.wikidata.org/wiki/Wikidata:Licensing). Por eso la copia puede estar en un repositorio público.
-- No se descargan los retratos de Open Opus: su licencia no está clara.
+- No se usan los retratos de Open Opus, porque no indica su autor ni su origen.
+- Los retratos tienen cada uno su licencia, que se guarda con ellos y se respeta en el repositorio.
 - La copia guarda su fecha de descarga.
 
 ## Datos
 
-| Tabla       | Campos                                                                                                                                                        |
-| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `composers` | id, open_opus_id, wikidata_id, name, name_es, name_ca, birth_year, death_year, epoch, created_at, updated_at                                                  |
-| `works`     | id, composer_id, open_opus_id, wikidata_id, title, subtitle, title_es, title_es_source, title_ca, title_ca_source, genre, is_featured, created_at, updated_at |
+| Tabla       | Campos                                                                                                                                                                                                    |
+| ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `composers` | id, open_opus_id, wikidata_id, name, name_es, name_ca, birth_year, death_year, epoch, portrait_file, portrait_author, portrait_license, portrait_license_url, portrait_source_url, created_at, updated_at |
+| `works`     | id, composer_id, open_opus_id, wikidata_id, title, subtitle, title_es, title_es_source, title_ca, title_ca_source, genre, is_featured, created_at, updated_at                                             |
 
 - `open_opus_id` y `wikidata_id` son únicos y al menos uno está relleno.
 - El origen de un título es `WIKIDATA`, `RULES`, `ORIGINAL` o `MANUAL`.
@@ -103,11 +115,20 @@ El título en cada idioma sale de la primera opción que exista:
 - **Dado** «Turandot» sin enlazar, **cuando** se carga, **entonces** se queda igual en los dos idiomas.
 - **Dado** un título que las reglas entienden solo en parte, **cuando** se carga, **entonces** se guarda el original completo.
 
+### Retratos
+
+- **Dado** un retrato con licencia CC BY-SA, **cuando** se crea la copia, **entonces** se guarda con su autor, su licencia y sus enlaces.
+- **Dado** un retrato con una licencia que no permite el uso comercial, o sin licencia, **cuando** se crea la copia, **entonces** se descarta con su motivo.
+- **Dado** un retrato de dominio público de un compositor muerto en 1950, **cuando** se carga sin aprobar, **entonces** el compositor queda sin retrato y el resumen lo menciona como pendiente.
+- **Dado** ese mismo retrato aprobado en la lista, **cuando** se repite la carga, **entonces** el compositor lo tiene.
+- **Dado** un archivo que dice ser una imagen y no lo es, **cuando** se crea la copia, **entonces** se descarta.
+- **Dado** un compositor sin retrato, **cuando** se carga, **entonces** entra igualmente.
+
 ### Renovación de la copia
 
 - **Dado** un fallo de red a mitad, **cuando** se renueva la copia, **entonces** la anterior no cambia.
 
-Los tests usan copias pequeñas de ejemplo y nunca llaman a Open Opus ni a Wikidata.
+Los tests usan copias pequeñas de ejemplo y nunca llaman a Open Opus, Wikidata ni Commons.
 
 ## Fuera de esta spec
 
@@ -115,6 +136,7 @@ Los tests usan copias pequeñas de ejemplo y nunca llaman a Open Opus ni a Wikid
 - Los embeddings de las obras: spec del RAG, que los calculará sobre este catálogo.
 - Movimientos, año, plantilla y duración de las obras: F-03.
 - La pantalla para corregir títulos.
+- Dónde se ven los retratos y su crédito: las specs de cada pantalla (F-03 y las demás), que cumplen las reglas de esta.
 
 ## Dependencias nuevas
 
