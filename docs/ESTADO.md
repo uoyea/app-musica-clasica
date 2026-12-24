@@ -15,7 +15,7 @@ Todavía no hay ninguna funcionalidad.
 
 ## Siguiente
 
-1. Escribir y aprobar las specs del resto del MVP, una a una, antes de programar: F-11 a F-13, F-15 y F-16. En curso: F-11 (sugerencias) y F-12 (cuestionario).
+1. Escribir y aprobar las specs del resto del MVP, una a una, antes de programar: F-11 a F-13, F-15 y F-16. En curso: [F-11](../specs/F-11.md) (sugerencias) y [F-12](../specs/F-12.md) (cuestionario), en borrador.
 2. Implementar F-01, con los textos de Privacidad y Condiciones, y después F-18.
 3. Instalar Ollama y escribir su guía.
 
