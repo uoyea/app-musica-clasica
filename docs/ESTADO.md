@@ -15,7 +15,7 @@ Todavía no hay ninguna funcionalidad.
 
 ## Siguiente
 
-1. Resto de specs de la semana 1: RAG, proveedores de IA y lotes con IA local (F-22).
+1. Aprobar la spec del [RAG](../specs/rag.md), en borrador, y escribir el resto de la semana 1: proveedores de IA y lotes con IA local (F-22).
 2. Implementar F-01, con los textos de Privacidad y Condiciones, y después F-18.
 3. Instalar Ollama y escribir su guía.
 
