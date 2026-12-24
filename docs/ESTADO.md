@@ -9,13 +9,13 @@ Nota de traspaso entre sesiones. Se actualiza al cerrar cada bloque de trabajo.
 - Esqueleto del monorepo: web (Next.js, PWA, castellano y catalán), API (NestJS, Prisma, PostgreSQL con pgvector), generador local y paquetes `schemas` y `ai`.
 - Tests unitarios, de integración y E2E, y CI en GitHub Actions con auditoría de dependencias y Dependabot.
 - Reglas de trabajo en [CLAUDE.md](../CLAUDE.md).
-- Specs aprobadas, sin implementar: [F-01](../specs/F-01.md) (cuenta con Google y roles), [F-03](../specs/F-03.md) (ficha de la obra), [F-04](../specs/F-04.md) (mapa de contexto), [F-05](../specs/F-05.md) (guía de escucha), [F-06](../specs/F-06.md) (destacados), [F-14](../specs/F-14.md) (glosario), [F-18](../specs/F-18.md) (panel del SuperAdmin), [F-22](../specs/F-22.md) (lotes con IA local), [F-23](../specs/F-23.md) (ficha del compositor), [precarga del catálogo](../specs/precarga-catalogo.md), [RAG](../specs/rag.md) y [proveedores de IA](../specs/proveedores-ia.md).
+- Specs aprobadas, sin implementar: [F-01](../specs/F-01.md) (cuenta con Google y roles), [F-02](../specs/F-02.md) (búsqueda), [F-03](../specs/F-03.md) (ficha de la obra), [F-04](../specs/F-04.md) (mapa de contexto), [F-05](../specs/F-05.md) (guía de escucha), [F-06](../specs/F-06.md) (destacados), [F-14](../specs/F-14.md) (glosario), [F-18](../specs/F-18.md) (panel del SuperAdmin), [F-22](../specs/F-22.md) (lotes con IA local), [F-23](../specs/F-23.md) (ficha del compositor), [precarga del catálogo](../specs/precarga-catalogo.md), [RAG](../specs/rag.md) y [proveedores de IA](../specs/proveedores-ia.md).
 
 Todavía no hay ninguna funcionalidad.
 
 ## Siguiente
 
-1. Escribir y aprobar las specs del resto del MVP, una a una, antes de programar: F-02, F-07 a F-13, F-15 a F-17 y F-19. En curso: [F-02](../specs/F-02.md) (búsqueda), en borrador.
+1. Escribir y aprobar las specs del resto del MVP, una a una, antes de programar: F-07 a F-13, F-15 a F-17 y F-19. En curso: F-19 (idiomas).
 2. Implementar F-01, con los textos de Privacidad y Condiciones, y después F-18.
 3. Instalar Ollama y escribir su guía.
 
