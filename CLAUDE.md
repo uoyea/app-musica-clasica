@@ -1,6 +1,6 @@
 # App de música clásica
 
-Web de escucha activa de música clásica, en castellano y catalán. Trabajo Fin de Máster. El nombre de la app está por decidir: usa nombres neutros en el código. El provisional solo está en `apps/web/src/config/brand.ts`, en los logos de `apps/web/public` y en los tests E2E.
+Web de escucha activa de música clásica, en castellano y catalán. El nombre de la app está por decidir: usa nombres neutros en el código. El provisional solo está en `apps/web/src/config/brand.ts`, en los logos de `apps/web/public` y en los tests E2E.
 
 **Al empezar una sesión, lee [docs/ESTADO.md](docs/ESTADO.md)**: dice qué está hecho y qué toca. Actualízalo al cerrar cada bloque de trabajo. La estructura y la puesta en marcha están en [README.md](README.md).
 

@@ -1,6 +1,6 @@
 # App de música clásica
 
-Web de escucha activa de música clásica, en castellano y catalán. Trabajo Fin de Máster. El nombre definitivo está por decidir.
+Web de escucha activa de música clásica, en castellano y catalán. El nombre definitivo está por decidir.
 
 > Estado: esqueleto del proyecto. Todavía no hay funcionalidades.
 
