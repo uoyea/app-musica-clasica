@@ -15,7 +15,7 @@ Todavía no hay ninguna funcionalidad.
 
 ## Siguiente
 
-1. Escribir y aprobar las specs del resto del MVP, una a una, antes de programar: F-02 a F-17, F-19 y F-23. La primera es F-03 (ficha), de la que depende F-22.
+1. Escribir y aprobar las specs del resto del MVP, una a una, antes de programar: F-02 a F-17, F-19 y F-23. En curso: [F-03](../specs/F-03.md) (ficha), en borrador, de la que depende F-22.
 2. Implementar F-01, con los textos de Privacidad y Condiciones, y después F-18.
 3. Instalar Ollama y escribir su guía.
 
