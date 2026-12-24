@@ -15,7 +15,7 @@ Todavía no hay ninguna funcionalidad.
 
 ## Siguiente
 
-1. Escribir y aprobar las specs del resto del MVP, una a una, antes de programar: queda F-16 (portada), en curso.
+1. Escribir y aprobar las specs del resto del MVP, una a una, antes de programar: queda [F-16](../specs/F-16.md) (portada), en borrador.
 2. Implementar F-01, con los textos de Privacidad y Condiciones, y después F-18.
 3. Instalar Ollama y escribir su guía.
 
