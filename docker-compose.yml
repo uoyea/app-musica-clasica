@@ -2,7 +2,7 @@ name: app-musica-clasica
 
 services:
   postgres:
-    image: pgvector/pgvector:pg16
+    image: pgvector/pgvector:pg18
     restart: unless-stopped
     environment:
       POSTGRES_USER: ${POSTGRES_USER:?falta en .env}
@@ -12,7 +12,8 @@ services:
       # Solo accesible desde este equipo.
       - "127.0.0.1:${POSTGRES_PORT:-5434}:5432"
     volumes:
-      - postgres-data:/var/lib/postgresql/data
+      # Desde PostgreSQL 18 el volumen va en /var/lib/postgresql, no en .../data.
+      - postgres18-data:/var/lib/postgresql
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
       interval: 3s
@@ -20,4 +21,4 @@ services:
       retries: 20
 
 volumes:
-  postgres-data:
+  postgres18-data:

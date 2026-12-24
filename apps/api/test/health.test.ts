@@ -14,7 +14,7 @@ describe("API con PostgreSQL real", () => {
   let prisma: import("../src/prisma/prisma.service.js").PrismaService;
 
   beforeAll(async () => {
-    postgres = await new PostgreSqlContainer("pgvector/pgvector:pg16").start();
+    postgres = await new PostgreSqlContainer("pgvector/pgvector:pg18").start();
     process.env.DATABASE_URL = postgres.getConnectionUri();
 
     const prismaCli = createRequire(import.meta.url).resolve("prisma/build/index.js");
