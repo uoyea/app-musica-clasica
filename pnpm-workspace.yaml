@@ -17,3 +17,5 @@ allowBuilds:
 overrides:
   # GHSA-7589-6fvf-x4pw (ReDoS, alta): @prisma/config 7.10.1 fija una versión afectada (ADR 0002).
   "@prisma/config>effect": ^3.22.4
+  # GHSA-f763-mv98-7rv9 (inyección SQL, alta): prisma 7.10.1 fija una versión afectada (ADR 0002).
+  "prisma>mysql2": ^3.25.0
