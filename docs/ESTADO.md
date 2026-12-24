@@ -15,13 +15,16 @@ Todavía no hay ninguna funcionalidad.
 
 ## Siguiente
 
-1. Decidir si entran en el MVP las dos candidatas: F-20 (chat sobre la obra) y F-21 (rutas de escucha). Las demás specs del MVP están aprobadas.
-2. Implementar F-01, con los textos de Privacidad y Condiciones, y después F-18.
-3. Instalar Ollama y escribir su guía.
+Todas las specs del MVP están aprobadas. No se empieza a programar hasta que el autor lo diga.
+
+1. Implementar F-01, con los textos de Privacidad y Condiciones, y después F-18.
+2. Instalar Ollama y escribir su guía.
 
 ## Para fases posteriores al MVP
 
 - F-13, previa de concierto: preparar un concierto a partir del texto o la foto de su programa. Sacada del MVP el 2026-12-24. No tiene spec. Quedó sin decidir si las obras del programa sin ficha cuentan en el límite de 2 al día.
+- F-20, pregunta a la obra: chat que responde solo con la ficha y sus fuentes. Descartada para el MVP porque gastaría la cuota gratuita de IA en cada pregunta. No tiene spec.
+- F-21, rutas de escucha: itinerarios de 5 a 8 obras. No tiene spec.
 - Ampliar las estadísticas y el perfil de oyente (F-15): qué otras cifras y tendencias se pueden ofrecer. Por concretar con el autor.
 
 ## Por decidir
