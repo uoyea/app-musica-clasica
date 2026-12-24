@@ -6,7 +6,7 @@
 
 Que cualquier funcionalidad pueda pedir algo a una IA sin saber cuál es, con respuestas siempre validadas y sin pasarse nunca de la cuota gratuita.
 
-Es un trabajo interno, sin pantallas ni endpoints. Lo usan F-02, F-03, F-10 a F-16 y F-22. No tiene número propio.
+Es un trabajo interno, sin pantallas ni endpoints. Lo usan F-02, F-03, F-10 a F-12, F-14 a F-16 y F-22. No tiene número propio.
 
 ## Flujo
 
@@ -39,7 +39,7 @@ Es un trabajo interno, sin pantallas ni endpoints. Lo usan F-02, F-03, F-10 a F-
 | --------------------------------------------------------- | --------------------- | ------------------------------- |
 | `WRITE`: redactar fichas, recomendaciones y textos        | `openai/gpt-oss-120b` | `@cf/openai/gpt-oss-120b`       |
 | `LIGHT`: comprobar afirmaciones, traducir y extraer datos | `openai/gpt-oss-20b`  | `@cf/openai/gpt-oss-20b`        |
-| `VISION`: leer carátulas y programas de concierto         | `qwen/qwen3.8-27b`    | `@cf/google/gemma-4-26b-a4b-it` |
+| `VISION`: leer carátulas de discos                        | `qwen/qwen3.8-27b`    | `@cf/google/gemma-4-26b-a4b-it` |
 
 - Están en la configuración, porque los proveedores retiran modelos con pocas semanas de aviso.
 - Si un modelo ya no existe, se guarda un error en los logs técnicos (F-18) y se pasa al otro proveedor.

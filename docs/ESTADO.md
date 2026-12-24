@@ -15,9 +15,13 @@ Todavía no hay ninguna funcionalidad.
 
 ## Siguiente
 
-1. Escribir y aprobar las specs del resto del MVP, una a una, antes de programar: F-13, F-15 y F-16. En curso: F-13 (previa de concierto).
+1. Escribir y aprobar las specs del resto del MVP, una a una, antes de programar: F-15 y F-16.
 2. Implementar F-01, con los textos de Privacidad y Condiciones, y después F-18.
 3. Instalar Ollama y escribir su guía.
+
+## Para fases posteriores al MVP
+
+- F-13, previa de concierto: preparar un concierto a partir del texto o la foto de su programa. Sacada del MVP el 2026-12-24. No tiene spec. Quedó sin decidir si las obras del programa sin ficha cuentan en el límite de 2 al día.
 
 ## Por decidir
 
