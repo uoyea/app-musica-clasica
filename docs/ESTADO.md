@@ -15,7 +15,7 @@ Todavía no hay ninguna funcionalidad.
 
 ## Siguiente
 
-1. Spec de F-18 (panel del SuperAdmin), que también entra en la semana 1.
+1. Aprobar la spec de [F-18](../specs/F-18.md) (panel del SuperAdmin), en borrador. También entra en la semana 1.
 2. Implementar F-01, con los textos de Privacidad y Condiciones.
 3. Resto de specs de la semana 1: lotes con IA local (F-22), precarga del catálogo, RAG y proveedores de IA.
 4. Instalar Ollama y escribir su guía.
