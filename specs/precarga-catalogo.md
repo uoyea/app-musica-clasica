@@ -1,6 +1,6 @@
 # Precarga del catálogo
 
-**Estado:** Borrador, pendiente de aprobación · **Fecha:** 2026-12-24
+**Estado:** Aprobada · **Fecha:** 2026-12-24
 
 ## Objetivo
 
