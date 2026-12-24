@@ -19,44 +19,49 @@ Es un trabajo interno, sin pantallas ni endpoints. Lo usan F-02, F-03, F-10 a F-
 
 ### Proveedores
 
-| Proveedor | Dónde                                  | Para qué                           |
-| --------- | -------------------------------------- | ---------------------------------- |
-| Groq      | La API                                 | Todo lo que se pide desde la app   |
-| Ollama    | El PC del SuperAdmin (generador local) | Los lotes de fichas (F-22)         |
-| Falso     | Los tests                              | Respuestas fijas, sin gastar cuota |
+| Proveedor             | Dónde                                  | Para qué                           |
+| --------------------- | -------------------------------------- | ---------------------------------- |
+| Cloudflare Workers AI | La API                                 | Lo que se pide desde la app        |
+| Groq                  | La API                                 | Lo que se pide desde la app        |
+| Ollama                | El PC del SuperAdmin (generador local) | Los lotes de fichas (F-22)         |
+| Falso                 | Los tests                              | Respuestas fijas, sin gastar cuota |
 
-- De momento, el único proveedor externo es **Groq en su plan gratuito**. Gemini se descarta porque [sus condiciones](https://ai.google.dev/gemini-api/terms) solo permiten sus servicios de pago en apps para usuarios del Espacio Económico Europeo.
-- Añadir otro consiste en implementar `LlmProvider` y ponerlo en la configuración, en un orden de preferencia. Si uno agota su cuota o falla, se pasa al siguiente (RN-17). Hoy, con uno solo, se pasa directamente a la cola.
+- Los dos proveedores externos se usan en su **plan gratuito**, con el mismo modelo para redactar. Si uno agota su cuota o falla, se pasa al otro; si fallan los dos, a la cola (RN-17).
+- Cuando alguien está esperando, se prueba primero Cloudflare, que no limita los tokens por minuto. Los trabajos de la cola prueban primero Groq. El orden va en la configuración.
+- Añadir otro proveedor consiste en implementar `LlmProvider` y ponerlo en la configuración.
+- Gemini se descarta porque [sus condiciones](https://ai.google.dev/gemini-api/terms) solo permiten sus servicios de pago en apps para usuarios del Espacio Económico Europeo.
 - El proveedor falso no se puede configurar en producción: la app no arranca.
-- Sin clave de Groq, la app arranca con la IA desactivada y el resto funciona. Los trabajos fallan con «no disponible».
+- Un proveedor sin clave no se usa. Sin ninguna clave, la app arranca con la IA desactivada y el resto funciona. Los trabajos fallan con «no disponible».
 
 ### Modelos
 
-| Tipo de trabajo                                           | Modelo en Groq        |
-| --------------------------------------------------------- | --------------------- |
-| `WRITE`: redactar fichas, recomendaciones y textos        | `openai/gpt-oss-120b` |
-| `LIGHT`: comprobar afirmaciones, traducir y extraer datos | `openai/gpt-oss-20b`  |
-| `VISION`: leer carátulas y programas de concierto         | `qwen/qwen3.8-27b`    |
+| Tipo de trabajo                                           | Groq                  | Cloudflare                      |
+| --------------------------------------------------------- | --------------------- | ------------------------------- |
+| `WRITE`: redactar fichas, recomendaciones y textos        | `openai/gpt-oss-120b` | `@cf/openai/gpt-oss-120b`       |
+| `LIGHT`: comprobar afirmaciones, traducir y extraer datos | `openai/gpt-oss-20b`  | `@cf/openai/gpt-oss-20b`        |
+| `VISION`: leer carátulas y programas de concierto         | `qwen/qwen3.8-27b`    | `@cf/google/gemma-4-26b-a4b-it` |
 
-- Están en la configuración, porque Groq retira modelos con pocas semanas de aviso.
-- Si Groq responde que un modelo ya no existe, se guarda un error en los logs técnicos (F-18) y el trabajo pasa a la cola.
+- Están en la configuración, porque los proveedores retiran modelos con pocas semanas de aviso.
+- Si un modelo ya no existe, se guarda un error en los logs técnicos (F-18) y se pasa al otro proveedor.
 - De cada respuesta se devuelve también el modelo y los tokens gastados, para guardarlos con el contenido generado.
 
 ### Respuestas
 
-- Se pide siempre JSON con el esquema de la respuesta, en el modo estricto de Groq.
+- Se pide siempre JSON con el esquema de la respuesta. Groq garantiza que lo cumple con su modo estricto; Cloudflare no lo garantiza, así que ahí la validación es la que decide.
 - Toda respuesta se valida con Zod. Si no cumple, se reintenta hasta 2 veces; después, falla.
 - Cada petición espera 60 segundos como máximo.
 
 ### Cuota
 
-- Límites de Groq gratis, hoy y por modelo: 10 peticiones por minuto, 100 al día, 8.000 tokens por minuto y 200.000 al día. Van en la configuración.
-- Una petición, con su respuesta, no puede pasar de 8.000 tokens. Las fichas se redactan por secciones, una petición por sección.
-- La app cuenta lo que gasta y no envía una petición que se pasaría del límite. Si es el del minuto, espera; si es el del día, el trabajo pasa a la cola.
-- Si aun así Groq responde que se ha superado la cuota, se respeta el tiempo de espera que indica.
+- Límites gratuitos de hoy, que van en la configuración:
+  - **Groq**, por modelo: 10 peticiones por minuto, 100 al día, 8.000 tokens por minuto y 200.000 al día.
+  - **Cloudflare**, entre todos los modelos: 10.000 «neuronas» al día, su unidad de gasto. Se renuevan a las 00:00 UTC. Al acabarse, da error y no cobra, mientras la cuenta siga en el plan gratuito.
+- Una petición, con su respuesta, no puede pasar de 8.000 tokens, para que valga en los dos. Las fichas se redactan por secciones, una petición por sección.
+- La app cuenta lo que gasta y no envía una petición que se pasaría del límite. Si es el del minuto, espera; si es el del día, pasa al otro proveedor.
+- Si aun así un proveedor responde que se ha superado la cuota, se respeta el tiempo de espera que indica.
 - Lo que un usuario está esperando va antes que la cola, y la cola antes que las tareas programadas (RN-18).
 
-Con estos límites, una ficha nueva tarda unos 4 minutos y salen unas 7 al día. Es una estimación, que se medirá con fichas reales. La especificación general preveía de 20 a 40 segundos: F-03 tendrá que mostrar las secciones según se terminan.
+Con estos límites salen unas 15 fichas nuevas al día: 8 con Cloudflare y 7 con Groq. Con Groq, cada una tarda unos 4 minutos por su límite por minuto; con Cloudflare debería tardar menos, pero hay que medirlo. Son estimaciones, con unos 28.000 tokens por ficha. La especificación general preveía de 20 a 40 segundos: F-03 tendrá que mostrar las secciones según se terminan.
 
 ### Límite por persona
 
@@ -78,10 +83,11 @@ Con estos límites, una ficha nueva tarda unos 4 minutos y salen unas 7 al día.
 
 ### Privacidad y seguridad
 
-- La clave va en `.env` (`GROQ_API_KEY`) y nunca llega al navegador.
-- A Groq no se le envía nunca el nombre, el correo ni el id del usuario.
-- Las notas del diario (F-10) sí se procesan con Groq. La política de privacidad tiene que nombrarlo y decir que sus servidores están en Estados Unidos.
+- Las claves van en `.env` (`GROQ_API_KEY`, `CLOUDFLARE_ACCOUNT_ID` y `CLOUDFLARE_API_TOKEN`) y nunca llegan al navegador. El token de Cloudflare solo tiene permiso para usar Workers AI.
+- A los proveedores no se les envía nunca el nombre, el correo ni el id del usuario.
+- Las notas del diario (F-10) sí se procesan con ellos. La política de privacidad tiene que nombrar a los dos y decir que los datos pueden procesarse fuera de la Unión Europea.
 - Groq [no guarda](https://console.groq.com/docs/your-data) las peticiones por defecto, salvo registros de hasta 30 días por fallos o abusos. Antes de publicar la app se activa en la cuenta la opción de no guardar nada (Zero Data Retention).
+- Cloudflare [no guarda](https://developers.cloudflare.com/workers-ai/platform/data-usage/) las peticiones ni las usa para entrenar modelos.
 - Las instrucciones y los datos van separados. Lo que escribe un usuario o viene de una fuente es siempre un dato.
 - Ni los textos enviados ni las respuestas se guardan en los logs.
 - Ollama solo se usa en el propio PC (`localhost`).
@@ -114,12 +120,15 @@ Con estos límites, una ficha nueva tarda unos 4 minutos y salen unas 7 al día.
 
 ### Cuota y proveedores
 
-- **Dada** la cuota diaria agotada, **cuando** se pide una ficha, **entonces** no se llama a Groq y la obra queda en la cola.
+- **Dada** la cuota diaria de Cloudflare agotada, **cuando** se pide una ficha, **entonces** se genera con Groq.
+- **Dada** la cuota diaria de los dos agotada, **cuando** se pide una ficha, **entonces** no se llama a ninguno y la obra queda en la cola.
+- **Dado** un trabajo de la cola con cuota en los dos, **cuando** le toca, **entonces** va a Groq.
 - **Dado** el límite por minuto alcanzado, **cuando** llega otra petición, **entonces** espera y se hace después.
-- **Dada** una petición de más de 8.000 tokens, **cuando** se intenta enviar, **entonces** falla sin llamar a Groq.
-- **Dados** dos proveedores configurados y el primero sin cuota, **cuando** se pide un trabajo, **entonces** lo hace el segundo.
+- **Dada** una petición de más de 8.000 tokens, **cuando** se intenta enviar, **entonces** falla sin llamar a nadie.
+- **Dado** un proveedor caído, **cuando** se pide un trabajo, **entonces** lo hace el otro.
+- **Dada** solo la clave de Groq, **cuando** se pide un trabajo, **entonces** lo hace Groq.
 - **Dado** que Groq responde 429 con un tiempo de espera, **cuando** ocurre, **entonces** no se le vuelve a llamar antes.
-- **Dado** un entorno sin clave de Groq, **cuando** arranca la app, **entonces** funciona y los trabajos de IA fallan como «no disponible».
+- **Dado** un entorno sin ninguna clave, **cuando** arranca la app, **entonces** funciona y los trabajos de IA fallan como «no disponible».
 - **Dado** el proveedor falso en producción, **cuando** arranca la app, **entonces** se detiene con un error claro.
 
 ### Límite por persona
@@ -139,8 +148,8 @@ Con estos límites, una ficha nueva tarda unos 4 minutos y salen unas 7 al día.
 
 ### Privacidad
 
-- **Dado** cualquier trabajo, **cuando** se envía a Groq, **entonces** la petición no contiene el nombre, el correo ni el id del usuario.
-- **Dado** un fallo de Groq, **cuando** se guarda en los logs, **entonces** no aparecen la clave, el texto enviado ni la respuesta.
+- **Dado** cualquier trabajo, **cuando** se envía a un proveedor, **entonces** la petición no contiene el nombre, el correo ni el id del usuario.
+- **Dado** un fallo de un proveedor, **cuando** se guarda en los logs, **entonces** no aparecen la clave, el texto enviado ni la respuesta.
 
 Los tests usan el proveedor falso y respuestas de ejemplo. Nunca llaman a una IA real.
 
@@ -153,7 +162,9 @@ Los tests usan el proveedor falso y respuestas de ejemplo. Nunca llaman a una IA
 
 ## Dependencias nuevas
 
-Ninguna. Groq y Ollama se usan con `fetch`, que ya trae Node.
+Ninguna. Los tres proveedores se usan con `fetch`, que ya trae Node.
+
+Antes de dar por bueno a Cloudflare hay que probar que `gpt-oss-120b` responde allí con el JSON pedido y en un tiempo razonable.
 
 ## Dudas abiertas
 
