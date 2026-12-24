@@ -1,6 +1,6 @@
 # RAG: textos fiables para la IA
 
-**Estado:** Borrador, pendiente de aprobación · **Fecha:** 2026-12-24
+**Estado:** Aprobada · **Fecha:** 2026-12-24
 
 ## Objetivo
 
@@ -134,7 +134,7 @@ Los demás tests usan respuestas de ejemplo guardadas y embeddings falsos: nunca
 
 ## Dependencias nuevas
 
-Pendientes de aprobar con esta spec.
+Aprobada con esta spec.
 
 | Librería                    | Para qué                                   | Licencia   |
 | --------------------------- | ------------------------------------------ | ---------- |
