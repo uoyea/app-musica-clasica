@@ -1,0 +1,125 @@
+# Precarga del catálogo
+
+**Estado:** Borrador, pendiente de aprobación · **Fecha:** 2026-12-24
+
+## Objetivo
+
+Que la app conozca desde el primer día miles de obras y sus compositores, con títulos en castellano y catalán, para que casi cualquier búsqueda encuentre la obra al momento.
+
+Es un trabajo interno, sin pantallas. No tiene número propio: es la base de F-02 (búsqueda), F-03 (ficha) y F-22 (lotes).
+
+## Flujo
+
+Son dos comandos, que lanza quien mantiene la app:
+
+1. `pnpm catalog:refresh` descarga los datos de Open Opus y Wikidata y los guarda en una copia dentro del repositorio. Solo se usa para crear la copia o renovarla.
+2. `pnpm catalog:import` lee esa copia y la guarda en PostgreSQL, sin conectarse a internet. Se lanza una vez en cada entorno, y otra cuando la copia cambia.
+
+Al terminar, cada comando muestra un resumen: añadidos, actualizados, sin cambios y descartados, con el motivo de cada descarte.
+
+## Reglas de negocio
+
+### Qué se carga
+
+- Todo Open Opus: hoy, 220 compositores y 24.975 obras.
+- Una lista propia de 30 compositores que no están en Open Opus, con las obras que Wikidata tenga de ellos. Está en un archivo del repositorio y se puede ampliar.
+- Las obras que Open Opus marca como populares o recomendadas (hoy, 1.271) quedan como **destacadas**. Son las primeras para las que se generará ficha en F-22.
+
+La lista propia:
+
+- **España:** Eduard Toldrà, Robert Gerhard, Ruperto Chapí, Amadeu Vives, Xavier Montsalvatge, Pau Casals, Joaquín Turina, Federico Moreno Torroba, Frederic Mompou, Vicente Martín y Soler, Francisco Tárrega, Pablo de Sarasate, Francisco Asenjo Barbieri, Matilde Salvador, Juan Crisóstomo Arriaga, Antonio Soler y Óscar Esplá.
+- **Compositoras:** Kaija Saariaho, Germaine Tailleferre, Louise Farrenc, Amy Beach, Florence Price, Clara Schumann, Lili Boulanger, Ethel Smyth, Hildegard von Bingen, Cécile Chaminade, Fanny Mendelssohn, Élisabeth Jacquet de La Guerre y Barbara Strozzi.
+
+### Identidad y duplicados
+
+- Cada compositor y cada obra se reconoce por su id de Open Opus o de Wikidata. Repetir la carga nunca duplica (RN-07).
+- Una obra de Open Opus se enlaza con Wikidata solo si coincide el compositor y, además, el número de catálogo (op., BWV, K.…) o el título completo, y hay **una única** candidata.
+- Si hay varias candidatas, o dos obras de Open Opus apuntan a la misma de Wikidata, no se enlaza ninguna. Es mejor una obra sin enlazar que una mal enlazada.
+- La carga nunca borra obras ni compositores, aunque desaparezcan de la copia: puede haber fichas o escuchas que dependan de ellos. El resumen los menciona.
+
+### Títulos y nombres
+
+El título en cada idioma sale de la primera opción que exista:
+
+1. El nombre en Wikidata, si la obra está enlazada.
+2. Reglas fijas, para los títulos formularios: «Symphony no. 5 in C sharp minor» pasa a «Sinfonía n.º 5 en do sostenido menor» y «Simfonia núm. 5 en do sostingut menor».
+3. El título original, tal cual.
+
+- Las reglas solo se aplican si entienden el título **entero**. Nunca queda un título a medio traducir. Los apodos entre comillas se conservan como vienen.
+- La IA no traduce títulos.
+- Siempre se guardan el título original y de dónde sale cada traducción.
+- Los nombres de los compositores siguen los pasos 1 y 3.
+- Si un Admin corrige un título, las cargas siguientes lo respetan. La pantalla para corregirlos no es de esta spec.
+
+### Validación y fallos
+
+- La copia se valida con Zod al crearla y al leerla. Una obra con datos no válidos se descarta y las demás siguen.
+- Si se descarta más del 1 % de las obras, no se guarda nada: es señal de que el formato ha cambiado.
+- La carga es todo o nada: si falla a medias, la base de datos se queda como estaba.
+- De las fechas de Open Opus se guarda solo el año, porque vienen siempre con el 1 de enero.
+- Al renovar la copia, se respetan los límites de peticiones de Wikidata y, si algo falla, la copia anterior se queda intacta.
+
+### Fuentes
+
+- Open Opus declara sus datos de [dominio público](https://openopus.org), y los de Wikidata son [CC0](https://www.wikidata.org/wiki/Wikidata:Licensing). Por eso la copia puede estar en un repositorio público.
+- No se descargan los retratos de Open Opus: su licencia no está clara.
+- La copia guarda su fecha de descarga.
+
+## Datos
+
+| Tabla       | Campos                                                                                                                                                        |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `composers` | id, open_opus_id, wikidata_id, name, name_es, name_ca, birth_year, death_year, epoch, created_at, updated_at                                                  |
+| `works`     | id, composer_id, open_opus_id, wikidata_id, title, subtitle, title_es, title_es_source, title_ca, title_ca_source, genre, is_featured, created_at, updated_at |
+
+- `open_opus_id` y `wikidata_id` son únicos y al menos uno está relleno.
+- El origen de un título es `WIKIDATA`, `RULES`, `ORIGINAL` o `MANUAL`.
+- Época y género son los de Open Opus. En las obras que vienen solo de Wikidata pueden quedar vacíos.
+
+## Criterios de aceptación
+
+### Carga
+
+- **Dada** una base de datos vacía, **cuando** se lanza la carga, **entonces** quedan guardados los compositores y obras de la copia y el resumen da sus cifras.
+- **Dada** una carga ya hecha, **cuando** se repite con la misma copia, **entonces** no se añade ni cambia nada.
+- **Dada** una copia con un título cambiado, **cuando** se repite la carga, **entonces** esa obra se actualiza y conserva su id.
+- **Dado** un título corregido por un Admin, **cuando** se repite la carga, **entonces** la corrección se mantiene.
+- **Dada** una obra que ya no está en la copia, **cuando** se repite la carga, **entonces** sigue en la base de datos y el resumen la menciona.
+- **Dada** una obra sin título entre 1.000 válidas, **cuando** se carga, **entonces** se descarta con su motivo y entran las demás.
+- **Dado** un 2 % de obras no válidas, **cuando** se carga, **entonces** no se guarda nada y el comando termina con error.
+- **Dado** un fallo de la base de datos a mitad, **cuando** ocurre, **entonces** no queda nada a medias.
+- **Dado** un equipo sin internet, **cuando** se lanza la carga, **entonces** funciona.
+
+### Enlace con Wikidata
+
+- **Dada** una obra con el mismo compositor y número de catálogo que una única obra de Wikidata, **cuando** se crea la copia, **entonces** quedan enlazadas.
+- **Dada** una obra con dos candidatas, **cuando** se crea la copia, **entonces** queda sin enlazar.
+- **Dado** el mismo número de opus en dos compositores distintos, **cuando** se crea la copia, **entonces** no se mezclan.
+
+### Títulos
+
+- **Dada** una obra enlazada con nombre en castellano pero no en catalán, **cuando** se carga, **entonces** el castellano sale de Wikidata y el catalán, de las reglas o del original.
+- **Dado** «Symphony no. 5 in C sharp minor» sin enlazar, **cuando** se carga, **entonces** se guarda «Sinfonía n.º 5 en do sostenido menor» y «Simfonia núm. 5 en do sostingut menor».
+- **Dado** «Turandot» sin enlazar, **cuando** se carga, **entonces** se queda igual en los dos idiomas.
+- **Dado** un título que las reglas entienden solo en parte, **cuando** se carga, **entonces** se guarda el original completo.
+
+### Renovación de la copia
+
+- **Dado** un fallo de red a mitad, **cuando** se renueva la copia, **entonces** la anterior no cambia.
+
+Los tests usan copias pequeñas de ejemplo y nunca llaman a Open Opus ni a Wikidata.
+
+## Fuera de esta spec
+
+- Buscar en el catálogo y añadir obras a demanda desde Wikidata: F-02.
+- Los embeddings de las obras: spec del RAG, que los calculará sobre este catálogo.
+- Movimientos, año, plantilla y duración de las obras: F-03.
+- La pantalla para corregir títulos.
+
+## Dependencias nuevas
+
+Ninguna.
+
+## Dudas abiertas
+
+Ninguna.
