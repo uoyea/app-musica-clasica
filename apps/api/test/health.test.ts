@@ -1,53 +1,38 @@
-import "reflect-metadata";
-import { execFileSync } from "node:child_process";
-import { createRequire } from "node:module";
-import type { INestApplication } from "@nestjs/common";
-import { Test } from "@nestjs/testing";
 import { HealthSchema } from "@music/schemas";
-import { PostgreSqlContainer, type StartedPostgreSqlContainer } from "@testcontainers/postgresql";
 import request from "supertest";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { type TestApi, startTestApi } from "./support/test-api.ts";
 
 describe("API con PostgreSQL real", () => {
-  let postgres: StartedPostgreSqlContainer;
-  let app: INestApplication;
-  let prisma: import("../src/prisma/prisma.service.js").PrismaService;
+  let api: TestApi;
 
   beforeAll(async () => {
-    postgres = await new PostgreSqlContainer("pgvector/pgvector:pg18").start();
-    process.env.DATABASE_URL = postgres.getConnectionUri();
-
-    const prismaCli = createRequire(import.meta.url).resolve("prisma/build/index.js");
-    execFileSync(process.execPath, [prismaCli, "migrate", "deploy"], { env: process.env });
-
-    // Se importa después de fijar DATABASE_URL, porque la configuración se valida al cargar.
-    const { AppModule } = await import("../src/app.module.js");
-    const { PrismaService } = await import("../src/prisma/prisma.service.js");
-    const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
-    app = moduleRef.createNestApplication();
-    await app.init();
-    prisma = app.get(PrismaService);
+    api = await startTestApi();
   });
-
-  afterAll(async () => {
-    await app?.close();
-    await postgres?.stop();
-  });
+  afterAll(() => api?.close());
 
   it("las migraciones activan pgvector y pg_trgm", async () => {
-    const rows = await prisma.$queryRaw<{ extname: string }[]>`
+    const rows = await api.prisma.$queryRaw<{ extname: string }[]>`
       SELECT extname FROM pg_extension WHERE extname IN ('vector', 'pg_trgm') ORDER BY extname`;
     expect(rows.map((row) => row.extname)).toEqual(["pg_trgm", "vector"]);
   });
 
-  it("GET /health responde 200 si la base de datos funciona", async () => {
-    const response = await request(app.getHttpServer()).get("/health").expect(200);
+  it("GET /health responde 200 sin sesión si la base de datos funciona", async () => {
+    const response = await request(api.app.getHttpServer()).get("/health").expect(200);
     expect(HealthSchema.parse(response.body)).toEqual({ status: "ok", database: "ok" });
   });
 
   it("GET /health responde 503 si la base de datos se cae", async () => {
-    await postgres.stop();
-    const response = await request(app.getHttpServer()).get("/health").expect(503);
+    await api.postgres.stop();
+    const response = await request(api.app.getHttpServer()).get("/health").expect(503);
     expect(HealthSchema.parse(response.body)).toEqual({ status: "error", database: "error" });
+  });
+
+  it("un fallo interno responde INTERNAL_ERROR sin detalles", async () => {
+    await request(api.app.getHttpServer())
+      .post("/api/auth/refresh")
+      .set("x-csrf-protection", "1")
+      .set("Cookie", `refresh_token=${"a".repeat(43)}`)
+      .expect(500, { code: "INTERNAL_ERROR" });
   });
 });

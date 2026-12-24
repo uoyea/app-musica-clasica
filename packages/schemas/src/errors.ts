@@ -1,0 +1,20 @@
+import { z } from "zod";
+
+/** Códigos estables de la API. La web los traduce; la API nunca devuelve textos para el usuario. */
+export const ERROR_CODES = [
+  "UNAUTHORIZED",
+  "FORBIDDEN",
+  "ONBOARDING_REQUIRED",
+  "VALIDATION_ERROR",
+  "ACCOUNT_EMAIL_MISMATCH",
+  "ALREADY_ONBOARDED",
+  "RATE_LIMITED",
+  "NOT_FOUND",
+  "INTERNAL_ERROR",
+] as const;
+
+export const ErrorCodeSchema = z.enum(ERROR_CODES);
+export type ErrorCode = z.infer<typeof ErrorCodeSchema>;
+
+export const ErrorResponseSchema = z.object({ code: ErrorCodeSchema });
+export type ErrorResponse = z.infer<typeof ErrorResponseSchema>;
