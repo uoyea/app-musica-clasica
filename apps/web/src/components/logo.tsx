@@ -9,7 +9,7 @@ const LOGOS = {
 
 /**
  * El logo aprobado, con los archivos del kit sin retocar, en claro y en oscuro. Es decorativo: quien
- * lo usa pone el nombre accesible. La versión simplificada de dos filas es solo para el favicon.
+ * lo usa pone el nombre accesible.
  */
 export function Logo({ version, className }: { version: keyof typeof LOGOS; className: string }) {
   const file = `/icons/${LOGOS[version]}`;

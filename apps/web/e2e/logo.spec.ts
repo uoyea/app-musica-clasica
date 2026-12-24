@@ -1,6 +1,6 @@
 import { expect, test } from "./support";
 
-/** Los archivos del kit aprobado. El de dos filas (favicon.svg) no se usa dentro de las páginas. */
+/** Los archivos del kit aprobado. */
 for (const scheme of ["light", "dark"] as const) {
   test(`cada página lleva el logo aprobado en su versión ${scheme}`, async ({ page }, info) => {
     await page.emulateMedia({ colorScheme: scheme });
