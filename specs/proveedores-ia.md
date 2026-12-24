@@ -70,7 +70,7 @@ Con estos límites salen unas 15 fichas nuevas al día: 8 con Cloudflare y 7 con
 - Al llegar al límite, puede dejar pedidas hasta 5 obras. Se generan los días siguientes, dentro de su límite.
 - Si la obra ya la ha pedido otra persona, se une a esa petición y no le cuenta.
 - Una ficha que falla no cuenta.
-- Un visitante sin sesión nunca provoca contenido nuevo; solo la traducción de una ficha que ya existe (RN-22).
+- Un visitante sin sesión nunca provoca una llamada a la IA, tampoco para traducir. Es más estricto que RN-22, por decisión del autor.
 
 ### Cola
 
