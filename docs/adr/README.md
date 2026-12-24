@@ -9,3 +9,4 @@ Un archivo por decisión, `NNNN-titulo-corto.md`, con Contexto, Decisión y Cons
 | [0003](0003-tests-ci-dependencias.md)        | Tests, CI y revisión de dependencias | Aceptado | 2026-12-20 |
 | [0004](0004-validacion-con-zod-en-nestjs.md) | Validación con Zod en NestJS         | Aceptado | 2026-12-24 |
 | [0005](0005-postgresql-18.md)                | PostgreSQL 18                        | Aceptado | 2026-12-24 |
+| [0006](0006-sesiones-y-dominio-comun.md)     | Sesiones y dominio común             | Aceptado | 2026-12-24 |

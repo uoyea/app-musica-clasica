@@ -2,7 +2,7 @@
 
 Web de escucha activa de música clásica, en castellano y catalán. El nombre definitivo está por decidir.
 
-> Estado: esqueleto del proyecto. Todavía no hay funcionalidades.
+> Estado: en desarrollo. Ya se puede crear una cuenta con Google (F-01).
 
 ## Estructura
 
@@ -21,7 +21,7 @@ Web de escucha activa de música clásica, en castellano y catalán. El nombre d
 Hace falta Node 26, pnpm 12 y Docker.
 
 1. `pnpm install`
-2. Copia `.env.example` como `.env` y pon una contraseña en `POSTGRES_PASSWORD` y en `DATABASE_URL`.
+2. Copia `.env.example` como `.env` y rellena los valores: la contraseña va en `POSTGRES_PASSWORD` y en `DATABASE_URL`, y las claves de Google se crean con [esta guía](docs/guias/google-oauth.md).
 3. `pnpm db:up` arranca PostgreSQL con pgvector.
 4. `pnpm run setup` compila los paquetes compartidos y genera el cliente de Prisma.
 5. `pnpm db:migrate` aplica las migraciones.
@@ -31,16 +31,16 @@ La web queda en <http://localhost:3000>, la API en <http://localhost:3001/health
 
 ## Comprobaciones
 
-| Comando                 | Qué hace                                                                                  |
-| ----------------------- | ----------------------------------------------------------------------------------------- |
-| `pnpm lint`             | ESLint                                                                                    |
-| `pnpm format:check`     | Formato                                                                                   |
-| `pnpm typecheck`        | TypeScript                                                                                |
-| `pnpm test`             | Tests unitarios                                                                           |
-| `pnpm test:integration` | API contra un PostgreSQL real (necesita Docker)                                           |
-| `pnpm test:cov`         | Unitarios e integración de la API con cobertura                                           |
-| `pnpm audit`            | Vulnerabilidades de las dependencias                                                      |
-| `pnpm test:e2e`         | Web en Android, iPhone y escritorio. La primera vez: `pnpm --filter web test:e2e:install` |
+| Comando                 | Qué hace                                                                                                          |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `pnpm lint`             | ESLint                                                                                                            |
+| `pnpm format:check`     | Formato                                                                                                           |
+| `pnpm typecheck`        | TypeScript                                                                                                        |
+| `pnpm test`             | Tests unitarios                                                                                                   |
+| `pnpm test:integration` | API contra un PostgreSQL real (necesita Docker)                                                                   |
+| `pnpm test:cov`         | Unitarios e integración de la API con cobertura                                                                   |
+| `pnpm audit`            | Vulnerabilidades de las dependencias                                                                              |
+| `pnpm test:e2e`         | Web y API en Android, iPhone y escritorio (necesita Docker). La primera vez: `pnpm --filter web test:e2e:install` |
 
 ## Secretos
 
