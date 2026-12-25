@@ -16,7 +16,7 @@ Nota de traspaso entre sesiones. Se actualiza al cerrar cada bloque de trabajo.
 
 Todas las specs del MVP están aprobadas.
 
-1. Implementar F-18.
+1. Implementar F-18, en la rama `F-18`. La spec se revisó el 2026-12-25 con el diseño: enlace en el Perfil, pestañas en el móvil, detalle de cada log y limpieza sin librería ([ADR 0007](adr/0007-limpieza-de-logs.md)).
 2. Instalar Ollama y escribir su guía.
 
 Antes de publicar la web: el autor revisa los textos de Privacidad y Condiciones, y se añaden a Privacidad el alojamiento y cuánto se guardan los registros.
