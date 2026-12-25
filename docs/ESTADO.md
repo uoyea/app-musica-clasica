@@ -2,23 +2,24 @@
 
 Nota de traspaso entre sesiones. Se actualiza al cerrar cada bloque de trabajo.
 
-**Última actualización:** 2026-12-24
+**Última actualización:** 2026-12-25
 
 ## Hecho
 
 - Esqueleto del monorepo: web (Next.js, PWA, castellano y catalán), API (NestJS, Prisma, PostgreSQL con pgvector), generador local y paquetes `schemas` y `ai`.
 - Tests unitarios, de integración y E2E, y CI en GitHub Actions con auditoría de dependencias y Dependabot.
 - Reglas de trabajo en [CLAUDE.md](../CLAUDE.md).
-- [F-01](../specs/F-01.md), cuenta con Google y roles, en la rama `claude/project-thread-whjq0z`: acceso, sesiones, bienvenida, perfil, descarga y borrado, tema claro y oscuro, Privacidad y Condiciones. Cómo funcionan las sesiones: [ADR 0006](adr/0006-sesiones-y-dominio-comun.md).
+- [F-01](../specs/F-01.md), cuenta con Google y roles: acceso, sesiones, bienvenida, perfil, descarga y borrado, tema claro y oscuro, Privacidad y Condiciones. Cómo funcionan las sesiones: [ADR 0006](adr/0006-sesiones-y-dominio-comun.md).
 - Specs aprobadas, sin implementar: [F-02](../specs/F-02.md) (búsqueda), [F-03](../specs/F-03.md) (ficha de la obra), [F-04](../specs/F-04.md) (mapa de contexto), [F-05](../specs/F-05.md) (guía de escucha), [F-06](../specs/F-06.md) (destacados), [F-07](../specs/F-07.md) (versiones e intérpretes), [F-08](../specs/F-08.md) (comparador), [F-09](../specs/F-09.md) (enlaces para escuchar), [F-10](../specs/F-10.md) (diario de escucha), [F-11](../specs/F-11.md) (sugerencias), [F-12](../specs/F-12.md) (cuestionario), [F-14](../specs/F-14.md) (glosario), [F-15](../specs/F-15.md) (estadísticas y perfil), [F-16](../specs/F-16.md) (portada), [F-17](../specs/F-17.md) (revisión de contenido), [F-18](../specs/F-18.md) (panel del SuperAdmin), [F-19](../specs/F-19.md) (idiomas), [F-22](../specs/F-22.md) (lotes con IA local), [F-23](../specs/F-23.md) (ficha del compositor), [precarga del catálogo](../specs/precarga-catalogo.md), [RAG](../specs/rag.md) y [proveedores de IA](../specs/proveedores-ia.md).
 
 ## Siguiente
 
 Todas las specs del MVP están aprobadas.
 
-1. Cerrar F-01: el autor crea las claves de Google ([guía](guias/google-oauth.md)), prueba el acceso real y revisa los textos de Privacidad y Condiciones y las pantallas.
-2. Implementar F-18.
-3. Instalar Ollama y escribir su guía.
+1. Implementar F-18.
+2. Instalar Ollama y escribir su guía.
+
+Antes de publicar la web: el autor revisa los textos de Privacidad y Condiciones, y se añaden a Privacidad el alojamiento y cuánto se guardan los registros.
 
 ## Para fases posteriores al MVP
 
