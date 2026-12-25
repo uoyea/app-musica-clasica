@@ -7,5 +7,283 @@
     "title": "Sense connexió",
     "text": "Comprova la connexió a internet i torna-ho a provar.",
     "retry": "Torna-ho a provar"
+  },
+  "PageTitles": {
+    "signIn": "Entrar",
+    "onboarding": "Benvinguda",
+    "profile": "El teu compte"
+  },
+  "Languages": {
+    "label": "Idioma",
+    "es": "Castellano",
+    "ca": "Català"
+  },
+  "Footer": {
+    "label": "Textos legals",
+    "privacy": "Privacitat",
+    "terms": "Condicions"
+  },
+  "Account": {
+    "signIn": "Entra amb Google",
+    "yourAccount": "El teu compte",
+    "loading": "S'està carregant…",
+    "unavailable": "Ara mateix no podem carregar el teu compte.",
+    "retry": "Torna-ho a provar",
+    "invitation": {
+      "title": "La teva butaca, reservada",
+      "intro": "Sense compte pots veure totes les fitxes que ja existeixen. Amb compte, a més:",
+      "benefits": {
+        "analyse": {
+          "title": "Demana qualsevol obra",
+          "text": "Prepara la fitxa d'una obra que encara no en té, també amb la foto de la caràtula."
+        },
+        "recommendations": {
+          "title": "Què escolto?",
+          "text": "Recomanacions a la teva mida."
+        },
+        "diary": {
+          "title": "Les meves notes",
+          "text": "El teu diari d'escolta i les fitxes que has consultat."
+        },
+        "statistics": {
+          "title": "El teu perfil d'oient",
+          "text": "Estadístiques del que escoltes."
+        },
+        "level": {
+          "title": "Fitxes al teu nivell",
+          "text": "Explicacions ajustades al que ja saps."
+        }
+      },
+      "privacy": "Només fem servir el teu nom, el teu correu i la teva foto de Google. Llegeix la <link>política de privacitat</link>."
+    }
+  },
+  "SignIn": {
+    "claim": "Escolta amb algú que t'explica què passa a l'escenari.",
+    "errors": {
+      "AUTH_PROVIDER_FAILED": {
+        "title": "No has acabat d'entrar",
+        "text": "S'ha cancel·lat l'accés o Google no ha respost. Pots tornar-ho a provar."
+      },
+      "EMAIL_NOT_VERIFIED": {
+        "title": "Falta verificar el teu correu",
+        "text": "Google no dona el teu correu per verificat. Verifica'l al teu compte de Google i torna-ho a provar."
+      }
+    }
+  },
+  "Levels": {
+    "BEGINNER": {
+      "name": "Començo",
+      "description": "M'agrada, però no conec els termes."
+    },
+    "INTERMEDIATE": {
+      "name": "Aficionat",
+      "description": "Escolto sovint i reconec les formes principals."
+    },
+    "EXPERT": {
+      "name": "Expert",
+      "description": "Llegeixo partitures o tinc formació musical."
+    }
+  },
+  "Themes": {
+    "system": {
+      "name": "Automàtic",
+      "description": "Igual que el teu mòbil o ordinador"
+    },
+    "light": {
+      "name": "Clar",
+      "description": "Fons paper"
+    },
+    "dark": {
+      "name": "Fosc",
+      "description": "Fons tinta, millor de nit i a la sala"
+    }
+  },
+  "Onboarding": {
+    "eyebrow": "Benvinguda",
+    "title": "Hola, {name}",
+    "intro": "Podràs canviar l'idioma i el nivell quan vulguis des del teu perfil.",
+    "locale": "Idioma",
+    "level": "Quant saps de música clàssica?",
+    "levelHelp": "Les explicacions s'ajusten al teu nivell.",
+    "legal": "Tinc 14 anys o més, he llegit la <privacy>política de privacitat</privacy> i accepto les <terms>condicions d'ús</terms>",
+    "submit": "Continua",
+    "submitHelp": "Marca la casella per continuar.",
+    "manage": "Tanca la sessió o esborra el compte"
+  },
+  "Profile": {
+    "roles": {
+      "LISTENER": "Oient",
+      "ADMIN": "Admin",
+      "SUPERADMIN": "SuperAdmin"
+    },
+    "pending": "Et falta acceptar la política de privacitat i les condicions per fer servir el teu compte.",
+    "finish": "Acaba el registre",
+    "preferences": "Preferències",
+    "locale": "Idioma",
+    "level": "Nivell",
+    "theme": "Tema",
+    "themeNote": "Es desa només en aquest dispositiu.",
+    "close": "Tanca",
+    "data": "Les teves dades",
+    "download": "Baixa les meves dades",
+    "fileName": "les-meves-dades.json",
+    "privacy": "Política de privacitat",
+    "terms": "Condicions d'ús",
+    "signOut": "Tanca la sessió",
+    "delete": "Esborra el meu compte"
+  },
+  "DeleteAccount": {
+    "title": "Segur que vols marxar?",
+    "intro": "S'esborra tot a l'instant i no es pot desfer:",
+    "lost": {
+      "profile": "El teu nom, el teu correu i la teva foto",
+      "preferences": "El teu idioma i el teu nivell",
+      "sessions": "Les teves sessions a tots els dispositius"
+    },
+    "download": "Abans, baixa les teves dades",
+    "downloadHelp": "Un fitxer amb tot el que és teu",
+    "confirm": "Escriu el teu correu ({email}) per confirmar-ho",
+    "submit": "Esborra el meu compte per sempre",
+    "cancel": "Cancel·la"
+  },
+  "Errors": {
+    "UNAUTHORIZED": "La teva sessió ha caducat. Torna a entrar.",
+    "FORBIDDEN": "No tens permís per fer això.",
+    "ONBOARDING_REQUIRED": "Abans has d'acceptar la política de privacitat i les condicions.",
+    "VALIDATION_ERROR": "Hi ha alguna dada que no és vàlida. Revisa-la.",
+    "ACCOUNT_EMAIL_MISMATCH": "Aquest correu no és el del teu compte. No s'ha esborrat res.",
+    "ALREADY_ONBOARDED": "Ja havies completat el registre. Torna a carregar la pàgina.",
+    "RATE_LIMITED": "Massa intents seguits. Espera un minut i torna-ho a provar.",
+    "NOT_FOUND": "No ho trobem.",
+    "INTERNAL_ERROR": "Alguna cosa ha fallat. Torna-ho a provar d'aquí a un moment."
+  },
+  "Legal": {
+    "eyebrow": "Textos legals",
+    "contents": "En aquesta pàgina",
+    "version": "Versió {version} · {date}",
+    "privacy": {
+      "title": "Política de privacitat",
+      "description": "Quines dades desa l'app, per a què, durant quant de temps i com exercir els teus drets.",
+      "sections": {
+        "controller": {
+          "title": "Qui n'és el responsable",
+          "body": [
+            "El responsable de les teves dades és {owner}. Per a qualsevol dubte sobre elles, escriu a <mail>{email}</mail>."
+          ]
+        },
+        "data": {
+          "title": "Quines dades desem i per a què",
+          "body": [
+            "Sense compte no desem cap dada teva.",
+            "<b>De Google, en entrar:</b> el teu identificador de Google, el teu correu, el teu nom i l'adreça de la teva foto. Serveixen per reconèixer el teu compte i mostrar-te el teu perfil. No rebem la teva contrasenya ni demanem accés a res més. De la foto en desem l'adreça, no una còpia, i a l'app només la veus tu.",
+            "<b>El que tries:</b> el teu idioma i el teu nivell, per adaptar-te l'app.",
+            "<b>L'acceptació dels textos:</b> la data i la versió que vas acceptar, per poder demostrar-ho. No et demanem la data de naixement.",
+            "<b>Les teves sessions:</b> el navegador que fas servir i les dates d'accés i d'últim ús, per mantenir la sessió oberta i protegir-la.",
+            "<b>Registres tècnics:</b> anotem els accessos, els tancaments de sessió, els comptes esborrats i els possibles usos indeguts d'una sessió amb un número intern, sense el teu correu ni el teu nom. La teva adreça IP es fa servir un moment per limitar els intents d'accés i no es desa a la base de dades."
+          ]
+        },
+        "basis": {
+          "title": "Amb quina base legal",
+          "body": [
+            "Tractem les dades del teu compte per prestar-te el servei que demanes en crear-lo (article 6.1.b del Reglament General de Protecció de Dades).",
+            "Les dades de seguretat de les sessions i els registres tècnics es basen en el nostre interès legítim a protegir l'app i qui la fa servir (article 6.1.f)."
+          ]
+        },
+        "retention": {
+          "title": "Durant quant de temps",
+          "body": [
+            "Les dades del teu compte es conserven mentre el tinguis. Quan l'esborres, s'eliminen a l'instant.",
+            "Una sessió caduca després de 30 dies sense fer servir l'app i, com a màxim, al cap de 90 dies d'haver entrat. Les que han passat d'aquest límit s'eliminen la següent vegada que entres.",
+            "Un cop esborrat el compte, els registres tècnics poden conservar-ne el número intern, que ja no porta a cap persona."
+          ]
+        },
+        "sharing": {
+          "title": "Amb qui es comparteixen",
+          "body": [
+            "No venem les teves dades ni les fem servir per a publicitat.",
+            "<b>Google:</b> t'identifica quan entres. A més, el teu navegador li demana la teva foto cada vegada que es mostra, sense dir-li des de quina pàgina, de manera que Google rep la teva adreça IP. Google pot tractar dades fora de la Unió Europea, segons la seva <google>política de privacitat</google>.",
+            "<b>Proveïdors d'intel·ligència artificial:</b> no reben cap dada que t'identifiqui."
+          ]
+        },
+        "cookies": {
+          "title": "Galetes",
+          "body": [
+            "Només fem servir galetes tècniques, necessàries perquè l'app funcioni. Per això no et demanem permís. No hi ha analítica ni publicitat.",
+            "<b>refresh_token</b> manté la teva sessió, i <b>has_session</b> indica al web que hi ha una sessió oberta, sense cap dada teva. Duren el mateix que la sessió.",
+            "<b>oauth_state</b> protegeix l'accés amb Google. Dura 10 minuts com a màxim.",
+            "<b>locale</b> recorda l'idioma que tries. Dura un any.",
+            "Si tries un tema clar o fosc, el teu navegador el recorda al seu propi emmagatzematge. No ens l'envia."
+          ]
+        },
+        "age": {
+          "title": "Edat mínima",
+          "body": [
+            "Per tenir un compte cal haver fet 14 anys, l'edat que fixa l'article 7 de la Llei orgànica 3/2018 per donar el consentiment sobre les pròpies dades."
+          ]
+        },
+        "rights": {
+          "title": "Els teus drets",
+          "body": [
+            "Pots accedir a les teves dades, corregir-les, esborrar-les, endur-te-les a un altre servei, oposar-te que les tractem o demanar que en limitem l'ús.",
+            "Des del <profile>teu perfil</profile> pots canviar l'idioma i el nivell, baixar totes les teves dades i esborrar el teu compte. L'esborrament és immediat i definitiu. Per a la resta, escriu a <mail>{email}</mail>."
+          ]
+        },
+        "complaint": {
+          "title": "Reclamacions",
+          "body": [
+            "Si creus que no hem tractat bé les teves dades, pots reclamar davant l''<aepd>Agència Espanyola de Protecció de Dades</aepd>."
+          ]
+        }
+      }
+    },
+    "terms": {
+      "title": "Condicions d'ús",
+      "description": "Què ofereix l'app, com es pot fer servir i quins límits té el seu contingut.",
+      "sections": {
+        "service": {
+          "title": "Què ofereix l'app",
+          "body": [
+            "És un web gratuït per escoltar música clàssica amb més atenció. El responsable és {owner}, i pots escriure-li a <mail>{email}</mail>.",
+            "El compte és opcional: sense compte pots veure el contingut que ja existeix. L'app està en desenvolupament, així que pot canviar, tenir errors o deixar d'estar disponible."
+          ]
+        },
+        "age": {
+          "title": "Edat mínima",
+          "body": ["Per crear un compte cal tenir 14 anys o més."]
+        },
+        "use": {
+          "title": "Ús permès",
+          "body": [
+            "Pots fer servir l'app per a tu, sense finalitats comercials. El compte és personal.",
+            "No està permès intentar entrar en comptes d'altres persones, saltar-se els límits o les mesures de seguretat, sobrecarregar el servei ni copiar-ne el contingut de manera massiva i automàtica."
+          ]
+        },
+        "abuse": {
+          "title": "Bloqueig per abús",
+          "body": [
+            "Podem bloquejar un compte que incompleixi aquestes condicions. Si creus que és un error, escriu a <mail>{email}</mail>."
+          ]
+        },
+        "ai": {
+          "title": "Contingut generat amb IA",
+          "body": [
+            "Una part dels textos pot estar redactada amb intel·ligència artificial a partir de fonts citades. L'app indica sempre quins són.",
+            "Tot i que es comproven, poden contenir errors. No els facis servir com a única font per a un treball o una decisió important."
+          ]
+        },
+        "sources": {
+          "title": "Fonts i llicències",
+          "body": [
+            "El contingut que ve d'altres fonts conserva la seva autoria i la seva llicència, que s'indiquen al costat."
+          ]
+        },
+        "leaving": {
+          "title": "Baixa",
+          "body": [
+            "Pots esborrar el teu compte quan vulguis des del <profile>teu perfil</profile>, sense donar explicacions. Què passa amb les teves dades és a la <privacy>política de privacitat</privacy>."
+          ]
+        }
+      }
+    }
   }
 }

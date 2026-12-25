@@ -7,3 +7,61 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
+
+/// El SuperAdmin no está aquí a propósito: sale de la configuración del servidor (F-01).
+enum Role {
+  LISTENER
+  ADMIN
+}
+
+enum Level {
+  BEGINNER
+  INTERMEDIATE
+  EXPERT
+}
+
+model User {
+  id              String    @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  /// Identificador de Google (`sub`). La cuenta se reconoce por él, no por el correo.
+  googleSubject   String    @unique @map("google_subject") @db.VarChar(255)
+  email           String    @db.VarChar(320)
+  displayName     String    @map("display_name") @db.VarChar(100)
+  avatarUrl       String?   @map("avatar_url") @db.VarChar(2048)
+  role            Role      @default(LISTENER)
+  /// Texto y no enum: añadir un idioma no debe cambiar la base de datos (F-19).
+  locale          String    @db.VarChar(5)
+  level           Level     @default(BEGINNER)
+  /// Vacíos mientras la cuenta está pendiente de aceptar los textos.
+  legalAcceptedAt DateTime? @map("legal_accepted_at") @db.Timestamptz(3)
+  legalVersion    String?   @map("legal_version") @db.VarChar(20)
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  lastLoginAt     DateTime  @map("last_login_at") @db.Timestamptz(3)
+
+  sessions Session[]
+
+  @@map("users")
+}
+
+/// Un token de refresco. Los que salen del mismo acceso comparten `familyId`: juntos son una sesión.
+model Session {
+  id               String    @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  userId           String    @map("user_id") @db.Uuid
+  familyId         String    @map("family_id") @db.Uuid
+  /// SHA-256 en hexadecimal. El token nunca se guarda.
+  refreshTokenHash String    @unique @map("refresh_token_hash") @db.Char(64)
+  userAgent        String?   @map("user_agent") @db.VarChar(512)
+  /// 30 días desde que se emitió, sin pasar de `familyExpiresAt`.
+  expiresAt        DateTime  @map("expires_at") @db.Timestamptz(3)
+  /// 90 días desde el acceso con Google. Se copia al renovar.
+  familyExpiresAt  DateTime  @map("family_expires_at") @db.Timestamptz(3)
+  /// Se rellena al renovarlo, al cerrar la sesión o si se detecta una copia.
+  revokedAt        DateTime? @map("revoked_at") @db.Timestamptz(3)
+  createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  lastUsedAt       DateTime  @map("last_used_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([familyId])
+  @@index([userId])
+  @@map("sessions")
+}

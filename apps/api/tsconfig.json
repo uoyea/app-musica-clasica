@@ -3,7 +3,8 @@
   "compilerOptions": {
     "rootDir": ".",
     "experimentalDecorators": true,
-    "emitDecoratorMetadata": true
+    "emitDecoratorMetadata": true,
+    "rewriteRelativeImportExtensions": true
   },
   "include": ["src", "test", "prisma.config.ts", "vitest.config.ts"]
 }

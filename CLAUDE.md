@@ -81,6 +81,8 @@ En la API, desde la primera funcionalidad (F-01):
 - Nunca añadas excepciones a la antigüedad mínima de las versiones (`minimumReleaseAge` de pnpm).
 - Antes de añadir una librería, pregunta.
 
-## Commits
+## Commits y pull requests
 
 Pequeños, en castellano y con prefijo: `feat(web): …`, `fix(api): …`, `test(api): …`, `docs: …`, `refactor: …`, `chore(deps): …`.
+
+El título y la descripción de las pull requests van también en castellano. Cada afirmación se comprueba antes en el código o en la spec: nada inventado ni supuesto. Se dice qué se ha probado de verdad y qué queda pendiente.

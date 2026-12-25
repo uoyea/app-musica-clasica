@@ -1,5 +1,6 @@
 import type { Locale } from "@music/schemas";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { Logo } from "@/components/logo";
 import { APP_NAME } from "@/config/brand";
 
 export default async function HomePage({ params }: { params: Promise<{ locale: string }> }) {
@@ -7,19 +8,13 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   setRequestLocale(locale);
   const t = await getTranslations("Home");
   return (
-    <main className="mx-auto flex min-h-dvh max-w-xl flex-col items-center justify-center gap-6 px-6 text-center">
+    <main className="mx-auto flex max-w-xl flex-1 flex-col items-center justify-center gap-6 px-6 py-12 text-center">
       <h1>
-        <picture>
-          <source srcSet="/icons/logo-stacked-dark.svg" media="(prefers-color-scheme: dark)" />
-          <img
-            src="/icons/logo-stacked-light.svg"
-            alt={APP_NAME[locale]}
-            className="w-64 sm:w-80"
-          />
-        </picture>
+        <span className="sr-only">{APP_NAME[locale]}</span>
+        <Logo version="stacked" className="block w-64 sm:w-80" />
       </h1>
       <p className="text-lg">{t("description")}</p>
-      <p className="text-muted dark:text-line">{t("underConstruction")}</p>
+      <p className="text-soft">{t("underConstruction")}</p>
     </main>
   );
 }

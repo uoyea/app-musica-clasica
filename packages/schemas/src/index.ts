@@ -1,2 +1,7 @@
+export * from "./auth.js";
+export * from "./errors.js";
 export * from "./health.js";
+export * from "./legal.js";
 export * from "./locale.js";
+export * from "./paths.js";
+export * from "./users.js";

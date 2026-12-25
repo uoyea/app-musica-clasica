@@ -7,5 +7,283 @@
     "title": "Sin conexión",
     "text": "Comprueba tu conexión a internet y vuelve a intentarlo.",
     "retry": "Reintentar"
+  },
+  "PageTitles": {
+    "signIn": "Entrar",
+    "onboarding": "Bienvenida",
+    "profile": "Tu cuenta"
+  },
+  "Languages": {
+    "label": "Idioma",
+    "es": "Castellano",
+    "ca": "Català"
+  },
+  "Footer": {
+    "label": "Textos legales",
+    "privacy": "Privacidad",
+    "terms": "Condiciones"
+  },
+  "Account": {
+    "signIn": "Entrar con Google",
+    "yourAccount": "Tu cuenta",
+    "loading": "Cargando…",
+    "unavailable": "No podemos cargar tu cuenta ahora mismo.",
+    "retry": "Reintentar",
+    "invitation": {
+      "title": "Tu butaca, reservada",
+      "intro": "Sin cuenta puedes ver todas las fichas que ya existen. Con ella, además:",
+      "benefits": {
+        "analyse": {
+          "title": "Pide cualquier obra",
+          "text": "Prepara la ficha de una obra que aún no la tiene, también con la foto de su carátula."
+        },
+        "recommendations": {
+          "title": "¿Qué escucho?",
+          "text": "Recomendaciones a tu medida."
+        },
+        "diary": {
+          "title": "Mis notas",
+          "text": "Tu diario de escucha y las fichas que has consultado."
+        },
+        "statistics": {
+          "title": "Tu perfil de oyente",
+          "text": "Estadísticas de lo que escuchas."
+        },
+        "level": {
+          "title": "Fichas a tu nivel",
+          "text": "Explicaciones ajustadas a lo que ya sabes."
+        }
+      },
+      "privacy": "Solo usamos tu nombre, tu correo y tu foto de Google. Lee la <link>política de privacidad</link>."
+    }
+  },
+  "SignIn": {
+    "claim": "Escucha con alguien que te cuenta lo que pasa en el escenario.",
+    "errors": {
+      "AUTH_PROVIDER_FAILED": {
+        "title": "No has terminado de entrar",
+        "text": "Se canceló el acceso o Google no respondió. Puedes intentarlo otra vez."
+      },
+      "EMAIL_NOT_VERIFIED": {
+        "title": "Falta verificar tu correo",
+        "text": "Google no da tu correo por verificado. Verifícalo en tu cuenta de Google y vuelve a intentarlo."
+      }
+    }
+  },
+  "Levels": {
+    "BEGINNER": {
+      "name": "Empiezo",
+      "description": "Me gusta, pero no conozco los términos."
+    },
+    "INTERMEDIATE": {
+      "name": "Aficionado",
+      "description": "Escucho a menudo y reconozco las formas principales."
+    },
+    "EXPERT": {
+      "name": "Experto",
+      "description": "Leo partituras o tengo formación musical."
+    }
+  },
+  "Themes": {
+    "system": {
+      "name": "Automático",
+      "description": "Igual que tu móvil u ordenador"
+    },
+    "light": {
+      "name": "Claro",
+      "description": "Fondo papel"
+    },
+    "dark": {
+      "name": "Oscuro",
+      "description": "Fondo tinta, mejor de noche y en sala"
+    }
+  },
+  "Onboarding": {
+    "eyebrow": "Bienvenida",
+    "title": "Hola, {name}",
+    "intro": "Podrás cambiar el idioma y el nivel cuando quieras desde tu perfil.",
+    "locale": "Idioma",
+    "level": "¿Cuánto sabes de música clásica?",
+    "levelHelp": "Las explicaciones se ajustan a tu nivel.",
+    "legal": "Tengo 14 años o más, he leído la <privacy>política de privacidad</privacy> y acepto las <terms>condiciones de uso</terms>",
+    "submit": "Continuar",
+    "submitHelp": "Marca la casilla para continuar.",
+    "manage": "Cerrar sesión o borrar la cuenta"
+  },
+  "Profile": {
+    "roles": {
+      "LISTENER": "Oyente",
+      "ADMIN": "Admin",
+      "SUPERADMIN": "SuperAdmin"
+    },
+    "pending": "Te falta aceptar la política de privacidad y las condiciones para usar tu cuenta.",
+    "finish": "Terminar el registro",
+    "preferences": "Preferencias",
+    "locale": "Idioma",
+    "level": "Nivel",
+    "theme": "Tema",
+    "themeNote": "Se guarda solo en este dispositivo.",
+    "close": "Cerrar",
+    "data": "Tus datos",
+    "download": "Descargar mis datos",
+    "fileName": "mis-datos.json",
+    "privacy": "Política de privacidad",
+    "terms": "Condiciones de uso",
+    "signOut": "Cerrar sesión",
+    "delete": "Borrar mi cuenta"
+  },
+  "DeleteAccount": {
+    "title": "¿Seguro que quieres irte?",
+    "intro": "Se borra todo al momento y no se puede deshacer:",
+    "lost": {
+      "profile": "Tu nombre, tu correo y tu foto",
+      "preferences": "Tu idioma y tu nivel",
+      "sessions": "Tus sesiones en todos los dispositivos"
+    },
+    "download": "Antes, descarga tus datos",
+    "downloadHelp": "Un archivo con todo lo tuyo",
+    "confirm": "Escribe tu correo ({email}) para confirmar",
+    "submit": "Borrar mi cuenta para siempre",
+    "cancel": "Cancelar"
+  },
+  "Errors": {
+    "UNAUTHORIZED": "Tu sesión ha caducado. Vuelve a entrar.",
+    "FORBIDDEN": "No tienes permiso para hacer esto.",
+    "ONBOARDING_REQUIRED": "Antes tienes que aceptar la política de privacidad y las condiciones.",
+    "VALIDATION_ERROR": "Hay algún dato que no es válido. Revísalo.",
+    "ACCOUNT_EMAIL_MISMATCH": "Ese correo no es el de tu cuenta. No se ha borrado nada.",
+    "ALREADY_ONBOARDED": "Ya habías completado el registro. Recarga la página.",
+    "RATE_LIMITED": "Demasiados intentos seguidos. Espera un minuto y vuelve a probar.",
+    "NOT_FOUND": "No lo encontramos.",
+    "INTERNAL_ERROR": "Algo ha fallado. Vuelve a intentarlo en un momento."
+  },
+  "Legal": {
+    "eyebrow": "Textos legales",
+    "contents": "En esta página",
+    "version": "Versión {version} · {date}",
+    "privacy": {
+      "title": "Política de privacidad",
+      "description": "Qué datos guarda la app, para qué, durante cuánto tiempo y cómo ejercer tus derechos.",
+      "sections": {
+        "controller": {
+          "title": "Quién es el responsable",
+          "body": [
+            "El responsable de tus datos es {owner}. Para cualquier duda sobre ellos, escribe a <mail>{email}</mail>."
+          ]
+        },
+        "data": {
+          "title": "Qué datos guardamos y para qué",
+          "body": [
+            "Sin cuenta no guardamos ningún dato tuyo.",
+            "<b>De Google, al entrar:</b> tu identificador de Google, tu correo, tu nombre y la dirección de tu foto. Sirven para reconocer tu cuenta y enseñarte tu perfil. No recibimos tu contraseña ni pedimos acceso a nada más. De la foto guardamos la dirección, no una copia, y en la app solo la ves tú.",
+            "<b>Lo que eliges:</b> tu idioma y tu nivel, para adaptarte la app.",
+            "<b>La aceptación de los textos:</b> la fecha y la versión que aceptaste, para poder demostrarlo. No te pedimos la fecha de nacimiento.",
+            "<b>Tus sesiones:</b> el navegador que usas y las fechas de acceso y de último uso, para mantener la sesión abierta y protegerla.",
+            "<b>Registros técnicos:</b> anotamos los accesos, los cierres de sesión, los borrados de cuenta y los posibles usos indebidos de una sesión con un número interno, sin tu correo ni tu nombre. Tu dirección IP se usa un momento para limitar los intentos de acceso y no se guarda en la base de datos."
+          ]
+        },
+        "basis": {
+          "title": "Con qué base legal",
+          "body": [
+            "Tratamos los datos de tu cuenta para prestarte el servicio que pides al crearla (artículo 6.1.b del Reglamento General de Protección de Datos).",
+            "Los datos de seguridad de las sesiones y los registros técnicos se basan en nuestro interés legítimo en proteger la app y a quienes la usan (artículo 6.1.f)."
+          ]
+        },
+        "retention": {
+          "title": "Durante cuánto tiempo",
+          "body": [
+            "Los datos de tu cuenta se conservan mientras la tengas. Cuando la borras, se eliminan al momento.",
+            "Una sesión caduca tras 30 días sin usar la app y, como máximo, a los 90 días de haber entrado. Las que han pasado de ese límite se eliminan la siguiente vez que entras.",
+            "Tras borrar la cuenta, los registros técnicos pueden conservar su número interno, que ya no lleva a ninguna persona."
+          ]
+        },
+        "sharing": {
+          "title": "Con quién se comparten",
+          "body": [
+            "No vendemos tus datos ni los usamos para publicidad.",
+            "<b>Google:</b> te identifica cuando entras. Además, tu navegador le pide tu foto cada vez que se muestra, sin decirle desde qué página, así que Google recibe tu dirección IP. Google puede tratar datos fuera de la Unión Europea, según su <google>política de privacidad</google>.",
+            "<b>Proveedores de inteligencia artificial:</b> no reciben ningún dato que te identifique."
+          ]
+        },
+        "cookies": {
+          "title": "Cookies",
+          "body": [
+            "Solo usamos cookies técnicas, necesarias para que la app funcione. Por eso no te pedimos permiso para ellas. No hay analítica ni publicidad.",
+            "<b>refresh_token</b> mantiene tu sesión, y <b>has_session</b> indica a la web que hay una sesión abierta, sin ningún dato tuyo. Duran lo mismo que la sesión.",
+            "<b>oauth_state</b> protege el acceso con Google. Dura 10 minutos como máximo.",
+            "<b>locale</b> recuerda el idioma que eliges. Dura un año.",
+            "Si eliges un tema claro u oscuro, tu navegador lo recuerda en su propio almacenamiento. No nos lo envía."
+          ]
+        },
+        "age": {
+          "title": "Edad mínima",
+          "body": [
+            "Para tener una cuenta hay que haber cumplido 14 años, la edad que fija el artículo 7 de la Ley Orgánica 3/2018 para dar el consentimiento sobre los propios datos."
+          ]
+        },
+        "rights": {
+          "title": "Tus derechos",
+          "body": [
+            "Puedes acceder a tus datos, corregirlos, borrarlos, llevártelos a otro servicio, oponerte a que los tratemos o pedir que limitemos su uso.",
+            "Desde <profile>tu perfil</profile> puedes cambiar tu idioma y tu nivel, descargar todos tus datos y borrar tu cuenta. El borrado es inmediato y definitivo. Para lo demás, escribe a <mail>{email}</mail>."
+          ]
+        },
+        "complaint": {
+          "title": "Reclamaciones",
+          "body": [
+            "Si crees que no hemos tratado bien tus datos, puedes reclamar ante la <aepd>Agencia Española de Protección de Datos</aepd>."
+          ]
+        }
+      }
+    },
+    "terms": {
+      "title": "Condiciones de uso",
+      "description": "Qué ofrece la app, cómo se puede usar y qué límites tiene su contenido.",
+      "sections": {
+        "service": {
+          "title": "Qué ofrece la app",
+          "body": [
+            "Es una web gratuita para escuchar música clásica con más atención. El responsable es {owner}, y puedes escribirle a <mail>{email}</mail>.",
+            "La cuenta es opcional: sin ella puedes ver el contenido que ya existe. La app está en desarrollo, así que puede cambiar, tener fallos o dejar de estar disponible."
+          ]
+        },
+        "age": {
+          "title": "Edad mínima",
+          "body": ["Para crear una cuenta hay que tener 14 años o más."]
+        },
+        "use": {
+          "title": "Uso permitido",
+          "body": [
+            "Puedes usar la app para ti, sin fines comerciales. La cuenta es personal.",
+            "No está permitido intentar entrar en cuentas ajenas, saltarse los límites o las medidas de seguridad, sobrecargar el servicio ni copiar su contenido de forma masiva y automática."
+          ]
+        },
+        "abuse": {
+          "title": "Bloqueo por abuso",
+          "body": [
+            "Podemos bloquear una cuenta que incumpla estas condiciones. Si crees que es un error, escribe a <mail>{email}</mail>."
+          ]
+        },
+        "ai": {
+          "title": "Contenido generado con IA",
+          "body": [
+            "Una parte de los textos puede estar redactada con inteligencia artificial a partir de fuentes citadas. La app indica siempre cuáles son.",
+            "Aunque se comprueban, pueden contener errores. No los uses como única fuente para un trabajo o una decisión importante."
+          ]
+        },
+        "sources": {
+          "title": "Fuentes y licencias",
+          "body": [
+            "El contenido que viene de otras fuentes conserva su autoría y su licencia, que se indican junto a él."
+          ]
+        },
+        "leaving": {
+          "title": "Baja",
+          "body": [
+            "Puedes borrar tu cuenta cuando quieras desde <profile>tu perfil</profile>, sin dar explicaciones. Qué pasa con tus datos está en la <privacy>política de privacidad</privacy>."
+          ]
+        }
+      }
+    }
   }
 }
