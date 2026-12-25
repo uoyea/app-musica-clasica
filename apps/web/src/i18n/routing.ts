@@ -16,5 +16,8 @@ export const routing = defineRouting({
     "/profile": PAGE_PATHS.profile,
     "/privacy": PAGE_PATHS.privacy,
     "/terms": PAGE_PATHS.terms,
+    "/admin": PAGE_PATHS.adminOverview,
+    "/admin/users": PAGE_PATHS.adminUsers,
+    "/admin/logs": PAGE_PATHS.adminLogs,
   },
 });

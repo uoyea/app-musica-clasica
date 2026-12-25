@@ -100,6 +100,17 @@ function Profile({ me, onDelete }: { me: Me; onDelete: () => void }) {
         />
       </section>
 
+      {me.role === "SUPERADMIN" && (
+        <section>
+          <h2 className="eyebrow mb-2">{t("admin")}</h2>
+          <Link href="/admin" className={ROW_CLASS}>
+            <Icon name="grid" className="text-soft size-5" />
+            <span className="flex-1 font-medium">{t("adminLink")}</span>
+            <Icon name="chevron" className="text-soft size-4" />
+          </Link>
+        </section>
+      )}
+
       <section>
         <h2 className="eyebrow mb-2">{t("data")}</h2>
         <button

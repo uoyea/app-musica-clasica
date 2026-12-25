@@ -11,7 +11,10 @@
   "PageTitles": {
     "signIn": "Entrar",
     "onboarding": "Bienvenida",
-    "profile": "Tu cuenta"
+    "profile": "Tu cuenta",
+    "adminOverview": "Resumen del panel",
+    "adminUsers": "Usuarios",
+    "adminLogs": "Logs técnicos"
   },
   "Languages": {
     "label": "Idioma",
@@ -130,7 +133,9 @@
     "privacy": "Política de privacidad",
     "terms": "Condiciones de uso",
     "signOut": "Cerrar sesión",
-    "delete": "Borrar mi cuenta"
+    "delete": "Borrar mi cuenta",
+    "admin": "Administración",
+    "adminLink": "Panel del SuperAdmin"
   },
   "DeleteAccount": {
     "title": "¿Seguro que quieres irte?",
@@ -287,6 +292,132 @@
             "Puedes borrar tu cuenta cuando quieras desde <profile>tu perfil</profile>, sin dar explicaciones. Qué pasa con tus datos está en la <privacy>política de privacidad</privacy>."
           ]
         }
+      }
+    }
+  },
+  "NotFound": {
+    "title": "No encontramos esta página",
+    "text": "Puede que la dirección esté mal escrita o que la página ya no exista.",
+    "home": "Ir a la portada"
+  },
+  "Admin": {
+    "eyebrow": "Panel del SuperAdmin",
+    "nav": {
+      "label": "Apartados del panel",
+      "overview": "Resumen",
+      "users": "Usuarios",
+      "logs": "Logs técnicos",
+      "back": "Volver a la app"
+    },
+    "loading": "Cargando…",
+    "retry": "Reintentar",
+    "pagination": {
+      "label": "Páginas",
+      "previous": "Anterior",
+      "next": "Siguiente",
+      "page": "Página {page} de {pages}"
+    },
+    "overview": {
+      "intro": "Cifras calculadas al abrir la página. Solo recuentos: nunca el diario, las notas ni las valoraciones de nadie.",
+      "users": "Usuarios",
+      "pending": "{count, plural, one {# pendiente de aceptar} other {# pendientes de aceptar}}",
+      "seeUsers": "Ver usuarios",
+      "newThisWeek": "Altas de la semana",
+      "last7Days": "últimos 7 días",
+      "active": "Activos",
+      "last30Days": "últimos 30 días",
+      "admins": "Admins",
+      "recentErrors": "Errores recientes",
+      "last24Hours": "últimas 24 horas",
+      "seeLogs": "Ver logs",
+      "works": "Fichas generadas",
+      "unreviewed": "Fichas pendientes de revisar",
+      "noWorks": "Aún no hay fichas"
+    },
+    "users": {
+      "intro": "Los más recientes arriba.",
+      "search": "Nombre o correo",
+      "role": "Rol",
+      "allRoles": "Todos",
+      "user": "Usuario",
+      "createdAt": "Alta",
+      "lastUsed": "Último uso",
+      "actions": "Acciones",
+      "today": "hoy",
+      "yesterday": "ayer",
+      "never": "nunca",
+      "pending": "Pendiente de aceptar",
+      "mustAccept": "Debe aceptar los textos",
+      "empty": "No hay usuarios que coincidan.",
+      "count": "{count, plural, one {# usuario} other {# usuarios}}",
+      "makeAdmin": "Nombrar Admin",
+      "removeAdmin": "Quitar Admin",
+      "confirm": {
+        "makeTitle": "¿Nombrar Admin?",
+        "removeTitle": "¿Quitar Admin?",
+        "makeText": "Podrá revisar, corregir y ocultar contenido, y bloquear obras o usuarios. Se aplica al momento y queda en el historial.",
+        "removeText": "Volverá a ser Oyente desde su siguiente petición. Se aplica al momento y queda en el historial.",
+        "cancel": "Cancelar"
+      },
+      "changed": "Hecho: {name} ahora es {role}.",
+      "history": {
+        "title": "Historial de cambios de rol",
+        "intro": "No se puede editar ni borrar.",
+        "date": "Fecha",
+        "person": "Persona",
+        "before": "Antes",
+        "after": "Después",
+        "by": "Hecho por",
+        "deleted": "Usuario eliminado",
+        "empty": "Aún no hay cambios de rol."
+      }
+    },
+    "logs": {
+      "intro": "Lo más reciente arriba. Se guardan 90 días.",
+      "level": "Gravedad",
+      "source": "Origen",
+      "range": "Fechas",
+      "requestId": "Id de petición",
+      "all": "Todas",
+      "allSources": "Todos",
+      "from": "Desde",
+      "to": "Hasta",
+      "apply": "Filtrar",
+      "ranges": {
+        "24h": "Últimas 24 horas",
+        "7d": "Últimos 7 días",
+        "30d": "Últimos 30 días",
+        "all": "Todo (90 días)",
+        "custom": "Personalizado"
+      },
+      "levels": {
+        "INFO": "Información",
+        "WARN": "Aviso",
+        "ERROR": "Error"
+      },
+      "sources": {
+        "SERVER": "Servidor",
+        "WEB": "Web"
+      },
+      "date": "Fecha",
+      "module": "Módulo",
+      "path": "Ruta",
+      "status": "Estado",
+      "message": "Mensaje",
+      "empty": "No hay logs con estos filtros.",
+      "count": "{count, plural, one {# log} other {# logs}}",
+      "open": "Ver el detalle",
+      "detail": {
+        "title": "Detalle del log",
+        "close": "Cerrar",
+        "request": "Petición",
+        "user": "Usuario",
+        "methodPath": "Método y ruta",
+        "duration": "Duración",
+        "stack": "Traza",
+        "meta": "Datos",
+        "none": "—",
+        "note": "Se guardan 90 días. Nunca correos, nombres, IP, tokens ni el contenido de las peticiones."
       }
     }
   }
