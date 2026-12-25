@@ -9,7 +9,7 @@ F-01 pide un token de acceso solo en memoria y un token de refresco de un solo u
 ## Decisión
 
 - El navegador solo habla con la web. Next.js reenvía `/api/*` a la API, así que la cookie es del mismo dominio y no hace falta CORS.
-- La API no da ningún margen: todo segundo uso de un token cierra la sesión.
+- La API no da ningún margen: todo segundo uso de un token cierra la sesión. El [ADR 0008](0008-margen-al-renovar-la-sesion.md) cambia esto: hay un margen de 30 segundos.
 - La web evita las renovaciones simultáneas con Web Locks, que coordina las pestañas, y con `keepalive`, para que la respuesta llegue aunque se cambie de página.
 - Una segunda cookie, `has_session=1`, legible y sin datos, dice a la web si merece la pena renovar. Así los visitantes no hacen peticiones a la API.
 
