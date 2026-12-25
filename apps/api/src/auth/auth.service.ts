@@ -22,13 +22,13 @@ export class AuthService {
   ): Promise<{ user: User; session: IssuedSession }> {
     const user = await this.#findOrCreate(profile, locale);
     const session = await this.sessions.start(user.id, userAgent);
-    this.#logger.log(`Acceso: usuario ${user.id}`);
+    this.#logger.log({ event: "SIGN_IN", userId: user.id }, "Entrada");
     return { user, session };
   }
 
   async signOut(refreshToken: unknown): Promise<void> {
     const userId = await this.sessions.end(refreshToken);
-    if (userId !== null) this.#logger.log(`Cierre de sesión: usuario ${userId}`);
+    if (userId !== null) this.#logger.log({ event: "SIGN_OUT", userId }, "Salida");
   }
 
   /** La cuenta se reconoce por el identificador de Google: el correo puede cambiar. */

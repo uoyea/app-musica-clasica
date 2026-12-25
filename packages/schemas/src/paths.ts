@@ -7,6 +7,9 @@ export const PAGE_PATHS = {
   profile: { es: "/perfil", ca: "/perfil" },
   privacy: { es: "/privacidad", ca: "/privacitat" },
   terms: { es: "/condiciones", ca: "/condicions" },
+  adminOverview: { es: "/administracion", ca: "/administracio" },
+  adminUsers: { es: "/administracion/usuarios", ca: "/administracio/usuaris" },
+  adminLogs: { es: "/administracion/logs", ca: "/administracio/logs" },
 } as const satisfies Record<string, Record<Locale, string>>;
 export type PageName = keyof typeof PAGE_PATHS;
 

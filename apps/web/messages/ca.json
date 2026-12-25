@@ -11,7 +11,10 @@
   "PageTitles": {
     "signIn": "Entrar",
     "onboarding": "Benvinguda",
-    "profile": "El teu compte"
+    "profile": "El teu compte",
+    "adminOverview": "Resum del tauler",
+    "adminUsers": "Usuaris",
+    "adminLogs": "Logs tècnics"
   },
   "Languages": {
     "label": "Idioma",
@@ -130,7 +133,9 @@
     "privacy": "Política de privacitat",
     "terms": "Condicions d'ús",
     "signOut": "Tanca la sessió",
-    "delete": "Esborra el meu compte"
+    "delete": "Esborra el meu compte",
+    "admin": "Administració",
+    "adminLink": "Tauler del SuperAdmin"
   },
   "DeleteAccount": {
     "title": "Segur que vols marxar?",
@@ -155,7 +160,11 @@
     "ALREADY_ONBOARDED": "Ja havies completat el registre. Torna a carregar la pàgina.",
     "RATE_LIMITED": "Massa intents seguits. Espera un minut i torna-ho a provar.",
     "NOT_FOUND": "No ho trobem.",
-    "INTERNAL_ERROR": "Alguna cosa ha fallat. Torna-ho a provar d'aquí a un moment."
+    "INTERNAL_ERROR": "Alguna cosa ha fallat. Torna-ho a provar d'aquí a un moment.",
+    "USER_NOT_FOUND": "Aquest compte ja no existeix. Torna a carregar la llista.",
+    "USER_NOT_ONBOARDED": "Aquesta persona encara no ha acceptat la política de privacitat i les condicions. La podràs nomenar quan ho faci.",
+    "SUPERADMIN_ROLE_FIXED": "El rol del SuperAdmin no es pot canviar des de l'app.",
+    "LOG_NOT_FOUND": "Aquest log ja no existeix: s'esborren als 90 dies."
   },
   "Legal": {
     "eyebrow": "Textos legals",
@@ -283,6 +292,132 @@
             "Pots esborrar el teu compte quan vulguis des del <profile>teu perfil</profile>, sense donar explicacions. Què passa amb les teves dades és a la <privacy>política de privacitat</privacy>."
           ]
         }
+      }
+    }
+  },
+  "NotFound": {
+    "title": "No trobem aquesta pàgina",
+    "text": "Potser l'adreça està mal escrita o la pàgina ja no existeix.",
+    "home": "Anar a la portada"
+  },
+  "Admin": {
+    "eyebrow": "Tauler del SuperAdmin",
+    "nav": {
+      "label": "Apartats del tauler",
+      "overview": "Resum",
+      "users": "Usuaris",
+      "logs": "Logs tècnics",
+      "back": "Tornar a l'app"
+    },
+    "loading": "Carregant…",
+    "retry": "Torna-ho a provar",
+    "pagination": {
+      "label": "Pàgines",
+      "previous": "Anterior",
+      "next": "Següent",
+      "page": "Pàgina {page} de {pages}"
+    },
+    "overview": {
+      "intro": "Xifres calculades en obrir la pàgina. Només recomptes: mai el diari, les notes ni les valoracions de ningú.",
+      "users": "Usuaris",
+      "pending": "{count, plural, one {# pendent d'acceptar} other {# pendents d'acceptar}}",
+      "seeUsers": "Veure usuaris",
+      "newThisWeek": "Altes de la setmana",
+      "last7Days": "darrers 7 dies",
+      "active": "Actius",
+      "last30Days": "darrers 30 dies",
+      "admins": "Admins",
+      "recentErrors": "Errors recents",
+      "last24Hours": "darreres 24 hores",
+      "seeLogs": "Veure logs",
+      "works": "Fitxes generades",
+      "unreviewed": "Fitxes pendents de revisar",
+      "noWorks": "Encara no hi ha fitxes"
+    },
+    "users": {
+      "intro": "Els més recents, a dalt.",
+      "search": "Nom o correu",
+      "role": "Rol",
+      "allRoles": "Tots",
+      "user": "Usuari",
+      "createdAt": "Alta",
+      "lastUsed": "Darrer ús",
+      "actions": "Accions",
+      "today": "avui",
+      "yesterday": "ahir",
+      "never": "mai",
+      "pending": "Pendent d'acceptar",
+      "mustAccept": "Ha d'acceptar els textos",
+      "empty": "No hi ha usuaris que coincideixin.",
+      "count": "{count, plural, one {# usuari} other {# usuaris}}",
+      "makeAdmin": "Nomenar Admin",
+      "removeAdmin": "Treure Admin",
+      "confirm": {
+        "makeTitle": "Nomenar Admin?",
+        "removeTitle": "Treure Admin?",
+        "makeText": "Podrà revisar, corregir i amagar contingut, i bloquejar obres o usuaris. S'aplica al moment i queda a l'historial.",
+        "removeText": "Tornarà a ser Oient des de la seva petició següent. S'aplica al moment i queda a l'historial.",
+        "cancel": "Cancel·la"
+      },
+      "changed": "Fet: {name} ara és {role}.",
+      "history": {
+        "title": "Historial de canvis de rol",
+        "intro": "No es pot editar ni esborrar.",
+        "date": "Data",
+        "person": "Persona",
+        "before": "Abans",
+        "after": "Després",
+        "by": "Fet per",
+        "deleted": "Usuari eliminat",
+        "empty": "Encara no hi ha canvis de rol."
+      }
+    },
+    "logs": {
+      "intro": "El més recent, a dalt. Es guarden 90 dies.",
+      "level": "Gravetat",
+      "source": "Origen",
+      "range": "Dates",
+      "requestId": "Id de petició",
+      "all": "Totes",
+      "allSources": "Tots",
+      "from": "Des de",
+      "to": "Fins a",
+      "apply": "Filtra",
+      "ranges": {
+        "24h": "Darreres 24 hores",
+        "7d": "Darrers 7 dies",
+        "30d": "Darrers 30 dies",
+        "all": "Tot (90 dies)",
+        "custom": "Personalitzat"
+      },
+      "levels": {
+        "INFO": "Informació",
+        "WARN": "Avís",
+        "ERROR": "Error"
+      },
+      "sources": {
+        "SERVER": "Servidor",
+        "WEB": "Web"
+      },
+      "date": "Data",
+      "module": "Mòdul",
+      "path": "Ruta",
+      "status": "Estat",
+      "message": "Missatge",
+      "empty": "No hi ha logs amb aquests filtres.",
+      "count": "{count, plural, one {# log} other {# logs}}",
+      "open": "Veure el detall",
+      "detail": {
+        "title": "Detall del log",
+        "close": "Tanca",
+        "request": "Petició",
+        "user": "Usuari",
+        "methodPath": "Mètode i ruta",
+        "duration": "Durada",
+        "stack": "Traça",
+        "meta": "Dades",
+        "none": "—",
+        "note": "Es guarden 90 dies. Mai correus, noms, IP, tokens ni el contingut de les peticions."
       }
     }
   }

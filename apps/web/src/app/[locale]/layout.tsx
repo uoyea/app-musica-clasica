@@ -3,6 +3,7 @@ import { NextIntlClientProvider, hasLocale } from "next-intl";
 import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
+import { ErrorReporter } from "@/components/error-reporter";
 import { OnboardingGate } from "@/components/onboarding-gate";
 import { RegisterSw } from "@/components/register-sw";
 import { SiteFooter } from "@/components/site-footer";
@@ -58,6 +59,7 @@ export default async function LocaleLayout({ children, params }: Props) {
           <OnboardingGate />
         </NextIntlClientProvider>
         <RegisterSw />
+        <ErrorReporter />
       </body>
     </html>
   );

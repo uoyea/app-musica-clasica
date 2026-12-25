@@ -10,6 +10,7 @@ import {
   logout,
   newIp,
   openSession,
+  passReuseGrace,
   refresh,
   setCookieOf,
   signIn,
@@ -279,17 +280,98 @@ describe("acceso, sesión y roles", () => {
       await refresh(api, cookie).expect(401, { code: "UNAUTHORIZED" });
     });
 
-    it("presentar un token ya usado cierra esa sesión, y solo esa", async () => {
+    it("presentar un token cambiado hace más de 30 segundos cierra esa sesión, y solo esa", async () => {
       const user = googleUser();
-      const { cookie: used, auth } = await openSession(api, user);
+      const { cookie: used, auth, id } = await openSession(api, user);
       const other = await openSession(api, user);
       const current = cookiePair(await refresh(api, used).expect(200), "refresh_token");
+      await passReuseGrace(api, id);
 
       await refresh(api, used).expect(401, { code: "UNAUTHORIZED" });
 
       await refresh(api, current).expect(401);
       await get("/api/users/me", auth).expect(401);
       await get("/api/users/me", other.auth).expect(200);
+    });
+
+    describe("margen de 30 segundos (ADR 0008)", () => {
+      const liveTokens = (userId: string) =>
+        api.prisma.session.count({ where: { userId, revokedAt: null } });
+
+      it("el token anterior aún renueva, sin cerrar la sesión ni dar la alarma", async () => {
+        const warn = vi.spyOn(Logger.prototype, "warn");
+        const { cookie: previous, id, auth } = await openSession(api);
+        const lost = cookiePair(await refresh(api, previous).expect(200), "refresh_token");
+
+        const response = await refresh(api, previous).expect(200);
+        const current = cookiePair(response, "refresh_token");
+
+        expect(current).not.toBe(lost);
+        expect(response.body).toEqual({ accessToken: expect.any(String), expiresIn: 900 });
+        expect(await liveTokens(id)).toBe(2);
+        await get("/api/users/me", auth).expect(200);
+        expect(warn.mock.calls.flat().map((arg) => JSON.stringify(arg))).not.toContainEqual(
+          expect.stringContaining("REFRESH_TOKEN_REUSED"),
+        );
+        warn.mockRestore();
+        await refresh(api, current).expect(200);
+      });
+
+      it("al usar uno de los dos tokens, el otro deja de valer y presentarlo cierra la sesión", async () => {
+        const { cookie: previous, id, auth } = await openSession(api);
+        const lost = cookiePair(await refresh(api, previous).expect(200), "refresh_token");
+        const current = cookiePair(await refresh(api, previous).expect(200), "refresh_token");
+
+        const next = cookiePair(await refresh(api, current).expect(200), "refresh_token");
+        expect(await liveTokens(id)).toBe(1);
+
+        await refresh(api, lost).expect(401, { code: "UNAUTHORIZED" });
+        await refresh(api, next).expect(401);
+        await get("/api/users/me", auth).expect(401);
+      });
+
+      it("vale también el primero que se dio, y entonces deja de valer el otro", async () => {
+        const { cookie: previous, id } = await openSession(api);
+        const first = cookiePair(await refresh(api, previous).expect(200), "refresh_token");
+        const second = cookiePair(await refresh(api, previous).expect(200), "refresh_token");
+
+        await refresh(api, first).expect(200);
+        expect(await liveTokens(id)).toBe(1);
+        await refresh(api, second).expect(401);
+      });
+
+      it("dos renovaciones a la vez con el mismo token: las dos funcionan", async () => {
+        const { cookie, id, auth } = await openSession(api);
+        const responses = await Promise.all([refresh(api, cookie), refresh(api, cookie)]);
+        expect(responses.map((response) => response.status)).toEqual([200, 200]);
+        expect(await liveTokens(id)).toBe(2);
+        await get("/api/users/me", auth).expect(200);
+      });
+
+      it("después de cerrar la sesión no hay margen", async () => {
+        const { cookie: previous, id } = await openSession(api);
+        const current = cookiePair(await refresh(api, previous).expect(200), "refresh_token");
+        await logout(api, current).expect(204);
+
+        await refresh(api, previous).expect(401, { code: "UNAUTHORIZED" });
+        await refresh(api, current).expect(401);
+        expect(await liveTokens(id)).toBe(0);
+      });
+
+      it("un token anulado al cerrar la sesión, sin cambiarse, tampoco tiene margen", async () => {
+        const { cookie, id } = await openSession(api);
+        await logout(api, cookie).expect(204);
+        await refresh(api, cookie).expect(401);
+        expect(await liveTokens(id)).toBe(0);
+      });
+
+      it("si la sesión ya caducó, el margen no la reabre", async () => {
+        const { cookie: previous, id } = await openSession(api);
+        await refresh(api, previous).expect(200);
+        await age(id, 30.1);
+        await refresh(api, previous).expect(401);
+        expect(await liveTokens(id)).toBe(0);
+      });
     });
 
     it("cerrar la sesión corta el acceso al momento, solo en ese dispositivo", async () => {
@@ -427,11 +509,14 @@ describe("acceso, sesión y roles", () => {
 
     it("registra los eventos con el id interno, sin datos personales ni tokens", async () => {
       const lines: string[] = [];
-      const capture = (...args: unknown[]) => void lines.push(args.map(String).join(" "));
+      // Los eventos llegan como objeto ({ event, userId }) seguido del mensaje (F-18).
+      const asText = (arg: unknown) => (typeof arg === "string" ? arg : JSON.stringify(arg));
+      const capture = (...args: unknown[]) => void lines.push(args.map(asText).join(" "));
       const log = vi.spyOn(Logger.prototype, "log").mockImplementation(capture);
       const warn = vi.spyOn(Logger.prototype, "warn").mockImplementation(capture);
       const session = await openSession(api);
       await refresh(api, session.cookie);
+      await passReuseGrace(api, session.id);
       await refresh(api, session.cookie); // ya usado
       const again = await openSession(api, session.user);
       await logout(api, again.cookie);

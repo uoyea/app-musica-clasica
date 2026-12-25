@@ -37,7 +37,10 @@ model User {
   createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
   lastLoginAt     DateTime  @map("last_login_at") @db.Timestamptz(3)
 
-  sessions Session[]
+  sessions        Session[]
+  /// Cambios de rol de esta persona y los que ha hecho ella (F-18).
+  roleChanges     RoleChange[] @relation("RoleChangeUser")
+  roleChangesMade RoleChange[] @relation("RoleChangeAuthor")
 
   @@map("users")
 }
@@ -56,6 +59,8 @@ model Session {
   familyExpiresAt  DateTime  @map("family_expires_at") @db.Timestamptz(3)
   /// Se rellena al renovarlo, al cerrar la sesión o si se detecta una copia.
   revokedAt        DateTime? @map("revoked_at") @db.Timestamptz(3)
+  /// Cuándo se cambió por otro al renovar. Vacío si se anuló sin cambiarlo (ADR 0008).
+  rotatedAt        DateTime? @map("rotated_at") @db.Timestamptz(3)
   createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
   lastUsedAt       DateTime  @map("last_used_at") @db.Timestamptz(3)
 
@@ -64,4 +69,59 @@ model Session {
   @@index([familyId])
   @@index([userId])
   @@map("sessions")
+}
+
+/// Historial de cambios de rol (F-18). No se edita ni se borra desde la app. No guarda nombres ni
+/// correos: si se borra la cuenta, la referencia queda vacía y la línea sigue.
+model RoleChange {
+  id          String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  userId      String?  @map("user_id") @db.Uuid
+  changedById String?  @map("changed_by_id") @db.Uuid
+  fromRole    Role     @map("from_role")
+  toRole      Role     @map("to_role")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user      User? @relation("RoleChangeUser", fields: [userId], references: [id], onDelete: SetNull)
+  changedBy User? @relation("RoleChangeAuthor", fields: [changedById], references: [id], onDelete: SetNull)
+
+  @@index([createdAt])
+  @@map("role_changes")
+}
+
+enum LogLevel {
+  INFO
+  WARN
+  ERROR
+}
+
+enum LogSource {
+  SERVER
+  WEB
+}
+
+/// Logs técnicos (F-18). Nunca correos, nombres, IP, tokens, cookies ni el contenido de las
+/// peticiones. Se borran a los 90 días (ADR 0007).
+model AppLog {
+  id         String    @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  level      LogLevel
+  source     LogSource
+  /// El módulo que lo escribió.
+  context    String?   @db.VarChar(100)
+  message    String    @db.VarChar(2000)
+  requestId  String?   @map("request_id") @db.VarChar(64)
+  /// Sin clave foránea: tras borrar la cuenta, el id sigue hasta que el log caduca.
+  userId     String?   @map("user_id") @db.Uuid
+  method     String?   @db.VarChar(10)
+  /// Sin parámetros.
+  path       String?   @db.VarChar(512)
+  status     Int?      @db.SmallInt
+  durationMs Int?      @map("duration_ms")
+  stack      String?   @db.VarChar(16000)
+  meta       Json?
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([createdAt])
+  @@index([level, createdAt])
+  @@index([requestId])
+  @@map("app_logs")
 }

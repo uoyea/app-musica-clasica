@@ -11,6 +11,10 @@ export const ERROR_CODES = [
   "RATE_LIMITED",
   "NOT_FOUND",
   "INTERNAL_ERROR",
+  "USER_NOT_FOUND",
+  "USER_NOT_ONBOARDED",
+  "SUPERADMIN_ROLE_FIXED",
+  "LOG_NOT_FOUND",
 ] as const;
 
 export const ErrorCodeSchema = z.enum(ERROR_CODES);

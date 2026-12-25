@@ -10,6 +10,11 @@ const IDLE_MS = 30 * DAY_MS;
 /** Desde que se entró con Google, aunque se use a diario. */
 const MAX_AGE_MS = 90 * DAY_MS;
 const MAX_USER_AGENT = 512;
+/**
+ * Un token cambiado hace menos de esto aún renueva (ADR 0008): al cambiar de página con la
+ * renovación a medias, el navegador pierde la respuesta y se queda con el anterior.
+ */
+const REUSE_GRACE_MS = 30 * 1000;
 
 export interface IssuedSession {
   userId: string;
@@ -21,7 +26,8 @@ export interface IssuedSession {
 
 /**
  * Sesiones con token de refresco de un solo uso. Al renovar, el token se cambia por otro de la
- * misma familia. Si alguien presenta uno ya usado puede ser una copia robada: se cierra la familia.
+ * misma familia. Si alguien presenta uno ya usado puede ser una copia robada: se cierra la familia,
+ * salvo en los 30 segundos de margen tras cambiarlo.
  */
 @Injectable()
 export class SessionsService {
@@ -59,9 +65,15 @@ export class SessionsService {
       if (session === null) return null; // la cuenta se acaba de borrar
       const now = new Date();
       if (session.revokedAt !== null) {
+        if (await this.#withinGrace(tx, session, now)) {
+          return this.#issue(tx, now, { ...session, userAgent: userAgent ?? session.userAgent });
+        }
         const { count } = await this.#revoke(tx, session.familyId, now);
         if (count > 0) {
-          this.#logger.warn(`Token de refresco reutilizado: usuario ${session.userId}`);
+          this.#logger.warn(
+            { event: "REFRESH_TOKEN_REUSED", userId: session.userId },
+            "Reutilización de un token de refresco",
+          );
         }
         return null;
       }
@@ -69,7 +81,12 @@ export class SessionsService {
 
       await tx.session.update({
         where: { id: session.id },
-        data: { revokedAt: now, lastUsedAt: now },
+        data: { revokedAt: now, rotatedAt: now, lastUsedAt: now },
+      });
+      // Los que dio el margen y no se usaron dejan de valer: presentarlos cerrará la sesión.
+      await tx.session.updateMany({
+        where: { familyId: session.familyId, revokedAt: null, id: { not: session.id } },
+        data: { revokedAt: now },
       });
       return this.#issue(tx, now, { ...session, userAgent: userAgent ?? session.userAgent });
     });
@@ -126,6 +143,28 @@ export class SessionsService {
       },
     });
     return { userId: from.userId, sessionId: from.familyId, refreshToken, expiresAt };
+  }
+
+  /**
+   * Si el token se cambió hace menos de 30 segundos y la sesión sigue abierta, se da otro sin
+   * cerrarla. Uno anulado al cerrar la sesión no tiene `rotatedAt`, así que nunca entra aquí.
+   */
+  async #withinGrace(
+    tx: Prisma.TransactionClient,
+    session: { familyId: string; rotatedAt: Date | null },
+    now: Date,
+  ): Promise<boolean> {
+    if (session.rotatedAt === null) return false;
+    if (now.getTime() - session.rotatedAt.getTime() >= REUSE_GRACE_MS) return false;
+    const open = await tx.session.count({
+      where: {
+        familyId: session.familyId,
+        revokedAt: null,
+        expiresAt: { gt: now },
+        familyExpiresAt: { gt: now },
+      },
+    });
+    return open > 0;
   }
 
   /** Renovar y cerrar la misma sesión van de uno en uno: si no, cerrar podría dejar vivo el token nuevo. */
