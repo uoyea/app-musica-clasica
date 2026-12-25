@@ -96,10 +96,8 @@ test.describe("panel del SuperAdmin", () => {
       "Admin",
     );
 
-    // La búsqueda sigue en la dirección al volver a la página. Antes de volver se espera a que
-    // la página cargue: si no, se cortaría la renovación de la sesión a medias.
+    // La búsqueda sigue en la dirección al volver a la página.
     await page.goto("/es/administracion");
-    await expect(page.getByRole("main").getByRole("listitem").first()).toContainText(/\d/);
     await page.goBack();
     await expect(page.getByRole("searchbox", { name: "Nombre o correo" })).toHaveValue(other.email);
   });
@@ -124,15 +122,10 @@ test.describe("panel del SuperAdmin", () => {
     await signUp(page, superadmin());
     await page.goto("/es/administracion/logs?source=WEB");
     const entry = entryFor(page, marker);
-    // Los logs se guardan por lotes, cada pocos segundos. Se recarga solo cuando la lista ya ha
-    // llegado: recargar con la renovación de la sesión a medias la cerraría.
-    const count = page.getByText(/^\d+ logs?$/);
+    // Los logs se guardan por lotes, cada pocos segundos.
     await expect(async () => {
-      await expect(count).toBeVisible({ timeout: 5000 });
-      if (!(await entry.first().isVisible())) {
-        await page.reload();
-        throw new Error("Aún no está el log");
-      }
+      await page.reload();
+      await expect(entry.first()).toBeVisible({ timeout: 1000 });
     }).toPass({ timeout: 20_000 });
     await expect(entry.first()).toContainText(`Error: ${html}`);
 

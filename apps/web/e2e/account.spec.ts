@@ -156,6 +156,25 @@ test.describe("sesión", () => {
     await expect(accountLink(page)).toBeVisible();
   });
 
+  test("sigue abierta si la respuesta de una renovación no llega al navegador", async ({
+    page,
+    context,
+  }) => {
+    await signUp(page);
+    const previous = (await context.cookies()).filter((cookie) => cookie.name === "refresh_token");
+    expect(previous).toHaveLength(1);
+    // La página renueva la sesión al cargar, y después se vuelve a poner el token anterior: es
+    // lo que pasa cuando se cambia de página con la renovación a medias.
+    await page.goto("/es/perfil");
+    await expect(page.getByRole("heading", { name: "Preferencias" })).toBeVisible();
+    await context.addCookies(previous);
+
+    await page.goto("/es/perfil");
+    await expect(page.getByRole("heading", { name: "Preferencias" })).toBeVisible();
+    await page.reload();
+    await expect(page.getByRole("heading", { name: "Preferencias" })).toBeVisible();
+  });
+
   test("dos pestañas que la renuevan a la vez siguen abiertas", async ({ page, context }) => {
     await signUp(page);
     const other = await context.newPage();
