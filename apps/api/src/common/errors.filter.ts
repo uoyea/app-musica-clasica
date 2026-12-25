@@ -4,7 +4,6 @@ import {
   type ExceptionFilter,
   HttpException,
   HttpStatus,
-  Logger,
 } from "@nestjs/common";
 import type { ErrorCode, ErrorResponse } from "@music/schemas";
 import type { Response } from "./http.js";
@@ -24,11 +23,12 @@ function statusOf(exception: unknown): number {
   return typeof status === "number" && status >= 400 && status < 500 ? status : 500;
 }
 
-/** Toda respuesta de error es `{ code }`. Los detalles de un fallo interno solo van al log. */
+/**
+ * Toda respuesta de error es `{ code }`. Los detalles de un fallo interno solo van al log: pino-http
+ * los recoge de `response.err` y escribe una sola línea con la ruta, el estado y la traza (F-18).
+ */
 @Catch()
 export class ErrorsFilter implements ExceptionFilter {
-  readonly #logger = new Logger(ErrorsFilter.name);
-
   catch(exception: unknown, host: ArgumentsHost): void {
     const response = host.switchToHttp().getResponse<Response>();
     const status = statusOf(exception);
@@ -37,7 +37,9 @@ export class ErrorsFilter implements ExceptionFilter {
       code = exception.code;
     } else if (status >= 500) {
       code = "INTERNAL_ERROR";
-      this.#logger.error(exception instanceof Error ? (exception.stack ?? exception) : exception);
+      Object.assign(response, {
+        err: exception instanceof Error ? exception : new Error(String(exception)),
+      });
     } else {
       code = CODE_BY_STATUS[status] ?? "VALIDATION_ERROR";
     }

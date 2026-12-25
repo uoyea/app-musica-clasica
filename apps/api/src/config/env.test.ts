@@ -18,6 +18,7 @@ describe("validateEnv", () => {
       SUPERADMIN_EMAIL: "jefa@example.test",
       API_PORT: 3001,
       TRUST_PROXY: 0,
+      LOG_LEVEL: "info",
     });
   });
 
@@ -35,6 +36,7 @@ describe("validateEnv", () => {
     ["GOOGLE_CALLBACK_URL", "https://musica.example/otra"],
     ["GOOGLE_TOKEN_URL", "https://malo.example/token"],
     ["TRUST_PROXY", "true"],
+    ["LOG_LEVEL", "verbose"],
   ])("rechaza %s=%s", (name, value) => {
     expect(() => validateEnv({ ...VALID, [name]: value })).toThrow(name);
   });

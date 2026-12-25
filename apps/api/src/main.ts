@@ -7,7 +7,8 @@ import { AppModule } from "./app.module.js";
 import type { Env } from "./config/env.js";
 import { configureApp } from "./configure-app.js";
 
-const app = await NestFactory.create<NestExpressApplication>(AppModule);
+// Los logs del arranque esperan a que pino esté listo.
+const app = await NestFactory.create<NestExpressApplication>(AppModule, { bufferLogs: true });
 configureApp(app);
 
 const document = new DocumentBuilder().setTitle("API").setVersion("0.0.0").addBearerAuth().build();

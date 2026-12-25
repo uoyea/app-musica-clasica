@@ -16,6 +16,11 @@ export class RolesService {
    * El SuperAdmin sale de la configuración del servidor, no de la base de datos. El correo guardado
    * siempre está en minúsculas y verificado por Google.
    */
+  /** En minúsculas, como se guarda el correo. */
+  get superadminEmail(): string {
+    return this.#superadminEmail;
+  }
+
   effectiveRole(user: Pick<User, "email" | "role">): EffectiveRole {
     return user.email === this.#superadminEmail ? "SUPERADMIN" : user.role;
   }

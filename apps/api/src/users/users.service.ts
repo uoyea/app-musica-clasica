@@ -82,7 +82,7 @@ export class UsersService {
       where: { id: userId, email: email.toLowerCase() },
     });
     if (count === 0) throw new AppException("ACCOUNT_EMAIL_MISMATCH", HttpStatus.BAD_REQUEST);
-    this.#logger.log(`Cuenta borrada: usuario ${userId}`);
+    this.#logger.log({ event: "ACCOUNT_DELETED", userId }, "Cuenta borrada");
   }
 }
 

@@ -42,6 +42,8 @@ const EnvSchema = z.object({
   COOKIE_SECRET: secret,
   /** Proxies de confianza delante de la API. Sin contarlos bien, el límite por IP no funciona. */
   TRUST_PROXY: z.coerce.number().int().min(0).max(5).default(0),
+  /** Qué sale por la consola. A `app_logs` va siempre lo que dice F-18, sea cual sea. */
+  LOG_LEVEL: z.enum(["debug", "info", "warn", "error", "silent"]).default("info"),
   GOOGLE_AUTHORIZATION_URL: localUrl,
   GOOGLE_TOKEN_URL: localUrl,
   GOOGLE_USERINFO_URL: localUrl,

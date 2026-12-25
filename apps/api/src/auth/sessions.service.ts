@@ -61,7 +61,10 @@ export class SessionsService {
       if (session.revokedAt !== null) {
         const { count } = await this.#revoke(tx, session.familyId, now);
         if (count > 0) {
-          this.#logger.warn(`Token de refresco reutilizado: usuario ${session.userId}`);
+          this.#logger.warn(
+            { event: "REFRESH_TOKEN_REUSED", userId: session.userId },
+            "Reutilización de un token de refresco",
+          );
         }
         return null;
       }

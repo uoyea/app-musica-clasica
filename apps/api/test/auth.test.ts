@@ -427,7 +427,9 @@ describe("acceso, sesión y roles", () => {
 
     it("registra los eventos con el id interno, sin datos personales ni tokens", async () => {
       const lines: string[] = [];
-      const capture = (...args: unknown[]) => void lines.push(args.map(String).join(" "));
+      // Los eventos llegan como objeto ({ event, userId }) seguido del mensaje (F-18).
+      const asText = (arg: unknown) => (typeof arg === "string" ? arg : JSON.stringify(arg));
+      const capture = (...args: unknown[]) => void lines.push(args.map(asText).join(" "));
       const log = vi.spyOn(Logger.prototype, "log").mockImplementation(capture);
       const warn = vi.spyOn(Logger.prototype, "warn").mockImplementation(capture);
       const session = await openSession(api);
