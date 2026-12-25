@@ -155,7 +155,11 @@
     "ALREADY_ONBOARDED": "Ya habías completado el registro. Recarga la página.",
     "RATE_LIMITED": "Demasiados intentos seguidos. Espera un minuto y vuelve a probar.",
     "NOT_FOUND": "No lo encontramos.",
-    "INTERNAL_ERROR": "Algo ha fallado. Vuelve a intentarlo en un momento."
+    "INTERNAL_ERROR": "Algo ha fallado. Vuelve a intentarlo en un momento.",
+    "USER_NOT_FOUND": "Esa cuenta ya no existe. Recarga la lista.",
+    "USER_NOT_ONBOARDED": "Esta persona aún no ha aceptado la política de privacidad y las condiciones. Podrás nombrarla cuando lo haga.",
+    "SUPERADMIN_ROLE_FIXED": "El rol del SuperAdmin no se puede cambiar desde la app.",
+    "LOG_NOT_FOUND": "Ese log ya no existe: se borran a los 90 días."
   },
   "Legal": {
     "eyebrow": "Textos legales",

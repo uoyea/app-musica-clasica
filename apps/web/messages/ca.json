@@ -155,7 +155,11 @@
     "ALREADY_ONBOARDED": "Ja havies completat el registre. Torna a carregar la pàgina.",
     "RATE_LIMITED": "Massa intents seguits. Espera un minut i torna-ho a provar.",
     "NOT_FOUND": "No ho trobem.",
-    "INTERNAL_ERROR": "Alguna cosa ha fallat. Torna-ho a provar d'aquí a un moment."
+    "INTERNAL_ERROR": "Alguna cosa ha fallat. Torna-ho a provar d'aquí a un moment.",
+    "USER_NOT_FOUND": "Aquest compte ja no existeix. Torna a carregar la llista.",
+    "USER_NOT_ONBOARDED": "Aquesta persona encara no ha acceptat la política de privacitat i les condicions. La podràs nomenar quan ho faci.",
+    "SUPERADMIN_ROLE_FIXED": "El rol del SuperAdmin no es pot canviar des de l'app.",
+    "LOG_NOT_FOUND": "Aquest log ja no existeix: s'esborren als 90 dies."
   },
   "Legal": {
     "eyebrow": "Textos legals",
