@@ -118,3 +118,13 @@ export async function openSession(
   const account = await api.prisma.user.findUniqueOrThrow({ where: { googleSubject: user.sub } });
   return { user, auth, cookie: cookiePair(response, "refresh_token"), id: account.id };
 }
+
+/**
+ * Simula que han pasado más de los 30 segundos de margen (ADR 0008) desde que se cambiaron los
+ * tokens de refresco de un usuario.
+ */
+export async function passReuseGrace(api: TestApi, userId: string): Promise<void> {
+  await api.prisma.$executeRaw`
+    UPDATE sessions SET rotated_at = rotated_at - interval '31 seconds'
+    WHERE user_id = ${userId}::uuid AND rotated_at IS NOT NULL`;
+}

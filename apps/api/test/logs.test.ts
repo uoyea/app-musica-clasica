@@ -5,7 +5,15 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vites
 import { Public } from "../src/auth/auth.decorators.js";
 import { LogRetentionService } from "../src/logs/log-retention.service.js";
 import { LogWriterService } from "../src/logs/log-writer.service.js";
-import { googleUser, logout, newIp, openSession, refresh, signIn } from "./support/client.ts";
+import {
+  googleUser,
+  logout,
+  newIp,
+  openSession,
+  passReuseGrace,
+  refresh,
+  signIn,
+} from "./support/client.ts";
 import { type TestApi, startTestApi } from "./support/test-api.ts";
 import { TEST_SUPERADMIN_EMAIL } from "./support/test-env.ts";
 
@@ -126,8 +134,13 @@ describe("logs técnicos", () => {
     });
 
     it("reutilizar un token de refresco queda como aviso", async () => {
-      const { refreshCookie } = await signIn(api, googleUser());
+      const user = googleUser();
+      const { refreshCookie } = await signIn(api, user);
       await refresh(api, refreshCookie).expect(200);
+      const { id } = await api.prisma.user.findUniqueOrThrow({
+        where: { googleSubject: user.sub },
+      });
+      await passReuseGrace(api, id);
       await refresh(api, refreshCookie).expect(401);
       expect(await event("REFRESH_TOKEN_REUSED")).toMatchObject({
         level: "WARN",
