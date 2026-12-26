@@ -1,0 +1,87 @@
+# Instalar Ollama en Windows
+
+Ollama ejecuta modelos de IA en tu propio PC. El generador local de fichas ([F-22](../specs/F-22.md)) lo usa para redactar, repasar y traducir sin gastar la cuota de la IA externa. Esta guía cubre la instalación y los modelos. Cómo usar el generador se añadirá al implementar F-22.
+
+Todo lo que dice esta guía está sacado de la [documentación oficial de Ollama](https://docs.ollama.com/windows). Si algo no coincide con lo que ves, manda la documentación oficial: avisa para corregir la guía.
+
+## Requisitos
+
+- Windows 10 22H2 o posterior.
+- Una tarjeta NVIDIA con 12 GB de memoria (F-22 elige los modelos para ese tamaño) y el driver 551.61 o posterior. Para ver tu versión, abre una terminal y escribe `nvidia-smi`: aparece arriba, en «Driver Version». Las RTX de la serie 50 están [soportadas](https://docs.ollama.com/gpu).
+- Espacio en disco: unos 4 GB para el programa y varios GB más por cada modelo. El tamaño de cada uno aparece en su página de la biblioteca de Ollama.
+
+## 1. Instalar
+
+1. Descarga `OllamaSetup.exe` desde [ollama.com/download](https://ollama.com/download).
+2. Ábrelo y sigue los pasos. No pide permisos de administrador: se instala en tu carpeta de usuario.
+3. Al terminar, Ollama queda en marcha en segundo plano, con un icono junto al reloj de Windows.
+
+Si quieres instalarlo en otra carpeta, ábrelo desde una terminal así: `OllamaSetup.exe /DIR="D:\Ollama"`.
+
+## 2. Elegir dónde se guardan los modelos (opcional)
+
+Por defecto, los modelos se guardan en `C:\Users\<tu usuario>\.ollama\models`. Si en `C:` no tienes espacio, cámbialo **antes** de descargarlos:
+
+1. En Configuración de Windows, busca «variables de entorno» y abre «Editar las variables de entorno de esta cuenta».
+2. Añade una variable `OLLAMA_MODELS` con la carpeta que quieras, por ejemplo `D:\ollama-models`.
+3. Cierra Ollama desde su icono junto al reloj («Quit») y vuelve a abrirlo desde el menú Inicio.
+
+## 3. Comprobar que funciona
+
+Abre una terminal **nueva** (PowerShell) y escribe:
+
+```powershell
+ollama --version
+curl.exe http://localhost:11434
+```
+
+La primera muestra la versión. La segunda debe responder que Ollama está en marcha (`Ollama is running`).
+
+Si `ollama` no se reconoce como comando, la terminal se abrió antes de instalarlo. Si es la terminal de VS Code, cierra VS Code entero y vuelve a abrirlo.
+
+## 4. Descargar los modelos
+
+F-22 propone dos candidatos para empezar: [`gemma4:12b`](https://ollama.com/library/gemma4:12b) y [`ministral-3:14b`](https://ollama.com/library/ministral-3:14b). Los modelos definitivos se deciden más adelante, comparando fichas de prueba de los dos.
+
+```powershell
+ollama pull gemma4:12b
+ollama pull ministral-3:14b
+ollama list
+```
+
+Cada descarga tarda según tu conexión. Al final, `ollama list` debe mostrar los dos.
+
+## 5. Probar que usan la tarjeta gráfica
+
+Haz una pregunta a cada modelo y, mientras sigue cargado, mira dónde se está ejecutando:
+
+```powershell
+ollama run gemma4:12b "Resume en dos frases quién fue Johann Sebastian Bach."
+ollama ps
+```
+
+En la columna `PROCESSOR`:
+
+- `100% GPU`: el modelo cabe entero en la tarjeta. Es lo que queremos.
+- Algo como `48%/52% CPU/GPU`: no cabe entero y una parte va en la memoria del PC. Funciona, pero mucho más lento.
+- `100% CPU`: no está usando la tarjeta. Revisa el driver.
+
+Repite con `ministral-3:14b`. Un modelo se descarga de la memoria solo, a los pocos minutos sin usarlo.
+
+Dos cosas que pueden despistar con `gemma4:12b`:
+
+- Razona antes de responder (tiene la capacidad «thinking»), así que tarda un poco más en empezar.
+- `ollama ps` le atribuye un tamaño mucho menor que el real, aunque se ejecuta en la tarjeta. Si dudas, mira la memoria ocupada con `nvidia-smi`.
+
+Comprobado el 2026-12-26 con una RTX 5070 de 12 GB y Ollama 0.40.26: los dos modelos se ejecutan en la tarjeta, `gemma4:12b` a unos 120 tokens por segundo y `ministral-3:14b` a unos 67.
+
+## Seguridad
+
+- Ollama solo escucha en tu propio PC (`127.0.0.1`, puerto `11434`). Así lo pide la app: el generador solo se conecta a Ollama en `localhost`. **No cambies** la variable `OLLAMA_HOST`, o cualquiera de tu red podría usar tus modelos.
+- El generador encontrará Ollama en `http://localhost:11434`, que es el valor de `OLLAMA_URL` en `.env.example`.
+
+## Si algo falla
+
+- **Arranque con Windows:** Ollama se abre al iniciar sesión. Si no lo quieres, desactívalo en el Administrador de tareas, pestaña «Aplicaciones de arranque».
+- **Registros:** pulsa Win+R y escribe `explorer %LOCALAPPDATA%\Ollama`. Los del servidor están en `server.log`.
+- **Desinstalar:** en Configuración → Aplicaciones → Aplicaciones instaladas, busca Ollama y desinstálalo. Si cambiaste `OLLAMA_MODELS`, los modelos no se borran: elimina esa carpeta a mano.
