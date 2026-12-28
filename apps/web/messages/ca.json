@@ -14,7 +14,8 @@
     "profile": "El teu compte",
     "adminOverview": "Resum del tauler",
     "adminUsers": "Usuaris",
-    "adminLogs": "Logs tècnics"
+    "adminLogs": "Logs tècnics",
+    "search": "Cercar"
   },
   "Languages": {
     "label": "Idioma",
@@ -302,6 +303,71 @@
     "title": "No trobem aquesta pàgina",
     "text": "Potser l'adreça està mal escrita o la pàgina ja no existeix.",
     "home": "Anar a la portada"
+  },
+  "Search": {
+    "label": "Cercar obres i compositors",
+    "placeholder": "Cerca una obra o un compositor",
+    "submit": "Cercar",
+    "composers": "Compositors",
+    "works": "Obres",
+    "seeAll": "Veure tots els resultats",
+    "loading": "Cercant…",
+    "failed": "No s'ha pogut cercar. Torna-ho a provar.",
+    "noSuggestions": "Cap coincidència",
+    "title": "Resultats de «{query}»",
+    "empty": "No hi ha cap obra ni cap compositor que coincideixi amb «{query}».",
+    "emptyHint": "Prova amb altres paraules o revisa com està escrit.",
+    "tooShort": "Escriu almenys {min} caràcters per cercar.",
+    "more": "Veure'n més",
+    "featured": "Destacada",
+    "newSheet": "Fitxa nova",
+    "inCatalog": "Al catàleg"
+  },
+  "Work": {
+    "originalTitle": "Títol original: {title}",
+    "by": "de <link>{composer}</link>",
+    "noSheet": "Aquesta obra encara no té fitxa."
+  },
+  "Composer": {
+    "portrait": "Retrat de {name}",
+    "credit": "Retrat: {author}",
+    "unknownAuthor": "autor desconegut",
+    "source": "Original a Wikimedia Commons",
+    "works": "Obres",
+    "count": "{count, plural, one {# obra} other {# obres}}",
+    "noWorks": "No hi ha obres d'aquest compositor al catàleg.",
+    "years": "{birth}–{death}",
+    "born": "n. {birth}",
+    "died": "m. {death}",
+    "license": "Llicència: {license}",
+    "loading": "Carregant…",
+    "failed": "No s'han pogut carregar les obres. Torna-ho a provar."
+  },
+  "Genres": {
+    "CHAMBER": "Cambra",
+    "KEYBOARD": "Teclat",
+    "ORCHESTRAL": "Orquestral",
+    "STAGE": "Escena",
+    "VOCAL": "Vocal",
+    "OTHER": "Altres"
+  },
+  "Epochs": {
+    "MEDIEVAL": "Edat mitjana",
+    "RENAISSANCE": "Renaixement",
+    "BAROQUE": "Barroc",
+    "CLASSICAL": "Classicisme",
+    "EARLY_ROMANTIC": "Primer romanticisme",
+    "ROMANTIC": "Romanticisme",
+    "LATE_ROMANTIC": "Romanticisme tardà",
+    "TWENTIETH_CENTURY": "Segle XX",
+    "POST_WAR": "Postguerra",
+    "TWENTY_FIRST_CENTURY": "Segle XXI"
+  },
+  "Licenses": {
+    "PUBLIC_DOMAIN": "Domini públic",
+    "CC0": "CC0",
+    "CC_BY": "CC BY",
+    "CC_BY_SA": "CC BY-SA"
   },
   "Admin": {
     "eyebrow": "Tauler del SuperAdmin",

@@ -14,7 +14,8 @@
     "profile": "Tu cuenta",
     "adminOverview": "Resumen del panel",
     "adminUsers": "Usuarios",
-    "adminLogs": "Logs técnicos"
+    "adminLogs": "Logs técnicos",
+    "search": "Buscar"
   },
   "Languages": {
     "label": "Idioma",
@@ -302,6 +303,71 @@
     "title": "No encontramos esta página",
     "text": "Puede que la dirección esté mal escrita o que la página ya no exista.",
     "home": "Ir a la portada"
+  },
+  "Search": {
+    "label": "Buscar obras y compositores",
+    "placeholder": "Busca una obra o un compositor",
+    "submit": "Buscar",
+    "composers": "Compositores",
+    "works": "Obras",
+    "seeAll": "Ver todos los resultados",
+    "loading": "Buscando…",
+    "failed": "No se ha podido buscar. Vuelve a intentarlo.",
+    "noSuggestions": "Ninguna coincidencia",
+    "title": "Resultados de «{query}»",
+    "empty": "No hay ninguna obra ni ningún compositor que coincida con «{query}».",
+    "emptyHint": "Prueba con otras palabras o revisa cómo está escrito.",
+    "tooShort": "Escribe al menos {min} caracteres para buscar.",
+    "more": "Ver más",
+    "featured": "Destacada",
+    "newSheet": "Ficha nueva",
+    "inCatalog": "En catálogo"
+  },
+  "Work": {
+    "originalTitle": "Título original: {title}",
+    "by": "de <link>{composer}</link>",
+    "noSheet": "Esta obra aún no tiene ficha."
+  },
+  "Composer": {
+    "portrait": "Retrato de {name}",
+    "credit": "Retrato: {author}",
+    "unknownAuthor": "autor desconocido",
+    "source": "Original en Wikimedia Commons",
+    "works": "Obras",
+    "count": "{count, plural, one {# obra} other {# obras}}",
+    "noWorks": "No hay obras de este compositor en el catálogo.",
+    "years": "{birth}–{death}",
+    "born": "n. {birth}",
+    "died": "m. {death}",
+    "license": "Licencia: {license}",
+    "loading": "Cargando…",
+    "failed": "No se han podido cargar las obras. Vuelve a intentarlo."
+  },
+  "Genres": {
+    "CHAMBER": "Cámara",
+    "KEYBOARD": "Teclado",
+    "ORCHESTRAL": "Orquestal",
+    "STAGE": "Escena",
+    "VOCAL": "Vocal",
+    "OTHER": "Otras"
+  },
+  "Epochs": {
+    "MEDIEVAL": "Edad Media",
+    "RENAISSANCE": "Renacimiento",
+    "BAROQUE": "Barroco",
+    "CLASSICAL": "Clasicismo",
+    "EARLY_ROMANTIC": "Primer romanticismo",
+    "ROMANTIC": "Romanticismo",
+    "LATE_ROMANTIC": "Romanticismo tardío",
+    "TWENTIETH_CENTURY": "Siglo XX",
+    "POST_WAR": "Posguerra",
+    "TWENTY_FIRST_CENTURY": "Siglo XXI"
+  },
+  "Licenses": {
+    "PUBLIC_DOMAIN": "Dominio público",
+    "CC0": "CC0",
+    "CC_BY": "CC BY",
+    "CC_BY_SA": "CC BY-SA"
   },
   "Admin": {
     "eyebrow": "Panel del SuperAdmin",

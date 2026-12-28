@@ -2,6 +2,7 @@
 
 import { LOCALES, type Locale } from "@music/schemas";
 import { useLocale, useTranslations } from "next-intl";
+import { useParams } from "next/navigation";
 import type { MouseEvent } from "react";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { updateMe } from "@/lib/account";
@@ -12,8 +13,15 @@ import { useSession } from "@/lib/use-session";
 export function LocaleSwitcher() {
   const t = useTranslations("Languages");
   const current = useLocale();
-  const pathname = usePathname();
   const router = useRouter();
+  // Con las fichas, la ruta es una plantilla (/work/[slug]) y hacen falta sus parámetros.
+  const pathname = usePathname();
+  const params = useParams<{ slug?: string }>();
+  // El tipo no puede saber qué plantilla lleva parámetros, de ahí el cast. El slug sigue en el
+  // idioma anterior: la ficha redirige al del nuevo.
+  const href = (
+    params.slug === undefined ? { pathname } : { pathname, params: { slug: params.slug } }
+  ) as Extract<Parameters<typeof router.replace>[0], object>;
   const session = useSession();
 
   function choose(event: MouseEvent, locale: Locale) {
@@ -25,7 +33,7 @@ export function LocaleSwitcher() {
       updateMe({ locale }).catch(() => undefined);
     }
     const query = Object.fromEntries(new URLSearchParams(window.location.search));
-    router.replace({ pathname, query }, { locale });
+    router.replace({ ...href, query }, { locale });
   }
 
   return (
@@ -37,7 +45,7 @@ export function LocaleSwitcher() {
       {LOCALES.map((locale) => (
         <Link
           key={locale}
-          href={pathname}
+          href={href}
           locale={locale}
           hrefLang={locale}
           lang={locale}

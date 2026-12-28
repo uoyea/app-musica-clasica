@@ -19,5 +19,14 @@ export const routing = defineRouting({
     "/admin": PAGE_PATHS.adminOverview,
     "/admin/users": PAGE_PATHS.adminUsers,
     "/admin/logs": PAGE_PATHS.adminLogs,
+    "/search": PAGE_PATHS.search,
+    "/work/[slug]": {
+      es: `${PAGE_PATHS.work.es}/[slug]`,
+      ca: `${PAGE_PATHS.work.ca}/[slug]`,
+    },
+    "/composer/[slug]": {
+      es: `${PAGE_PATHS.composer.es}/[slug]`,
+      ca: `${PAGE_PATHS.composer.ca}/[slug]`,
+    },
   },
 });
