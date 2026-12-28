@@ -160,6 +160,17 @@ describe("reglas de títulos", () => {
       });
     });
 
+    it("hace concordar «solo» con un instrumento femenino", () => {
+      expect(translateTitle("Partita in A minor, for solo flute, BWV.1013")).toEqual({
+        es: "Partita en la menor, para flauta sola, BWV.1013",
+        ca: "Partita en la menor, per a flauta sola, BWV.1013",
+      });
+      expect(translateTitle("Sonata for Viola Solo")).toEqual({
+        es: "Sonata para viola sola",
+        ca: "Sonata per a viola sola",
+      });
+    });
+
     it("traduce «piano 4-hands»", () => {
       expect(translateTitle("Sonata in C major, for piano 4-hands")).toEqual({
         es: "Sonata en do mayor, para piano a cuatro manos",

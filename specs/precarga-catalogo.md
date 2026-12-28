@@ -61,7 +61,7 @@ Las reglas van primero porque dan el título completo y siempre con el mismo for
   - Se traduce palabra a palabra con una lista cerrada. Con una sola palabra fuera de la lista, el título entero se queda como estaba.
   - La lista: los instrumentos de las reglas, más arpa, laúd, contrabajo (_double bass_), viola da gamba, violone, trombón, timbales y armonio, en singular y en plural; las voces (voz, soprano, mezzosoprano, contralto, tenor, barítono, bajo y solistas); y los conjuntos (coro, coro masculino, femenino o mixto, orquesta, orquesta de cuerda, orquesta de cámara, conjunto de cámara, cuarteto de cuerda, cuerdas, continuo, instrumentos y percusión).
   - Los números se quedan en cifras: «for 2 pianos» pasa a «para 2 pianos».
-  - «Solo» va detrás del instrumento: «for solo violin» pasa a «para violín solo» y «per a violí sol».
+  - «Solo» va detrás del instrumento y concuerda con él: «for solo violin» pasa a «para violín solo» y «per a violí sol», y «for solo flute», a «para flauta sola» y «per a flauta sola».
   - «Piano 4-hands» pasa a «piano a cuatro manos» y «piano a quatre mans».
   - «And» pasa a «y» (o «e» delante de i- o hi-) y a «i». «Or» pasa a «o» (o «u» delante de o- o ho-) y a «o». La coma de delante de «and» se quita.
 - Formas que se añaden a las reglas:

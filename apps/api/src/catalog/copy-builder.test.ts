@@ -203,7 +203,7 @@ describe("armado de la copia", () => {
               [
                 ooWork("1", "Symphony no. 5 in C sharp minor"),
                 ooWork("2", "Turandot"),
-                ooWork("3", "Sonata for Violin and Guitar in D major"),
+                ooWork("3", "Sonata for Violin and Celesta in D major"),
               ],
             ],
           ]),
@@ -213,9 +213,9 @@ describe("armado de la copia", () => {
         ["Sinfonía n.º 5 en do sostenido menor", "RULES", "Simfonia núm. 5 en do sostingut menor"],
         ["Turandot", "ORIGINAL", "Turandot"],
         [
-          "Sonata for Violin and Guitar in D major",
+          "Sonata for Violin and Celesta in D major",
           "ORIGINAL",
-          "Sonata for Violin and Guitar in D major",
+          "Sonata for Violin and Celesta in D major",
         ],
       ]);
     });

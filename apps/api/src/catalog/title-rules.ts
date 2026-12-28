@@ -202,8 +202,21 @@ const SCORING: Record<string, Pair> = {
   instruments: ["instrumentos", "instruments"],
   percussion: ["percusión", "percussió"],
 };
-/** «Solo» va detrás del instrumento en los dos idiomas. */
+/** «Solo» va detrás del instrumento y concuerda con él: violín solo, flauta sola. */
 const SOLO: Pair = ["solo", "sol"];
+const SOLO_FEMININE: Pair = ["sola", "sola"];
+/** Los instrumentos femeninos de la lista, que lo son en los dos idiomas. */
+const FEMININE = new Set([
+  "viola",
+  "flute",
+  "horn",
+  "trumpet",
+  "guitar",
+  "harp",
+  "viola da gamba",
+  "voice",
+  "recorder",
+]);
 
 /** «INSTRUMENTO Sonata» y «INSTRUMENTO Concerto»: Sonata para violín, Concert per a violí. */
 const INSTRUMENT_FORMS: Record<string, Pair> = {
@@ -414,7 +427,8 @@ function translateScoringItem(item: string): Pair | null {
   }
   const pair = SCORING[words];
   if (pair === undefined) return null;
-  const [es, ca] = solo ? [`${pair[0]} ${SOLO[0]}`, `${pair[1]} ${SOLO[1]}`] : pair;
+  const soloWord = FEMININE.has(words) ? SOLO_FEMININE : SOLO;
+  const [es, ca] = solo ? [`${pair[0]} ${soloWord[0]}`, `${pair[1]} ${soloWord[1]}`] : pair;
   return [`${count}${es}`, `${count}${ca}`];
 }
 
