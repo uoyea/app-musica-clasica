@@ -11,6 +11,12 @@ import {
   type PortraitDecision,
 } from "./catalog.schemas.js";
 import { tooManyDiscarded } from "./copy-builder.js";
+import {
+  composerSearchNames,
+  newShortCode,
+  type SearchNameData,
+  workSearchNames,
+} from "../search/search-names.js";
 import { portraitUsable } from "./portraits.js";
 import type { Rejected } from "./sources.js";
 
@@ -134,6 +140,7 @@ export class CatalogImportService {
 
         // Compositores.
         const existingComposers = new ExistingRows(await tx.composer.findMany());
+        const composerCodes = new Set(existingComposers.rows.map((row) => row.shortCode));
         const composerIdOf = new Map<string, string>();
         const newComposers: Prisma.ComposerCreateManyInput[] = [];
         const composerUpdates: Array<{
@@ -151,7 +158,7 @@ export class CatalogImportService {
           const data = composerData(composer, usable === "USE");
           const row = existingComposers.find(composer);
           if (row === undefined) {
-            newComposers.push(data);
+            newComposers.push({ ...data, shortCode: newShortCode(composerCodes) });
             continue;
           }
           for (const key of keysOf(composer)) composerIdOf.set(key, row.id);
@@ -185,6 +192,7 @@ export class CatalogImportService {
 
         // Obras.
         const existingWorks = new ExistingRows(await tx.work.findMany());
+        const workCodes = new Set(existingWorks.rows.map((row) => row.shortCode));
         const newWorks: Prisma.WorkCreateManyInput[] = [];
         const workUpdates: Array<{
           id: string;
@@ -200,7 +208,7 @@ export class CatalogImportService {
           const row = existingWorks.find(work);
           const full = workData(work, composerId);
           if (row === undefined) {
-            newWorks.push(full);
+            newWorks.push({ ...full, shortCode: newShortCode(workCodes) });
             continue;
           }
           const data: Partial<typeof full> = { ...full };
@@ -234,6 +242,13 @@ export class CatalogImportService {
         report.notInCopy.works = existingWorks
           .notMatched()
           .map((row) => `${row.title} (${describeIds(row)})`);
+
+        // Los nombres de la búsqueda (F-02): de lo que ha cambiado y de lo que aún no los tiene.
+        await rebuildSearchNames(
+          tx,
+          composerUpdates.map((entry) => entry.id),
+          workUpdates.map((entry) => entry.id),
+        );
         return report;
       },
       { timeout: TRANSACTION_TIMEOUT_MS, maxWait: 10_000 },
@@ -272,7 +287,7 @@ function composerData(composer: CopyComposer, withPortrait: boolean) {
     portraitLicense: portrait?.license ?? null,
     portraitLicenseUrl: portrait?.licenseUrl ?? null,
     portraitSourceUrl: portrait?.sourceUrl ?? null,
-  } satisfies Prisma.ComposerCreateManyInput;
+  } satisfies Omit<Prisma.ComposerCreateManyInput, "shortCode">;
 }
 
 function workData(work: CopyWork, composerId: string) {
@@ -288,7 +303,67 @@ function workData(work: CopyWork, composerId: string) {
     titleCaSource: work.titleCaSource,
     genre: work.genre,
     isFeatured: work.isFeatured,
-  } satisfies Prisma.WorkCreateManyInput;
+  } satisfies Omit<Prisma.WorkCreateManyInput, "shortCode">;
+}
+
+type Transaction = Parameters<Parameters<PrismaService["$transaction"]>[0]>[0];
+
+const chunks = <T>(items: T[], size = CREATE_BATCH): T[][] =>
+  Array.from({ length: Math.ceil(items.length / size) }, (_, i) =>
+    items.slice(i * size, (i + 1) * size),
+  );
+
+/** Rehace los nombres de búsqueda de los cambiados y de los que no tienen ninguno (los nuevos). */
+async function rebuildSearchNames(
+  tx: Transaction,
+  updatedComposers: string[],
+  updatedWorks: string[],
+): Promise<void> {
+  const missingComposers = await tx.$queryRaw<Array<{ id: string }>>`
+    SELECT c.id FROM composers c
+    WHERE NOT EXISTS (SELECT 1 FROM search_names s WHERE s.composer_id = c.id)`;
+  const composerIds = [...new Set([...updatedComposers, ...missingComposers.map((row) => row.id)])];
+  for (const ids of chunks(composerIds)) {
+    await tx.searchName.deleteMany({ where: { composerId: { in: ids } } });
+    const rows = await tx.composer.findMany({
+      where: { id: { in: ids } },
+      select: { id: true, name: true, nameEs: true, nameCa: true },
+    });
+    await insertNames(
+      tx,
+      rows.flatMap((row) => owned({ composerId: row.id }, composerSearchNames(row))),
+    );
+  }
+
+  const missingWorks = await tx.$queryRaw<Array<{ id: string }>>`
+    SELECT w.id FROM works w
+    WHERE NOT EXISTS (SELECT 1 FROM search_names s WHERE s.work_id = w.id)`;
+  const workIds = [...new Set([...updatedWorks, ...missingWorks.map((row) => row.id)])];
+  for (const ids of chunks(workIds)) {
+    await tx.searchName.deleteMany({ where: { workId: { in: ids } } });
+    const rows = await tx.work.findMany({
+      where: { id: { in: ids } },
+      select: {
+        id: true,
+        title: true,
+        titleEs: true,
+        titleEsSource: true,
+        titleCa: true,
+        titleCaSource: true,
+      },
+    });
+    await insertNames(
+      tx,
+      rows.flatMap((row) => owned({ workId: row.id }, workSearchNames(row))),
+    );
+  }
+}
+
+const owned = (owner: { workId: string } | { composerId: string }, names: SearchNameData[]) =>
+  names.map((name) => ({ ...owner, ...name }));
+
+async function insertNames(tx: Transaction, names: Prisma.SearchNameCreateManyInput[]) {
+  for (const batch of chunks(names)) await tx.searchName.createMany({ data: batch });
 }
 
 /** Cada compositor y cada obra, uno a uno: los no válidos se descartan con su motivo. */
