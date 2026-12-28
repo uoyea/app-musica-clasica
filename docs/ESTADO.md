@@ -36,5 +36,6 @@ Antes de publicar la web: el autor revisa los textos de Privacidad y Condiciones
 ## Antes de publicar la web
 
 - Añadir a Privacidad el proveedor de alojamiento. Describir también los logs técnicos de F-18: errores del servidor y del navegador y cambios de rol, que se guardan 90 días.
+- Cambiar `CATALOG_CONTACT` (precarga del catálogo) de la URL del repositorio al correo de contacto de la app, que deja de servir si el repositorio pasa a ser privado.
 - Rellenar `LEGAL_OWNER_NAME` y `LEGAL_CONTACT_EMAIL`, y ajustar `TRUST_PROXY` a los proxies del alojamiento.
 - La invitación a crear una cuenta anuncia ventajas que aún no existen (F-02, F-10, F-11, F-15): comprobar que ya están.

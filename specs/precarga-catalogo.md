@@ -10,10 +10,11 @@ Es un trabajo interno, sin pantallas. No tiene número propio: es la base de F-0
 
 ## Flujo
 
-Son dos comandos, que lanza quien mantiene la app:
+Son tres comandos, que lanza quien mantiene la app:
 
-1. `pnpm catalog:refresh` descarga los datos de Open Opus y Wikidata, y los retratos de Wikimedia Commons, y los guarda en una copia dentro del repositorio. Solo se usa para crear la copia o renovarla.
-2. `pnpm catalog:import` lee esa copia y la guarda en PostgreSQL, sin conectarse a internet. Se lanza una vez en cada entorno, y otra cuando la copia cambia.
+1. `pnpm catalog:match-composers` propone el elemento de Wikidata de cada compositor de Open Opus y lo guarda en una lista del repositorio, que se revisa a mano. Solo se usa la primera vez y cuando Open Opus añade compositores.
+2. `pnpm catalog:refresh` descarga los datos de Open Opus y Wikidata, y los retratos de Wikimedia Commons, y los guarda en una copia dentro del repositorio. Solo se usa para crear la copia o renovarla.
+3. `pnpm catalog:import` lee esa copia y la guarda en PostgreSQL, sin conectarse a internet. Se lanza una vez en cada entorno, y otra cuando la copia cambia.
 
 Al terminar, cada comando muestra un resumen: añadidos, actualizados, sin cambios y descartados, con el motivo de cada descarte.
 
@@ -32,6 +33,11 @@ La lista propia:
 
 ### Identidad y duplicados
 
+- Wikidata no guarda el id de Open Opus. Por eso el elemento de Wikidata de cada compositor de Open Opus está en una **lista revisada** del repositorio, y `catalog:refresh` solo usa esa lista.
+- `catalog:match-composers` busca en Wikidata personas que sean compositoras, con el mismo nombre y los mismos años de nacimiento y de muerte. Solo propone una si es la única candidata. Los que tienen varias candidatas o ninguna quedan marcados para revisar a mano.
+- Volver a lanzarlo añade los compositores nuevos y nunca cambia los que ya están en la lista.
+- Un compositor sin elemento de Wikidata en la lista entra igual, pero sin retrato, con su nombre original y con todas sus obras sin enlazar.
+- Los 30 compositores de la lista propia ya se identifican por su id de Wikidata.
 - Cada compositor y cada obra se reconoce por su id de Open Opus o de Wikidata. Repetir la carga nunca duplica (RN-07).
 - Una obra de Open Opus se enlaza con Wikidata solo si coincide el compositor y, además, el número de catálogo (op., BWV, K.…) o el título completo, y hay **una única** candidata.
 - Si hay varias candidatas, o dos obras de Open Opus apuntan a la misma de Wikidata, no se enlaza ninguna. Es mejor una obra sin enlazar que una mal enlazada.
@@ -76,6 +82,7 @@ El título en cada idioma sale de la primera opción que exista:
 - No se usan los retratos de Open Opus, porque no indica su autor ni su origen.
 - Los retratos tienen cada uno su licencia, que se guarda con ellos y se respeta en el repositorio.
 - La copia guarda su fecha de descarga.
+- Las peticiones a Wikidata y Commons se identifican con un User-Agent que lleva un contacto, como piden las normas de Wikimedia. El contacto va en la variable `CATALOG_CONTACT` de `.env`, nunca en el código: una URL o un correo. Sin ella, `catalog:refresh` y `catalog:match-composers` no arrancan.
 
 ## Datos
 
@@ -104,6 +111,10 @@ El título en cada idioma sale de la primera opción que exista:
 
 ### Enlace con Wikidata
 
+- **Dado** un compositor con una única candidata en Wikidata con su nombre y sus años, **cuando** se propone la lista, **entonces** queda enlazado.
+- **Dado** un compositor con dos candidatas o ninguna, **cuando** se propone la lista, **entonces** queda sin enlazar y marcado para revisar.
+- **Dado** un compositor corregido a mano en la lista, **cuando** se vuelve a proponer, **entonces** se conserva la corrección.
+- **Dado** un compositor sin elemento de Wikidata en la lista, **cuando** se carga, **entonces** entra sin retrato, con su nombre original y sus obras sin enlazar.
 - **Dada** una obra con el mismo compositor y número de catálogo que una única obra de Wikidata, **cuando** se crea la copia, **entonces** quedan enlazadas.
 - **Dada** una obra con dos candidatas, **cuando** se crea la copia, **entonces** queda sin enlazar.
 - **Dado** el mismo número de opus en dos compositores distintos, **cuando** se crea la copia, **entonces** no se mezclan.
