@@ -1,1 +1,242 @@
-[]
+[
+  {
+    "wikidataId": "Q78475",
+    "action": "APPROVE",
+    "file": "Alban Berg (1885–1935) ~1930 © Max Fenichel (1885–1942).jpg"
+  },
+  {
+    "wikidataId": "Q143198",
+    "action": "APPROVE",
+    "file": "Arnold-Bax-iln-2Dec22p.jpg"
+  },
+  {
+    "wikidataId": "Q205139",
+    "action": "APPROVE",
+    "file": "Carl Nielsen c. 1908 - Restoration.jpg"
+  },
+  {
+    "wikidataId": "Q4700",
+    "action": "APPROVE",
+    "file": "Claude Debussy by Atelier Nadar.jpg"
+  },
+  {
+    "wikidataId": "Q208546",
+    "action": "APPROVE",
+    "file": "Cui CuiIP Frontispiece 600.jpg"
+  },
+  {
+    "wikidataId": "Q7317",
+    "action": "APPROVE",
+    "file": "Giuseppi Verdi by Ferdinand Mulnier c1870.jpg"
+  },
+  {
+    "wikidataId": "Q200867",
+    "action": "APPROVE",
+    "file": "Gustav Holst.jpg"
+  },
+  {
+    "wikidataId": "Q7304",
+    "action": "APPROVE",
+    "file": "Photo of Gustav Mahler by Moritz Nähr 01.jpg"
+  },
+  {
+    "wikidataId": "Q239214",
+    "action": "APPROVE",
+    "file": "Goldmark Károly.jpg"
+  },
+  {
+    "wikidataId": "Q185040",
+    "action": "APPROVE",
+    "file": "Милий Балакирев.jpg"
+  },
+  {
+    "wikidataId": "Q204503",
+    "action": "APPROVE",
+    "file": "Pablo de Sarasate 1906.jpg"
+  },
+  {
+    "wikidataId": "Q964682",
+    "action": "APPROVE",
+    "file": "Ruperto chapi300.jpg"
+  },
+  {
+    "wikidataId": "Q153008",
+    "action": "APPROVE",
+    "file": "Zoltán Kodály (1928, Pál M. Vajda).jpg"
+  },
+  {
+    "wikidataId": "Q3751764",
+    "action": "APPROVE",
+    "file": "Óscar Esplá.png"
+  },
+  {
+    "wikidataId": "Q150445",
+    "action": "REPLACE",
+    "file": "Portrait de Saint-Saëns, Charles-Camille (1835-1921), pianiste, organiste et compositeur. PH9106.jpg"
+  },
+  {
+    "wikidataId": "Q179631",
+    "action": "REPLACE",
+    "file": "Porträtt av Sir Edward William Elgar - SMV - KMA 0104.tif"
+  },
+  {
+    "wikidataId": "Q219551",
+    "action": "REPLACE",
+    "file": "FerruccioBusoni1913 (cropped 5-6).jpg"
+  },
+  {
+    "wikidataId": "Q104919",
+    "action": "APPROVE",
+    "file": "FauréPirou1905.jpg"
+  },
+  {
+    "wikidataId": "Q243837",
+    "action": "REPLACE",
+    "file": "Ottorino Respighi (1936) - Archivio Storico Ricordi FOTO002727.jpg"
+  },
+  {
+    "wikidataId": "Q78524",
+    "action": "REPLACE",
+    "file": "Richard Gerstl - Alexander Zemlinsky, 1908.jpg"
+  },
+  {
+    "wikidataId": "Q7311",
+    "action": "REPLACE",
+    "file": "Giacomo Puccini in Hamburg 1913.jpg"
+  },
+  {
+    "wikidataId": "Q215747",
+    "action": "REPLACE",
+    "file": "Hugo Wolf by Karl Bauer, 1903.jpg"
+  },
+  {
+    "wikidataId": "Q185812",
+    "action": "REPLACE",
+    "file": "Albeniz i Jack.jpeg"
+  },
+  {
+    "wikidataId": "Q296828",
+    "action": "REPLACE",
+    "file": "Porträtt av Jacques Ibert - SMV - KMA 0184.tif"
+  },
+  {
+    "wikidataId": "Q194436",
+    "action": "APPROVE",
+    "file": "Jules Massenet by Eugène Pirou, edit (cropped).jpg"
+  },
+  {
+    "wikidataId": "Q207947",
+    "action": "REPLACE",
+    "file": "Ralph Vaughan Williams 1910.png"
+  },
+  {
+    "wikidataId": "Q313584",
+    "action": "REPLACE",
+    "file": "Portrait de Vincent d'Indy.jpg"
+  },
+  {
+    "wikidataId": "Q215161",
+    "action": "REPLACE",
+    "file": "Porträtt av Charles-Marie Widor - SMV - KMA 0472.tif"
+  },
+  {
+    "wikidataId": "Q313372",
+    "action": "REPLACE",
+    "file": "Vicente Castell Retrato de Tarrega 1904.jpg"
+  },
+  {
+    "wikidataId": "Q221450",
+    "action": "REPLACE",
+    "file": "Donaueschingen Donaueschinger Musiktage; Luciano Berio (Italien), Porträt - W134Nr.059709 - Willy Pragher.jpg"
+  },
+  {
+    "wikidataId": "Q262791",
+    "action": "REPLACE",
+    "file": "Holland Festival componist Steve Reich kop, Bestanddeelnr 928-6489.jpg"
+  },
+  {
+    "wikidataId": "Q435688",
+    "action": "REPLACE",
+    "file": "Wilhelm Stenhammar vid flygel.jpg"
+  },
+  {
+    "wikidataId": "Q25872",
+    "action": "REPLACE",
+    "file": "Portrait of the Composer Alexander Glazunov.jpg"
+  },
+  {
+    "wikidataId": "Q357326",
+    "action": "REPLACE",
+    "file": "Carlos Chávez 1944.jpg"
+  },
+  {
+    "wikidataId": "Q236438",
+    "action": "REPLACE",
+    "file": "Cécile Chaminade 1890.jpg"
+  },
+  {
+    "wikidataId": "Q123234",
+    "action": "REPLACE",
+    "file": "Ernest Bloch, 1924.jpg"
+  },
+  {
+    "wikidataId": "Q236599",
+    "action": "REPLACE",
+    "file": "John Singer Sargent Dame Ethel Smyth.jpg"
+  },
+  {
+    "wikidataId": "Q123829",
+    "action": "REPLACE",
+    "file": "George gershwin.jpg"
+  },
+  {
+    "wikidataId": "Q382748",
+    "action": "REPLACE",
+    "file": "Porträtt av Howard Hanson - SMV - KMA 0208.tif"
+  },
+  {
+    "wikidataId": "Q295400",
+    "action": "REPLACE",
+    "file": "Witkacy Karol Szymanowski 1930.jpg"
+  },
+  {
+    "wikidataId": "Q106434",
+    "action": "REPLACE",
+    "file": "Maxbruch1898aevbc.jpg"
+  },
+  {
+    "wikidataId": "Q208537",
+    "action": "REPLACE",
+    "file": "Jan Toorop 004.jpg"
+  },
+  {
+    "wikidataId": "Q181894",
+    "action": "REPLACE",
+    "file": "Dr. Desiderius - Pietro Mascagni (Portrétní kresby, 1937, obr. 79).jpg"
+  },
+  {
+    "wikidataId": "Q131861",
+    "action": "REPLACE",
+    "file": "Rachmaninov-2.jpg"
+  },
+  {
+    "wikidataId": "Q7314",
+    "action": "REPLACE",
+    "file": "Photo Portrait of the musician Igor Stravinsky in Venice, In the background, the bell tower of St, Mark's 1956 - Touring Club Italiano 11 5548.jpg"
+  },
+  {
+    "wikidataId": "Q152293",
+    "action": "REPLACE",
+    "file": "Aram Khachaturian 1964.jpg"
+  },
+  {
+    "wikidataId": "Q193283",
+    "action": "REPLACE",
+    "file": "Manuel de Falla.jpg"
+  },
+  {
+    "wikidataId": "Q13894",
+    "action": "REPLACE",
+    "file": "Porträtt av Richard Strauss - SMV - KMA 0416.tif"
+  }
+]
