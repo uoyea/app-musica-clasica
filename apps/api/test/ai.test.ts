@@ -1,3 +1,4 @@
+import { ConfigService } from "@nestjs/config";
 import { FakeLlmProvider, LlmUnavailableError } from "@music/ai";
 import request from "supertest";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
@@ -42,6 +43,11 @@ describe("IA", () => {
     });
 
     it("los trabajos de IA fallan como no disponible", async () => {
+      // Antes de pedir nada: si se colara una clave del .env, este test llamaría a una IA real.
+      const config = api.app.get(ConfigService);
+      for (const name of ["GROQ_API_KEY", "CLOUDFLARE_ACCOUNT_ID", "CLOUDFLARE_API_TOKEN"]) {
+        expect(config.get(name)).toBeUndefined();
+      }
       await expect(
         api.app.get(AiService).generate(generation, { priority: "INTERACTIVE" }),
       ).rejects.toMatchObject({ name: "LlmUnavailableError", reason: "NOT_CONFIGURED" });

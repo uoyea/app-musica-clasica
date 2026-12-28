@@ -12,4 +12,9 @@ export const TEST_ENV = {
   TRUST_PROXY: "1",
   // La consola, en silencio: los tests comprueban lo que llega a app_logs.
   LOG_LEVEL: "silent",
+  // Los tests nunca llaman a una IA real: se anulan las claves que haya en el .env de la raíz.
+  GROQ_API_KEY: "",
+  CLOUDFLARE_ACCOUNT_ID: "",
+  CLOUDFLARE_API_TOKEN: "",
+  AI_FAKE: "false",
 };
