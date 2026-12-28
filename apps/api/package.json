@@ -14,7 +14,8 @@
     "test:cov": "vitest run --coverage",
     "prisma:generate": "prisma generate",
     "prisma:migrate": "prisma migrate deploy",
-    "catalog:match-composers": "nest build && node dist/catalog/match-composers.cli.js"
+    "catalog:match-composers": "nest build && node dist/catalog/match-composers.cli.js",
+    "catalog:refresh": "nest build && node dist/catalog/refresh.cli.js"
   },
   "dependencies": {
     "@music/schemas": "workspace:*",

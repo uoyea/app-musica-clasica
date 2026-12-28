@@ -15,6 +15,14 @@ export class CatalogHttpError extends Error {
   }
 }
 
+/** La respuesta pasa del tamaño permitido: no es un fallo de red, y no se reintenta. */
+export class CatalogTooLargeError extends CatalogHttpError {
+  constructor(host: string) {
+    super(`Respuesta demasiado grande de ${host}`);
+    this.name = "CatalogTooLargeError";
+  }
+}
+
 export interface PoliteHttpOptions {
   userAgent: string;
   allowedHosts: readonly string[];
@@ -134,14 +142,14 @@ async function readLimited(response: Response, maxBytes: number, url: URL): Prom
   const declared = Number(response.headers.get("content-length"));
   if (Number.isFinite(declared) && declared > maxBytes) {
     await response.body?.cancel();
-    throw new CatalogHttpError(`Respuesta demasiado grande de ${url.host}`);
+    throw new CatalogTooLargeError(url.host);
   }
   if (response.body === null) return new Uint8Array();
   const chunks: Uint8Array[] = [];
   let total = 0;
   for await (const chunk of response.body) {
     total += chunk.byteLength;
-    if (total > maxBytes) throw new CatalogHttpError(`Respuesta demasiado grande de ${url.host}`);
+    if (total > maxBytes) throw new CatalogTooLargeError(url.host);
     chunks.push(chunk);
   }
   const bytes = new Uint8Array(total);

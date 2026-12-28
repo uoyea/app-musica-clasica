@@ -186,6 +186,16 @@ describe("fuentes del catálogo", () => {
     expect(params.get("iiurlwidth")).toBe("500");
   });
 
+  it("baja un retrato solo de los servidores de Wikimedia", async () => {
+    const fetch = vi.fn<typeof globalThis.fetch>(async () => new Response(new Uint8Array([1, 2])));
+    const client = WikimediaClient.create("c@example.test", fetch);
+    expect(await client.download("https://upload.wikimedia.org/a.png", 10)).toEqual(
+      new Uint8Array([1, 2]),
+    );
+    await expect(client.download("https://example.com/a.png", 10)).rejects.toThrow("no permitida");
+    expect(fetch).toHaveBeenCalledTimes(1);
+  });
+
   describe("ayudas", () => {
     it.each([
       ["http://www.wikidata.org/entity/Q1339", "Q1339"],

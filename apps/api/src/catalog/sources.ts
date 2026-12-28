@@ -261,6 +261,11 @@ export class WikimediaClient {
     }
     return result;
   }
+
+  /** Baja un archivo, por ejemplo un retrato. La dirección pasa por la lista de servidores. */
+  async download(url: string, maxBytes: number): Promise<Uint8Array> {
+    return (await this.http.getBytes(new URL(url), maxBytes)).bytes;
+  }
 }
 
 /** Un texto dentro de una consulta SPARQL, escapado. JSON y SPARQL escapan igual las comillas. */

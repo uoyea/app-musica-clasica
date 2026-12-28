@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { CatalogHttpError, PoliteHttp } from "./polite-http.js";
+import { CatalogHttpError, CatalogTooLargeError, PoliteHttp } from "./polite-http.js";
 
 /** Un reloj falso: `sleep` adelanta el tiempo en vez de esperar. */
 function fakeClock() {
@@ -100,14 +100,14 @@ describe("peticiones a las fuentes del catálogo", () => {
 
   it("corta una descarga que pasa del límite", async () => {
     const { http } = client([new Response(new Uint8Array(2000))]);
-    await expect(http.getBytes(url, 1000)).rejects.toThrow("demasiado grande");
+    await expect(http.getBytes(url, 1000)).rejects.toThrow(CatalogTooLargeError);
   });
 
   it("rechaza sin descargarla una respuesta que anuncia un tamaño mayor que el límite", async () => {
     const { http } = client([
       new Response(new Uint8Array(10), { headers: { "Content-Length": "5000" } }),
     ]);
-    await expect(http.getBytes(url, 1000)).rejects.toThrow("demasiado grande");
+    await expect(http.getBytes(url, 1000)).rejects.toThrow(CatalogTooLargeError);
   });
 
   it("devuelve los bytes y su tipo", async () => {
