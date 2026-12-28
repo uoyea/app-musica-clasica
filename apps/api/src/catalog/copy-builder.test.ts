@@ -156,28 +156,41 @@ describe("armado de la copia", () => {
   });
 
   describe("títulos", () => {
-    it("obra enlazada con nombre en castellano pero no en catalán: castellano de Wikidata, catalán de las reglas", () => {
-      const { copy } = buildCopy(
+    const linked = (title: string, labels: Partial<WorkInfo>) =>
+      buildCopy(
         inputs({
-          openOpusWorks: new Map([["87", [ooWork("9411", "Symphony no. 1 in F major, BWV.1046")]]]),
+          openOpusWorks: new Map([["87", [ooWork("9411", title)]]]),
           wikidataWorks: new Map([
-            [
-              "Q1339",
-              [
-                wdWork("Q161778", "Q1339", { labelEs: "Concierto de Brandeburgo n.º 1" }, [
-                  [BWV, "1046"],
-                ]),
-              ],
-            ],
+            ["Q1339", [wdWork("Q161778", "Q1339", labels, [[BWV, "1046"]])]],
           ]),
         }),
-      );
-      expect(copy.works[0]).toMatchObject({
+      ).copy.works[0];
+
+    it("obra enlazada con un título formulario: las reglas van antes que Wikidata", () => {
+      expect(
+        linked('Symphony no. 6 in F major, BWV.1046, "Pastoral"', {
+          labelEs: "Sinfonía n.º 6",
+          labelCa: "Simfonia núm. 6",
+        }),
+      ).toMatchObject({
         wikidataId: "Q161778",
+        titleEs: 'Sinfonía n.º 6 en fa mayor, BWV.1046, "Pastoral"',
+        titleEsSource: "RULES",
+        titleCa: 'Simfonia núm. 6 en fa major, BWV.1046, "Pastoral"',
+        titleCaSource: "RULES",
+      });
+    });
+
+    it("obra enlazada que las reglas no entienden, con nombre en castellano y no en catalán: Wikidata y el original", () => {
+      expect(
+        linked("Brandenburg Concerto no. 1, BWV.1046", {
+          labelEs: "Concierto de Brandeburgo n.º 1",
+        }),
+      ).toMatchObject({
         titleEs: "Concierto de Brandeburgo n.º 1",
         titleEsSource: "WIKIDATA",
-        titleCa: "Simfonia núm. 1 en fa major, BWV.1046",
-        titleCaSource: "RULES",
+        titleCa: "Brandenburg Concerto no. 1, BWV.1046",
+        titleCaSource: "ORIGINAL",
       });
     });
 
@@ -235,7 +248,7 @@ describe("armado de la copia", () => {
                 info("Q1339", { labelEs: "Juan Sebastián Bach", labelCa: "Joan Sebastià Bach" }),
               ],
             ]),
-            openOpusWorks: new Map([["87", [ooWork("9411", "Concerto, BWV.1046")]]]),
+            openOpusWorks: new Map([["87", [ooWork("9411", "Brandenburg Concerto, BWV.1046")]]]),
             wikidataWorks: new Map([
               [
                 "Q1339",
@@ -256,7 +269,7 @@ describe("armado de la copia", () => {
     });
 
     it("un nombre de Wikidata demasiado largo se salta", () => {
-      expect(chooseTitle("Original", "x".repeat(301), undefined)).toEqual({
+      expect(chooseTitle("Original", undefined, "x".repeat(301))).toEqual({
         title: "Original",
         source: "ORIGINAL",
       });
@@ -370,8 +383,8 @@ describe("armado de la copia", () => {
           subtitle: null,
           titleEs: "Trío con piano en sol menor",
           titleEsSource: "RULES",
-          titleCa: "Trio en sol menor",
-          titleCaSource: "WIKIDATA",
+          titleCa: "Trio amb piano en sol menor",
+          titleCaSource: "RULES",
           genre: null,
           isFeatured: false,
         },

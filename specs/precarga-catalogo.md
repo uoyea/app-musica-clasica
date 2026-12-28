@@ -47,15 +47,17 @@ La lista propia:
 
 El título en cada idioma sale de la primera opción que exista:
 
-1. El nombre en Wikidata, si la obra está enlazada.
-2. Reglas fijas, para los títulos formularios: «Symphony no. 5 in C sharp minor» pasa a «Sinfonía n.º 5 en do sostenido menor» y «Simfonia núm. 5 en do sostingut menor».
+1. Reglas fijas, para los títulos formularios: «Symphony no. 5 in C sharp minor» pasa a «Sinfonía n.º 5 en do sostenido menor» y «Simfonia núm. 5 en do sostingut menor».
+2. El nombre en Wikidata, si la obra está enlazada.
 3. El título original, tal cual.
+
+Las reglas van primero porque dan el título completo y siempre con el mismo formato, y en los títulos formularios Wikidata suele quedarse corto: «Sinfonía n.º 6» frente a «Sinfonía n.º 6 en fa mayor, op. 68, "Pastoral"». En los títulos con nombre propio, como «Art of the Fugue», las reglas no se aplican y se usa Wikidata.
 
 - Si el nombre de Wikidata acaba con un paréntesis que solo lleva el nombre del compositor, se quita: «Simfonia núm. 6 (Beethoven)» queda «Simfonia núm. 6». Se compara con su nombre en los tres idiomas, sin distinguir acentos ni mayúsculas, porque Wikidata lo escribe a veces transliterado: «(Rajmáninov)», «(Xostakóvitx)». Cualquier otro paréntesis se conserva, como «(ópera)» u «(Op. 107)».
 - Las reglas solo se aplican si entienden el título **entero**. Nunca queda un título a medio traducir. Los apodos entre comillas se conservan como vienen.
 - La IA no traduce títulos.
 - Siempre se guardan el título original y de dónde sale cada traducción.
-- Los nombres de los compositores siguen los pasos 1 y 3.
+- Los nombres de los compositores siguen los pasos 2 y 3.
 - Si un Admin corrige un título, las cargas siguientes lo respetan. La pantalla para corregirlos no es de esta spec.
 
 ### Retratos
@@ -122,9 +124,10 @@ El título en cada idioma sale de la primera opción que exista:
 
 ### Títulos
 
-- **Dada** una obra enlazada con nombre en castellano pero no en catalán, **cuando** se carga, **entonces** el castellano sale de Wikidata y el catalán, de las reglas o del original.
+- **Dada** una obra enlazada «Symphony no. 6 in F major, op. 68, "Pastoral"» con el nombre «Sinfonía n.º 6» en Wikidata, **cuando** se crea la copia, **entonces** se guarda el de las reglas: «Sinfonía n.º 6 en fa mayor, op. 68, "Pastoral"».
+- **Dada** una obra enlazada con un título que las reglas no entienden y con nombre en castellano pero no en catalán, **cuando** se crea la copia, **entonces** el castellano sale de Wikidata y el catalán es el original.
 - **Dado** «Symphony no. 5 in C sharp minor» sin enlazar, **cuando** se carga, **entonces** se guarda «Sinfonía n.º 5 en do sostenido menor» y «Simfonia núm. 5 en do sostingut menor».
-- **Dada** una obra enlazada cuyo nombre en catalán en Wikidata es «Simfonia núm. 6 (Beethoven)», **cuando** se crea la copia, **entonces** se guarda «Simfonia núm. 6».
+- **Dada** una obra enlazada con un título que las reglas no entienden y cuyo nombre en catalán en Wikidata es «Simfonia núm. 6 (Beethoven)», **cuando** se crea la copia, **entonces** se guarda «Simfonia núm. 6».
 - **Dada** una obra enlazada cuyo nombre en Wikidata es «The Juniper Tree (ópera)», **cuando** se crea la copia, **entonces** se guarda igual.
 - **Dado** «Turandot» sin enlazar, **cuando** se carga, **entonces** se queda igual en los dos idiomas.
 - **Dado** un título que las reglas entienden solo en parte, **cuando** se carga, **entonces** se guarda el original completo.

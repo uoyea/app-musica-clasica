@@ -55,15 +55,16 @@ type TitleSource = "WIKIDATA" | "RULES" | "ORIGINAL";
 const fits = (text: string | null | undefined, max: number): text is string =>
   typeof text === "string" && text.trim() !== "" && text.trim().length <= max;
 
-/** El título en un idioma: Wikidata si está enlazada, las reglas y, si no, el original. */
+/** El título en un idioma: las reglas, Wikidata si está enlazada y, si no, el original. */
 export function chooseTitle(
   original: string,
-  fromWikidata: string | null,
   ruled: string | undefined,
+  fromWikidata: string | null,
 ): { title: string; source: TitleSource } {
-  if (fits(fromWikidata, CATALOG_LIMITS.title))
-    return { title: fromWikidata.trim(), source: "WIKIDATA" };
   if (fits(ruled, CATALOG_LIMITS.title)) return { title: ruled, source: "RULES" };
+  if (fits(fromWikidata, CATALOG_LIMITS.title)) {
+    return { title: fromWikidata.trim(), source: "WIKIDATA" };
+  }
   return { title: original, source: "ORIGINAL" };
 }
 
@@ -246,8 +247,8 @@ export function buildCopy(inputs: CopyInputs): CopyResult {
         continue;
       }
       const ruled = translateTitle(original);
-      const es = chooseTitle(original, clean(work.labelEs), ruled?.es);
-      const ca = chooseTitle(original, clean(work.labelCa), ruled?.ca);
+      const es = chooseTitle(original, ruled?.es, clean(work.labelEs));
+      const ca = chooseTitle(original, ruled?.ca, clean(work.labelCa));
       addWork(
         {
           openOpusId: null,
@@ -284,8 +285,8 @@ function openOpusWork(
   const ruled = translateTitle(work.title);
   const clean = (text: string | null | undefined) =>
     text == null ? null : withoutComposerSuffix(text, composerNames);
-  const es = chooseTitle(work.title, clean(wikidata?.labelEs), ruled?.es);
-  const ca = chooseTitle(work.title, clean(wikidata?.labelCa), ruled?.ca);
+  const es = chooseTitle(work.title, ruled?.es, clean(wikidata?.labelEs));
+  const ca = chooseTitle(work.title, ruled?.ca, clean(wikidata?.labelCa));
   return {
     openOpusId: work.id,
     wikidataId: wikidata?.wikidataId ?? null,
