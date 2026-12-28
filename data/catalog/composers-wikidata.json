@@ -92,8 +92,8 @@
     "name": "Marc-Antoine Charpentier",
     "birthYear": 1636,
     "deathYear": 1704,
-    "status": "PENDING",
-    "wikidataId": null,
+    "status": "REVIEWED",
+    "wikidataId": "Q55524",
     "candidates": [
       "Q55524"
     ]
@@ -147,8 +147,8 @@
     "name": "Carlo Gesualdo",
     "birthYear": 1561,
     "deathYear": 1613,
-    "status": "PENDING",
-    "wikidataId": null,
+    "status": "REVIEWED",
+    "wikidataId": "Q192958",
     "candidates": [
       "Q192958"
     ]
@@ -169,8 +169,8 @@
     "name": "Henryk Górecki",
     "birthYear": 1933,
     "deathYear": 2010,
-    "status": "PENDING",
-    "wikidataId": null,
+    "status": "REVIEWED",
+    "wikidataId": "Q294568",
     "candidates": [
       "Q102124394",
       "Q294568",
@@ -228,8 +228,8 @@
     "name": "Mily Balakirev",
     "birthYear": 1837,
     "deathYear": 1910,
-    "status": "PENDING",
-    "wikidataId": null,
+    "status": "REVIEWED",
+    "wikidataId": "Q185040",
     "candidates": [
       "Q185040"
     ]
@@ -305,8 +305,8 @@
     "name": "Jacob Obrecht",
     "birthYear": 1450,
     "deathYear": 1505,
-    "status": "PENDING",
-    "wikidataId": null,
+    "status": "REVIEWED",
+    "wikidataId": "Q311629",
     "candidates": [
       "Q311629"
     ]
@@ -371,8 +371,8 @@
     "name": "Zoltán Kodály",
     "birthYear": 1882,
     "deathYear": 1967,
-    "status": "PENDING",
-    "wikidataId": null,
+    "status": "REVIEWED",
+    "wikidataId": "Q153008",
     "candidates": [
       "Q153008",
       "Q107214598",
@@ -419,8 +419,8 @@
     "name": "George Enescu",
     "birthYear": 1881,
     "deathYear": 1955,
-    "status": "PENDING",
-    "wikidataId": null,
+    "status": "REVIEWED",
+    "wikidataId": "Q77177",
     "candidates": [
       "Q5114737",
       "Q947001",
@@ -456,8 +456,8 @@
     "name": "Charles-Marie Widor",
     "birthYear": 1844,
     "deathYear": 1937,
-    "status": "PENDING",
-    "wikidataId": null,
+    "status": "REVIEWED",
+    "wikidataId": "Q215161",
     "candidates": [
       "Q215161",
       "Q107013573",
@@ -525,8 +525,8 @@
     "name": "Heinrich Franz von Biber",
     "birthYear": 1644,
     "deathYear": 1704,
-    "status": "PENDING",
-    "wikidataId": null,
+    "status": "REVIEWED",
+    "wikidataId": "Q153455",
     "candidates": [
       "Q153455"
     ]
@@ -536,8 +536,8 @@
     "name": "Harrison Birtwistle",
     "birthYear": 1934,
     "deathYear": null,
-    "status": "PENDING",
-    "wikidataId": null,
+    "status": "REVIEWED",
+    "wikidataId": "Q354335",
     "candidates": [
       "Q354335"
     ]
@@ -558,8 +558,8 @@
     "name": "Josquin Des Prez",
     "birthYear": 1450,
     "deathYear": 1521,
-    "status": "PENDING",
-    "wikidataId": null,
+    "status": "REVIEWED",
+    "wikidataId": "Q143100",
     "candidates": [
       "Q143100",
       "Q19281434",
@@ -913,8 +913,8 @@
     "name": "Guillaume Dufay",
     "birthYear": 1400,
     "deathYear": 1474,
-    "status": "PENDING",
-    "wikidataId": null,
+    "status": "REVIEWED",
+    "wikidataId": "Q207717",
     "candidates": [
       "Q207717"
     ]
@@ -957,8 +957,8 @@
     "name": "William Byrd",
     "birthYear": 1540,
     "deathYear": 1623,
-    "status": "PENDING",
-    "wikidataId": null,
+    "status": "REVIEWED",
+    "wikidataId": "Q208375",
     "candidates": [
       "Q208375"
     ]
@@ -1001,8 +1001,8 @@
     "name": "Wolfgang Rihm",
     "birthYear": 1952,
     "deathYear": null,
-    "status": "PENDING",
-    "wikidataId": null,
+    "status": "REVIEWED",
+    "wikidataId": "Q77031",
     "candidates": [
       "Q77031"
     ]
@@ -1188,8 +1188,8 @@
     "name": "Ned Rorem",
     "birthYear": 1923,
     "deathYear": null,
-    "status": "PENDING",
-    "wikidataId": null,
+    "status": "REVIEWED",
+    "wikidataId": "Q733299",
     "candidates": [
       "Q733299"
     ]
@@ -1298,8 +1298,8 @@
     "name": "Johannes Ockeghem",
     "birthYear": 1420,
     "deathYear": 1496,
-    "status": "PENDING",
-    "wikidataId": null,
+    "status": "REVIEWED",
+    "wikidataId": "Q143059",
     "candidates": [
       "Q143059"
     ]
@@ -1562,8 +1562,8 @@
     "name": "Eugene Ysaÿe",
     "birthYear": 1858,
     "deathYear": 1931,
-    "status": "PENDING",
-    "wikidataId": null,
+    "status": "REVIEWED",
+    "wikidataId": "Q312857",
     "candidates": [
       "Q312857",
       "Q1124312",
@@ -1577,8 +1577,8 @@
     "name": "Witold Lutoslawski",
     "birthYear": 1913,
     "deathYear": 1994,
-    "status": "PENDING",
-    "wikidataId": null,
+    "status": "REVIEWED",
+    "wikidataId": "Q156472",
     "candidates": [
       "Q156472",
       "Q8028441",
@@ -1768,8 +1768,8 @@
     "name": "Camargo Guarnieri",
     "birthYear": 1907,
     "deathYear": 1993,
-    "status": "PENDING",
-    "wikidataId": null,
+    "status": "REVIEWED",
+    "wikidataId": "Q721439",
     "candidates": [
       "Q721439"
     ]
@@ -1823,8 +1823,8 @@
     "name": "Ernest Moeran",
     "birthYear": 1894,
     "deathYear": 1950,
-    "status": "PENDING",
-    "wikidataId": null,
+    "status": "REVIEWED",
+    "wikidataId": "Q1356404",
     "candidates": [
       "Q1356404"
     ]
@@ -1911,8 +1911,8 @@
     "name": "Sofia Gubaidulina",
     "birthYear": 1931,
     "deathYear": null,
-    "status": "PENDING",
-    "wikidataId": null,
+    "status": "REVIEWED",
+    "wikidataId": "Q165668",
     "candidates": [
       "Q165668"
     ]
@@ -1988,8 +1988,8 @@
     "name": "Alexander Glazunov",
     "birthYear": 1865,
     "deathYear": 1936,
-    "status": "PENDING",
-    "wikidataId": null,
+    "status": "REVIEWED",
+    "wikidataId": "Q25872",
     "candidates": [
       "Q110499769",
       "Q25872"
@@ -2011,8 +2011,8 @@
     "name": "Modest Mussorgsky",
     "birthYear": 1839,
     "deathYear": 1881,
-    "status": "PENDING",
-    "wikidataId": null,
+    "status": "REVIEWED",
+    "wikidataId": "Q132682",
     "candidates": [
       "Q132682"
     ]
@@ -2077,8 +2077,8 @@
     "name": "Alessandro Marcello",
     "birthYear": 1684,
     "deathYear": 1750,
-    "status": "PENDING",
-    "wikidataId": null,
+    "status": "REVIEWED",
+    "wikidataId": "Q336137",
     "candidates": [
       "Q336137"
     ]
@@ -2275,8 +2275,8 @@
     "name": "Tomás Luis de Victoria",
     "birthYear": 1549,
     "deathYear": 1611,
-    "status": "PENDING",
-    "wikidataId": null,
+    "status": "REVIEWED",
+    "wikidataId": "Q215128",
     "candidates": [
       "Q215128"
     ]
@@ -2286,8 +2286,8 @@
     "name": "Karl Ditters von Dittersdorf",
     "birthYear": 1739,
     "deathYear": 1799,
-    "status": "PENDING",
-    "wikidataId": null,
+    "status": "REVIEWED",
+    "wikidataId": "Q78522",
     "candidates": [
       "Q78522",
       "Q94796979"
@@ -2309,8 +2309,8 @@
     "name": "Franz Joseph Haydn",
     "birthYear": 1732,
     "deathYear": 1809,
-    "status": "PENDING",
-    "wikidataId": null,
+    "status": "REVIEWED",
+    "wikidataId": "Q7349",
     "candidates": []
   },
   {
@@ -2428,8 +2428,8 @@
     "name": "Pérotin",
     "birthYear": 1160,
     "deathYear": 1236,
-    "status": "PENDING",
-    "wikidataId": null,
+    "status": "REVIEWED",
+    "wikidataId": "Q206275",
     "candidates": [
       "Q206275"
     ]
