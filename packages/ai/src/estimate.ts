@@ -7,6 +7,11 @@ import type { LlmRequest } from "./llm-provider.js";
  * `ai_usage` es lo que dice el proveedor que se ha gastado.
  */
 export const CHARS_PER_TOKEN = 3;
+/**
+ * Lo que añade el proveedor por su cuenta (formato del chat y esquema): con `pnpm ai:check`, Groq
+ * contó 227 tokens donde el texto daba unos 90.
+ */
+export const REQUEST_OVERHEAD_TOKENS = 250;
 /** Lo que cuenta Groq por imagen. */
 export const IMAGE_TOKENS = 2048;
 
@@ -24,7 +29,11 @@ export function estimateInputTokens(request: Estimable): number {
     request.system.length +
     request.prompt.length +
     JSON.stringify(responseJsonSchema(request.schema)).length;
-  return Math.ceil(chars / CHARS_PER_TOKEN) + (request.images?.length ?? 0) * IMAGE_TOKENS;
+  return (
+    REQUEST_OVERHEAD_TOKENS +
+    Math.ceil(chars / CHARS_PER_TOKEN) +
+    (request.images?.length ?? 0) * IMAGE_TOKENS
+  );
 }
 
 /** La petición con su respuesta más larga posible. */
