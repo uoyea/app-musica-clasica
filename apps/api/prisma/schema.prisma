@@ -256,3 +256,28 @@ model SearchName {
   @@index([normalizedName(ops: raw("gin_trgm_ops"))], type: Gin)
   @@map("search_names")
 }
+
+// Proveedores de IA (specs/proveedores-ia.md).
+
+enum AiKind {
+  WRITE
+  LIGHT
+  VISION
+}
+
+/// Lo gastado en cada respuesta de un proveedor de IA, para contar la cuota. No guarda quién hizo
+/// la petición ni ningún texto. Se borra a los 90 días.
+model AiUsage {
+  id           String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  provider     String   @db.VarChar(30)
+  model        String   @db.VarChar(100)
+  kind         AiKind
+  inputTokens  Int      @map("input_tokens")
+  outputTokens Int      @map("output_tokens")
+  /// Falso si la respuesta no era válida: también cuenta en la cuota.
+  success      Boolean
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([provider, createdAt])
+  @@map("ai_usage")
+}

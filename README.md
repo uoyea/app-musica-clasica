@@ -12,7 +12,7 @@ Web de escucha activa de música clásica, en castellano y catalán. El nombre d
 | `apps/api`             | NestJS + Prisma                                                |
 | `apps/local-generator` | Generación de fichas por lotes con Ollama (F-22)               |
 | `packages/schemas`     | Esquemas Zod compartidos                                       |
-| `packages/ai`          | Contrato `LlmProvider` y proveedor falso para los tests        |
+| `packages/ai`          | Contrato `LlmProvider`, Groq, Cloudflare, reparto y cuota      |
 | `specs`                | Una especificación por funcionalidad, escrita antes del código |
 | `docs`                 | Estado del proyecto, decisiones y guías                        |
 
@@ -27,6 +27,8 @@ Hace falta Node 26, pnpm 12 y Docker.
 5. `pnpm db:migrate` aplica las migraciones.
 6. `pnpm catalog:import` carga el catálogo de compositores y obras desde la copia del repositorio, sin internet.
 7. `pnpm dev`
+
+Las claves de IA son opcionales: sin ellas, la app funciona con la IA desactivada. Cómo crearlas y comprobarlas con `pnpm ai:check`: [esta guía](docs/guias/proveedores-ia.md).
 
 La web queda en <http://localhost:3000>, la API en <http://localhost:3001/health> y su documentación en <http://localhost:3001/docs>.
 
