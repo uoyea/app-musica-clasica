@@ -13,7 +13,8 @@
     "test:integration": "vitest run --project integration",
     "test:cov": "vitest run --coverage",
     "prisma:generate": "prisma generate",
-    "prisma:migrate": "prisma migrate deploy"
+    "prisma:migrate": "prisma migrate deploy",
+    "catalog:match-composers": "nest build && node dist/catalog/match-composers.cli.js"
   },
   "dependencies": {
     "@music/schemas": "workspace:*",
