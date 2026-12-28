@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
-import { IMAGE_TOKENS, estimateInputTokens, estimateTokens, responseJsonSchema } from "./index.js";
+import {
+  IMAGE_TOKENS,
+  REQUEST_OVERHEAD_TOKENS,
+  estimateInputTokens,
+  estimateTokens,
+  responseJsonSchema,
+} from "./index.js";
 
 const schema = z.object({ title: z.string() });
 const request = {
@@ -27,8 +33,18 @@ describe("responseJsonSchema", () => {
 });
 
 describe("estimateTokens", () => {
-  it("cuenta un token por cada 3 caracteres de instrucciones, datos y esquema, redondeando arriba", () => {
-    expect(estimateInputTokens(request)).toBe(Math.ceil((30 + 60 + schemaChars) / 3));
+  it("cuenta un token por cada 3 caracteres de instrucciones, datos y esquema, redondeando arriba, más 250 fijos", () => {
+    expect(REQUEST_OVERHEAD_TOKENS).toBe(250);
+    expect(estimateInputTokens(request)).toBe(Math.ceil((30 + 60 + schemaChars) / 3) + 250);
+  });
+
+  it("no se queda corta con lo que contó Groq en la prueba real de ai:check (227 tokens)", () => {
+    const check = {
+      system: "Responde solo con un objeto JSON que cumpla el esquema.",
+      prompt: "¿Quién compuso la Quinta sinfonía en do menor, op. 67, y en qué año se estrenó?",
+      schema: z.object({ composer: z.string(), year: z.number().int() }),
+    };
+    expect(estimateInputTokens(check)).toBeGreaterThanOrEqual(227);
   });
 
   it("cuenta cada imagen como 2.048 tokens", () => {
