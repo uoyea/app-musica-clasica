@@ -10,10 +10,11 @@ Es un trabajo interno, sin pantallas. No tiene número propio: es la base de F-0
 
 ## Flujo
 
-Son dos comandos, que lanza quien mantiene la app:
+Son tres comandos, que lanza quien mantiene la app:
 
-1. `pnpm catalog:refresh` descarga los datos de Open Opus y Wikidata, y los retratos de Wikimedia Commons, y los guarda en una copia dentro del repositorio. Solo se usa para crear la copia o renovarla.
-2. `pnpm catalog:import` lee esa copia y la guarda en PostgreSQL, sin conectarse a internet. Se lanza una vez en cada entorno, y otra cuando la copia cambia.
+1. `pnpm catalog:match-composers` propone el elemento de Wikidata de cada compositor de Open Opus y lo guarda en una lista del repositorio, que se revisa a mano. Solo se usa la primera vez y cuando Open Opus añade compositores.
+2. `pnpm catalog:refresh` descarga los datos de Open Opus y Wikidata, y los retratos de Wikimedia Commons, y los guarda en una copia dentro del repositorio. Solo se usa para crear la copia o renovarla.
+3. `pnpm catalog:import` lee esa copia y la guarda en PostgreSQL, sin conectarse a internet. Se lanza una vez en cada entorno, y otra cuando la copia cambia.
 
 Al terminar, cada comando muestra un resumen: añadidos, actualizados, sin cambios y descartados, con el motivo de cada descarte.
 
@@ -32,6 +33,11 @@ La lista propia:
 
 ### Identidad y duplicados
 
+- Wikidata no guarda el id de Open Opus. Por eso el elemento de Wikidata de cada compositor de Open Opus está en una **lista revisada** del repositorio, y `catalog:refresh` solo usa esa lista.
+- `catalog:match-composers` busca en Wikidata personas que sean compositoras, con el mismo nombre y los mismos años de nacimiento y de muerte. Solo propone una si es la única candidata. Los que tienen varias candidatas o ninguna quedan marcados para revisar a mano.
+- Volver a lanzarlo añade los compositores nuevos y nunca cambia los que ya están en la lista.
+- Un compositor sin elemento de Wikidata en la lista entra igual, pero sin retrato, con su nombre original y con todas sus obras sin enlazar.
+- Los 30 compositores de la lista propia ya se identifican por su id de Wikidata.
 - Cada compositor y cada obra se reconoce por su id de Open Opus o de Wikidata. Repetir la carga nunca duplica (RN-07).
 - Una obra de Open Opus se enlaza con Wikidata solo si coincide el compositor y, además, el número de catálogo (op., BWV, K.…) o el título completo, y hay **una única** candidata.
 - Si hay varias candidatas, o dos obras de Open Opus apuntan a la misma de Wikidata, no se enlaza ninguna. Es mejor una obra sin enlazar que una mal enlazada.
@@ -41,14 +47,17 @@ La lista propia:
 
 El título en cada idioma sale de la primera opción que exista:
 
-1. El nombre en Wikidata, si la obra está enlazada.
-2. Reglas fijas, para los títulos formularios: «Symphony no. 5 in C sharp minor» pasa a «Sinfonía n.º 5 en do sostenido menor» y «Simfonia núm. 5 en do sostingut menor».
+1. Reglas fijas, para los títulos formularios: «Symphony no. 5 in C sharp minor» pasa a «Sinfonía n.º 5 en do sostenido menor» y «Simfonia núm. 5 en do sostingut menor».
+2. El nombre en Wikidata, si la obra está enlazada.
 3. El título original, tal cual.
 
+Las reglas van primero porque dan el título completo y siempre con el mismo formato, y en los títulos formularios Wikidata suele quedarse corto: «Sinfonía n.º 6» frente a «Sinfonía n.º 6 en fa mayor, op. 68, "Pastoral"». En los títulos con nombre propio, como «Art of the Fugue», las reglas no se aplican y se usa Wikidata.
+
+- Si el nombre de Wikidata acaba con un paréntesis que solo lleva el nombre del compositor, se quita: «Simfonia núm. 6 (Beethoven)» queda «Simfonia núm. 6». Se compara con su nombre en los tres idiomas, sin distinguir acentos ni mayúsculas, porque Wikidata lo escribe a veces transliterado: «(Rajmáninov)», «(Xostakóvitx)». Cualquier otro paréntesis se conserva, como «(ópera)» u «(Op. 107)».
 - Las reglas solo se aplican si entienden el título **entero**. Nunca queda un título a medio traducir. Los apodos entre comillas se conservan como vienen.
 - La IA no traduce títulos.
 - Siempre se guardan el título original y de dónde sale cada traducción.
-- Los nombres de los compositores siguen los pasos 1 y 3.
+- Los nombres de los compositores siguen los pasos 2 y 3.
 - Si un Admin corrige un título, las cargas siguientes lo respetan. La pantalla para corregirlos no es de esta spec.
 
 ### Retratos
@@ -76,6 +85,7 @@ El título en cada idioma sale de la primera opción que exista:
 - No se usan los retratos de Open Opus, porque no indica su autor ni su origen.
 - Los retratos tienen cada uno su licencia, que se guarda con ellos y se respeta en el repositorio.
 - La copia guarda su fecha de descarga.
+- Las peticiones a Wikidata y Commons se identifican con un User-Agent que lleva un contacto, como piden las normas de Wikimedia. El contacto va en la variable `CATALOG_CONTACT` de `.env`, nunca en el código: una URL o un correo. Sin ella, `catalog:refresh` y `catalog:match-composers` no arrancan.
 
 ## Datos
 
@@ -104,14 +114,21 @@ El título en cada idioma sale de la primera opción que exista:
 
 ### Enlace con Wikidata
 
+- **Dado** un compositor con una única candidata en Wikidata con su nombre y sus años, **cuando** se propone la lista, **entonces** queda enlazado.
+- **Dado** un compositor con dos candidatas o ninguna, **cuando** se propone la lista, **entonces** queda sin enlazar y marcado para revisar.
+- **Dado** un compositor corregido a mano en la lista, **cuando** se vuelve a proponer, **entonces** se conserva la corrección.
+- **Dado** un compositor sin elemento de Wikidata en la lista, **cuando** se carga, **entonces** entra sin retrato, con su nombre original y sus obras sin enlazar.
 - **Dada** una obra con el mismo compositor y número de catálogo que una única obra de Wikidata, **cuando** se crea la copia, **entonces** quedan enlazadas.
 - **Dada** una obra con dos candidatas, **cuando** se crea la copia, **entonces** queda sin enlazar.
 - **Dado** el mismo número de opus en dos compositores distintos, **cuando** se crea la copia, **entonces** no se mezclan.
 
 ### Títulos
 
-- **Dada** una obra enlazada con nombre en castellano pero no en catalán, **cuando** se carga, **entonces** el castellano sale de Wikidata y el catalán, de las reglas o del original.
+- **Dada** una obra enlazada «Symphony no. 6 in F major, op. 68, "Pastoral"» con el nombre «Sinfonía n.º 6» en Wikidata, **cuando** se crea la copia, **entonces** se guarda el de las reglas: «Sinfonía n.º 6 en fa mayor, op. 68, "Pastoral"».
+- **Dada** una obra enlazada con un título que las reglas no entienden y con nombre en castellano pero no en catalán, **cuando** se crea la copia, **entonces** el castellano sale de Wikidata y el catalán es el original.
 - **Dado** «Symphony no. 5 in C sharp minor» sin enlazar, **cuando** se carga, **entonces** se guarda «Sinfonía n.º 5 en do sostenido menor» y «Simfonia núm. 5 en do sostingut menor».
+- **Dada** una obra enlazada con un título que las reglas no entienden y cuyo nombre en catalán en Wikidata es «Simfonia núm. 6 (Beethoven)», **cuando** se crea la copia, **entonces** se guarda «Simfonia núm. 6».
+- **Dada** una obra enlazada cuyo nombre en Wikidata es «The Juniper Tree (ópera)», **cuando** se crea la copia, **entonces** se guarda igual.
 - **Dado** «Turandot» sin enlazar, **cuando** se carga, **entonces** se queda igual en los dos idiomas.
 - **Dado** un título que las reglas entienden solo en parte, **cuando** se carga, **entonces** se guarda el original completo.
 

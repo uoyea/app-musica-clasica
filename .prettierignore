@@ -5,3 +5,5 @@ apps/api/src/generated
 test-results
 playwright-report
 next-env.d.ts
+# Los escriben los comandos catalog:* (JSON con 2 espacios). Las listas se revisan a mano.
+data/catalog

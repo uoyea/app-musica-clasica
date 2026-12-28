@@ -1,0 +1,2448 @@
+[
+  {
+    "openOpusId": "1",
+    "name": "Karl Goldmark",
+    "birthYear": 1830,
+    "deathYear": 1915,
+    "status": "MATCHED",
+    "wikidataId": "Q239214",
+    "candidates": [
+      "Q239214"
+    ]
+  },
+  {
+    "openOpusId": "2",
+    "name": "Anton Bruckner",
+    "birthYear": 1824,
+    "deathYear": 1896,
+    "status": "MATCHED",
+    "wikidataId": "Q81752",
+    "candidates": [
+      "Q81752"
+    ]
+  },
+  {
+    "openOpusId": "3",
+    "name": "Niccolò Paganini",
+    "birthYear": 1782,
+    "deathYear": 1840,
+    "status": "MATCHED",
+    "wikidataId": "Q66075",
+    "candidates": [
+      "Q66075"
+    ]
+  },
+  {
+    "openOpusId": "4",
+    "name": "Wilhelm Stenhammar",
+    "birthYear": 1871,
+    "deathYear": 1927,
+    "status": "MATCHED",
+    "wikidataId": "Q435688",
+    "candidates": [
+      "Q435688"
+    ]
+  },
+  {
+    "openOpusId": "5",
+    "name": "Arvo Pärt",
+    "birthYear": 1935,
+    "deathYear": null,
+    "status": "MATCHED",
+    "wikidataId": "Q189534",
+    "candidates": [
+      "Q189534"
+    ]
+  },
+  {
+    "openOpusId": "6",
+    "name": "Anton Webern",
+    "birthYear": 1883,
+    "deathYear": 1945,
+    "status": "MATCHED",
+    "wikidataId": "Q190933",
+    "candidates": [
+      "Q190933"
+    ]
+  },
+  {
+    "openOpusId": "7",
+    "name": "Erich Wolfgang Korngold",
+    "birthYear": 1897,
+    "deathYear": 1957,
+    "status": "MATCHED",
+    "wikidataId": "Q313371",
+    "candidates": [
+      "Q313371"
+    ]
+  },
+  {
+    "openOpusId": "8",
+    "name": "Frederick Delius",
+    "birthYear": 1862,
+    "deathYear": 1934,
+    "status": "MATCHED",
+    "wikidataId": "Q312698",
+    "candidates": [
+      "Q312698"
+    ]
+  },
+  {
+    "openOpusId": "9",
+    "name": "Marc-Antoine Charpentier",
+    "birthYear": 1636,
+    "deathYear": 1704,
+    "status": "REVIEWED",
+    "wikidataId": "Q55524",
+    "candidates": [
+      "Q55524"
+    ]
+  },
+  {
+    "openOpusId": "10",
+    "name": "Jean-Baptiste Lully",
+    "birthYear": 1632,
+    "deathYear": 1687,
+    "status": "MATCHED",
+    "wikidataId": "Q1192",
+    "candidates": [
+      "Q1192"
+    ]
+  },
+  {
+    "openOpusId": "11",
+    "name": "Bohuslav Martinů",
+    "birthYear": 1890,
+    "deathYear": 1959,
+    "status": "MATCHED",
+    "wikidataId": "Q223258",
+    "candidates": [
+      "Q223258"
+    ]
+  },
+  {
+    "openOpusId": "12",
+    "name": "César Franck",
+    "birthYear": 1822,
+    "deathYear": 1890,
+    "status": "MATCHED",
+    "wikidataId": "Q50187",
+    "candidates": [
+      "Q50187"
+    ]
+  },
+  {
+    "openOpusId": "13",
+    "name": "Michael Tippett",
+    "birthYear": 1905,
+    "deathYear": 1998,
+    "status": "MATCHED",
+    "wikidataId": "Q356499",
+    "candidates": [
+      "Q356499"
+    ]
+  },
+  {
+    "openOpusId": "14",
+    "name": "Carlo Gesualdo",
+    "birthYear": 1561,
+    "deathYear": 1613,
+    "status": "REVIEWED",
+    "wikidataId": "Q192958",
+    "candidates": [
+      "Q192958"
+    ]
+  },
+  {
+    "openOpusId": "15",
+    "name": "Engelbert Humperdinck",
+    "birthYear": 1854,
+    "deathYear": 1921,
+    "status": "MATCHED",
+    "wikidataId": "Q55010",
+    "candidates": [
+      "Q55010"
+    ]
+  },
+  {
+    "openOpusId": "16",
+    "name": "Henryk Górecki",
+    "birthYear": 1933,
+    "deathYear": 2010,
+    "status": "REVIEWED",
+    "wikidataId": "Q294568",
+    "candidates": [
+      "Q102124394",
+      "Q294568",
+      "Q9288174",
+      "Q9288175",
+      "Q125727591"
+    ]
+  },
+  {
+    "openOpusId": "17",
+    "name": "Iannis Xenakis",
+    "birthYear": 1922,
+    "deathYear": 2001,
+    "status": "MATCHED",
+    "wikidataId": "Q152880",
+    "candidates": [
+      "Q152880"
+    ]
+  },
+  {
+    "openOpusId": "18",
+    "name": "Alexander Scriabin",
+    "birthYear": 1872,
+    "deathYear": 1915,
+    "status": "MATCHED",
+    "wikidataId": "Q185647",
+    "candidates": [
+      "Q185647"
+    ]
+  },
+  {
+    "openOpusId": "19",
+    "name": "Samuel Barber",
+    "birthYear": 1910,
+    "deathYear": 1981,
+    "status": "MATCHED",
+    "wikidataId": "Q216870",
+    "candidates": [
+      "Q216870"
+    ]
+  },
+  {
+    "openOpusId": "20",
+    "name": "Malcolm Arnold",
+    "birthYear": 1921,
+    "deathYear": 2006,
+    "status": "MATCHED",
+    "wikidataId": "Q313554",
+    "candidates": [
+      "Q313554"
+    ]
+  },
+  {
+    "openOpusId": "21",
+    "name": "Mily Balakirev",
+    "birthYear": 1837,
+    "deathYear": 1910,
+    "status": "REVIEWED",
+    "wikidataId": "Q185040",
+    "candidates": [
+      "Q185040"
+    ]
+  },
+  {
+    "openOpusId": "22",
+    "name": "Edgard Varèse",
+    "birthYear": 1883,
+    "deathYear": 1965,
+    "status": "MATCHED",
+    "wikidataId": "Q57247",
+    "candidates": [
+      "Q57247"
+    ]
+  },
+  {
+    "openOpusId": "23",
+    "name": "Clément Janequin",
+    "birthYear": 1485,
+    "deathYear": 1558,
+    "status": "MATCHED",
+    "wikidataId": "Q71526",
+    "candidates": [
+      "Q71526"
+    ]
+  },
+  {
+    "openOpusId": "24",
+    "name": "William Schuman",
+    "birthYear": 1910,
+    "deathYear": 1992,
+    "status": "MATCHED",
+    "wikidataId": "Q503225",
+    "candidates": [
+      "Q503225"
+    ]
+  },
+  {
+    "openOpusId": "25",
+    "name": "Alexander von Zemlinsky",
+    "birthYear": 1871,
+    "deathYear": 1942,
+    "status": "MATCHED",
+    "wikidataId": "Q78524",
+    "candidates": [
+      "Q78524"
+    ]
+  },
+  {
+    "openOpusId": "26",
+    "name": "György Ligeti",
+    "birthYear": 1923,
+    "deathYear": 2006,
+    "status": "MATCHED",
+    "wikidataId": "Q154331",
+    "candidates": [
+      "Q154331"
+    ]
+  },
+  {
+    "openOpusId": "27",
+    "name": "Tomaso Albinoni",
+    "birthYear": 1671,
+    "deathYear": 1751,
+    "status": "MATCHED",
+    "wikidataId": "Q174606",
+    "candidates": [
+      "Q174606"
+    ]
+  },
+  {
+    "openOpusId": "28",
+    "name": "Jacob Obrecht",
+    "birthYear": 1450,
+    "deathYear": 1505,
+    "status": "REVIEWED",
+    "wikidataId": "Q311629",
+    "candidates": [
+      "Q311629"
+    ]
+  },
+  {
+    "openOpusId": "29",
+    "name": "Charles Gounod",
+    "birthYear": 1818,
+    "deathYear": 1893,
+    "status": "MATCHED",
+    "wikidataId": "Q180278",
+    "candidates": [
+      "Q180278"
+    ]
+  },
+  {
+    "openOpusId": "30",
+    "name": "Johann Nepomuk Hummel",
+    "birthYear": 1778,
+    "deathYear": 1837,
+    "status": "MATCHED",
+    "wikidataId": "Q151953",
+    "candidates": [
+      "Q151953"
+    ]
+  },
+  {
+    "openOpusId": "31",
+    "name": "George Crumb",
+    "birthYear": 1929,
+    "deathYear": 2022,
+    "status": "MATCHED",
+    "wikidataId": "Q356804",
+    "candidates": [
+      "Q356804"
+    ]
+  },
+  {
+    "openOpusId": "32",
+    "name": "Alberto Ginastera",
+    "birthYear": 1916,
+    "deathYear": 1983,
+    "status": "MATCHED",
+    "wikidataId": "Q311389",
+    "candidates": [
+      "Q311389"
+    ]
+  },
+  {
+    "openOpusId": "33",
+    "name": "Josef Suk",
+    "birthYear": 1874,
+    "deathYear": 1935,
+    "status": "MATCHED",
+    "wikidataId": "Q312700",
+    "candidates": [
+      "Q312700"
+    ]
+  },
+  {
+    "openOpusId": "34",
+    "name": "Zoltán Kodály",
+    "birthYear": 1882,
+    "deathYear": 1967,
+    "status": "REVIEWED",
+    "wikidataId": "Q153008",
+    "candidates": [
+      "Q153008",
+      "Q107214598",
+      "Q1114880",
+      "Q114002837",
+      "Q1114887"
+    ]
+  },
+  {
+    "openOpusId": "35",
+    "name": "Giuseppe Verdi",
+    "birthYear": 1813,
+    "deathYear": 1901,
+    "status": "MATCHED",
+    "wikidataId": "Q7317",
+    "candidates": [
+      "Q7317"
+    ]
+  },
+  {
+    "openOpusId": "36",
+    "name": "Ralph Vaughan Williams",
+    "birthYear": 1872,
+    "deathYear": 1958,
+    "status": "MATCHED",
+    "wikidataId": "Q207947",
+    "candidates": [
+      "Q207947"
+    ]
+  },
+  {
+    "openOpusId": "37",
+    "name": "Manuel de Falla",
+    "birthYear": 1876,
+    "deathYear": 1946,
+    "status": "MATCHED",
+    "wikidataId": "Q193283",
+    "candidates": [
+      "Q193283"
+    ]
+  },
+  {
+    "openOpusId": "38",
+    "name": "George Enescu",
+    "birthYear": 1881,
+    "deathYear": 1955,
+    "status": "REVIEWED",
+    "wikidataId": "Q77177",
+    "candidates": [
+      "Q5114737",
+      "Q947001",
+      "Q3551731",
+      "Q3067516",
+      "Q17150185"
+    ]
+  },
+  {
+    "openOpusId": "39",
+    "name": "Claudio Monteverdi",
+    "birthYear": 1567,
+    "deathYear": 1643,
+    "status": "MATCHED",
+    "wikidataId": "Q53068",
+    "candidates": [
+      "Q53068"
+    ]
+  },
+  {
+    "openOpusId": "40",
+    "name": "Astor Piazzolla",
+    "birthYear": 1921,
+    "deathYear": 1992,
+    "status": "MATCHED",
+    "wikidataId": "Q172505",
+    "candidates": [
+      "Q172505"
+    ]
+  },
+  {
+    "openOpusId": "41",
+    "name": "Charles-Marie Widor",
+    "birthYear": 1844,
+    "deathYear": 1937,
+    "status": "REVIEWED",
+    "wikidataId": "Q215161",
+    "candidates": [
+      "Q215161",
+      "Q107013573",
+      "Q59583391",
+      "Q3447400"
+    ]
+  },
+  {
+    "openOpusId": "42",
+    "name": "Howard Hanson",
+    "birthYear": 1896,
+    "deathYear": 1981,
+    "status": "MATCHED",
+    "wikidataId": "Q382748",
+    "candidates": [
+      "Q382748"
+    ]
+  },
+  {
+    "openOpusId": "43",
+    "name": "Alexander Borodin",
+    "birthYear": 1833,
+    "deathYear": 1887,
+    "status": "MATCHED",
+    "wikidataId": "Q164004",
+    "candidates": [
+      "Q164004"
+    ]
+  },
+  {
+    "openOpusId": "44",
+    "name": "William Walton",
+    "birthYear": 1902,
+    "deathYear": 1983,
+    "status": "MATCHED",
+    "wikidataId": "Q310939",
+    "candidates": [
+      "Q310939"
+    ]
+  },
+  {
+    "openOpusId": "45",
+    "name": "Camille Saint-Saëns",
+    "birthYear": 1835,
+    "deathYear": 1921,
+    "status": "MATCHED",
+    "wikidataId": "Q150445",
+    "candidates": [
+      "Q150445"
+    ]
+  },
+  {
+    "openOpusId": "46",
+    "name": "Dmitri Shostakovich",
+    "birthYear": 1906,
+    "deathYear": 1975,
+    "status": "MATCHED",
+    "wikidataId": "Q80135",
+    "candidates": [
+      "Q80135"
+    ]
+  },
+  {
+    "openOpusId": "47",
+    "name": "Heinrich Franz von Biber",
+    "birthYear": 1644,
+    "deathYear": 1704,
+    "status": "REVIEWED",
+    "wikidataId": "Q153455",
+    "candidates": [
+      "Q153455"
+    ]
+  },
+  {
+    "openOpusId": "48",
+    "name": "Harrison Birtwistle",
+    "birthYear": 1934,
+    "deathYear": null,
+    "status": "REVIEWED",
+    "wikidataId": "Q354335",
+    "candidates": [
+      "Q354335"
+    ]
+  },
+  {
+    "openOpusId": "49",
+    "name": "Karol Szymanowski",
+    "birthYear": 1882,
+    "deathYear": 1937,
+    "status": "MATCHED",
+    "wikidataId": "Q295400",
+    "candidates": [
+      "Q295400"
+    ]
+  },
+  {
+    "openOpusId": "50",
+    "name": "Josquin Des Prez",
+    "birthYear": 1450,
+    "deathYear": 1521,
+    "status": "REVIEWED",
+    "wikidataId": "Q143100",
+    "candidates": [
+      "Q143100",
+      "Q19281434",
+      "Q136274411",
+      "Q56638759"
+    ]
+  },
+  {
+    "openOpusId": "51",
+    "name": "Vincenzo Bellini",
+    "birthYear": 1801,
+    "deathYear": 1835,
+    "status": "MATCHED",
+    "wikidataId": "Q170209",
+    "candidates": [
+      "Q170209"
+    ]
+  },
+  {
+    "openOpusId": "52",
+    "name": "Carl Nielsen",
+    "birthYear": 1865,
+    "deathYear": 1931,
+    "status": "MATCHED",
+    "wikidataId": "Q205139",
+    "candidates": [
+      "Q205139"
+    ]
+  },
+  {
+    "openOpusId": "53",
+    "name": "Gabriel Fauré",
+    "birthYear": 1845,
+    "deathYear": 1924,
+    "status": "MATCHED",
+    "wikidataId": "Q104919",
+    "candidates": [
+      "Q104919"
+    ]
+  },
+  {
+    "openOpusId": "54",
+    "name": "John Taverner",
+    "birthYear": 1490,
+    "deathYear": 1545,
+    "status": "MATCHED",
+    "wikidataId": "Q315353",
+    "candidates": [
+      "Q315353"
+    ]
+  },
+  {
+    "openOpusId": "55",
+    "name": "Heitor Villa-Lobos",
+    "birthYear": 1887,
+    "deathYear": 1959,
+    "status": "MATCHED",
+    "wikidataId": "Q203514",
+    "candidates": [
+      "Q203514"
+    ]
+  },
+  {
+    "openOpusId": "56",
+    "name": "John Cage",
+    "birthYear": 1912,
+    "deathYear": 1992,
+    "status": "MATCHED",
+    "wikidataId": "Q180727",
+    "candidates": [
+      "Q180727"
+    ]
+  },
+  {
+    "openOpusId": "57",
+    "name": "Maurice Ravel",
+    "birthYear": 1875,
+    "deathYear": 1937,
+    "status": "MATCHED",
+    "wikidataId": "Q1178",
+    "candidates": [
+      "Q1178"
+    ]
+  },
+  {
+    "openOpusId": "58",
+    "name": "Girolamo Frescobaldi",
+    "birthYear": 1583,
+    "deathYear": 1643,
+    "status": "MATCHED",
+    "wikidataId": "Q209212",
+    "candidates": [
+      "Q209212"
+    ]
+  },
+  {
+    "openOpusId": "59",
+    "name": "Edouard Lalo",
+    "birthYear": 1823,
+    "deathYear": 1892,
+    "status": "MATCHED",
+    "wikidataId": "Q224002",
+    "candidates": [
+      "Q224002"
+    ]
+  },
+  {
+    "openOpusId": "60",
+    "name": "Gioachino Rossini",
+    "birthYear": 1792,
+    "deathYear": 1868,
+    "status": "MATCHED",
+    "wikidataId": "Q9726",
+    "candidates": [
+      "Q9726"
+    ]
+  },
+  {
+    "openOpusId": "61",
+    "name": "Ernest Chausson",
+    "birthYear": 1855,
+    "deathYear": 1899,
+    "status": "MATCHED",
+    "wikidataId": "Q312368",
+    "candidates": [
+      "Q312368"
+    ]
+  },
+  {
+    "openOpusId": "62",
+    "name": "Arnold Schoenberg",
+    "birthYear": 1874,
+    "deathYear": 1951,
+    "status": "MATCHED",
+    "wikidataId": "Q154770",
+    "candidates": [
+      "Q154770"
+    ]
+  },
+  {
+    "openOpusId": "63",
+    "name": "Dmitry Kabalevsky",
+    "birthYear": 1904,
+    "deathYear": 1987,
+    "status": "MATCHED",
+    "wikidataId": "Q153776",
+    "candidates": [
+      "Q153776"
+    ]
+  },
+  {
+    "openOpusId": "64",
+    "name": "Francisco Mignone",
+    "birthYear": 1897,
+    "deathYear": 1986,
+    "status": "MATCHED",
+    "wikidataId": "Q716174",
+    "candidates": [
+      "Q716174"
+    ]
+  },
+  {
+    "openOpusId": "65",
+    "name": "Alessandro Scarlatti",
+    "birthYear": 1660,
+    "deathYear": 1725,
+    "status": "MATCHED",
+    "wikidataId": "Q183087",
+    "candidates": [
+      "Q183087"
+    ]
+  },
+  {
+    "openOpusId": "66",
+    "name": "Luigi Boccherini",
+    "birthYear": 1743,
+    "deathYear": 1805,
+    "status": "MATCHED",
+    "wikidataId": "Q189766",
+    "candidates": [
+      "Q189766"
+    ]
+  },
+  {
+    "openOpusId": "67",
+    "name": "George Frideric Handel",
+    "birthYear": 1685,
+    "deathYear": 1759,
+    "status": "MATCHED",
+    "wikidataId": "Q7302",
+    "candidates": [
+      "Q7302"
+    ]
+  },
+  {
+    "openOpusId": "68",
+    "name": "Georges Bizet",
+    "birthYear": 1838,
+    "deathYear": 1875,
+    "status": "MATCHED",
+    "wikidataId": "Q56158",
+    "candidates": [
+      "Q56158"
+    ]
+  },
+  {
+    "openOpusId": "69",
+    "name": "Pietro Mascagni",
+    "birthYear": 1863,
+    "deathYear": 1945,
+    "status": "MATCHED",
+    "wikidataId": "Q181894",
+    "candidates": [
+      "Q181894"
+    ]
+  },
+  {
+    "openOpusId": "70",
+    "name": "Morton Gould",
+    "birthYear": 1913,
+    "deathYear": 1996,
+    "status": "MATCHED",
+    "wikidataId": "Q1352656",
+    "candidates": [
+      "Q1352656"
+    ]
+  },
+  {
+    "openOpusId": "71",
+    "name": "César Cui",
+    "birthYear": 1835,
+    "deathYear": 1918,
+    "status": "MATCHED",
+    "wikidataId": "Q208546",
+    "candidates": [
+      "Q208546"
+    ]
+  },
+  {
+    "openOpusId": "72",
+    "name": "Max Reger",
+    "birthYear": 1873,
+    "deathYear": 1916,
+    "status": "MATCHED",
+    "wikidataId": "Q57139",
+    "candidates": [
+      "Q57139"
+    ]
+  },
+  {
+    "openOpusId": "73",
+    "name": "Dietrich Buxtehude",
+    "birthYear": 1637,
+    "deathYear": 1707,
+    "status": "MATCHED",
+    "wikidataId": "Q153637",
+    "candidates": [
+      "Q153637"
+    ]
+  },
+  {
+    "openOpusId": "74",
+    "name": "John Field",
+    "birthYear": 1782,
+    "deathYear": 1837,
+    "status": "MATCHED",
+    "wikidataId": "Q209684",
+    "candidates": [
+      "Q209684"
+    ]
+  },
+  {
+    "openOpusId": "75",
+    "name": "Gustav Holst",
+    "birthYear": 1874,
+    "deathYear": 1934,
+    "status": "MATCHED",
+    "wikidataId": "Q200867",
+    "candidates": [
+      "Q200867"
+    ]
+  },
+  {
+    "openOpusId": "76",
+    "name": "Enrique Granados",
+    "birthYear": 1867,
+    "deathYear": 1916,
+    "status": "MATCHED",
+    "wikidataId": "Q294225",
+    "candidates": [
+      "Q294225"
+    ]
+  },
+  {
+    "openOpusId": "77",
+    "name": "Gustav Mahler",
+    "birthYear": 1860,
+    "deathYear": 1911,
+    "status": "MATCHED",
+    "wikidataId": "Q7304",
+    "candidates": [
+      "Q7304"
+    ]
+  },
+  {
+    "openOpusId": "78",
+    "name": "Michael Praetorius",
+    "birthYear": 1571,
+    "deathYear": 1621,
+    "status": "MATCHED",
+    "wikidataId": "Q108278",
+    "candidates": [
+      "Q108278"
+    ]
+  },
+  {
+    "openOpusId": "79",
+    "name": "Pyotr Ilyich Tchaikovsky",
+    "birthYear": 1840,
+    "deathYear": 1893,
+    "status": "MATCHED",
+    "wikidataId": "Q7315",
+    "candidates": [
+      "Q7315"
+    ]
+  },
+  {
+    "openOpusId": "80",
+    "name": "Johannes Brahms",
+    "birthYear": 1833,
+    "deathYear": 1897,
+    "status": "MATCHED",
+    "wikidataId": "Q7294",
+    "candidates": [
+      "Q7294"
+    ]
+  },
+  {
+    "openOpusId": "81",
+    "name": "Michael Daugherty",
+    "birthYear": 1954,
+    "deathYear": null,
+    "status": "MATCHED",
+    "wikidataId": "Q2251665",
+    "candidates": [
+      "Q2251665"
+    ]
+  },
+  {
+    "openOpusId": "82",
+    "name": "Guillaume Dufay",
+    "birthYear": 1400,
+    "deathYear": 1474,
+    "status": "REVIEWED",
+    "wikidataId": "Q207717",
+    "candidates": [
+      "Q207717"
+    ]
+  },
+  {
+    "openOpusId": "83",
+    "name": "Georg Philipp Telemann",
+    "birthYear": 1681,
+    "deathYear": 1767,
+    "status": "MATCHED",
+    "wikidataId": "Q75854",
+    "candidates": [
+      "Q75854"
+    ]
+  },
+  {
+    "openOpusId": "84",
+    "name": "Ferruccio Busoni",
+    "birthYear": 1866,
+    "deathYear": 1924,
+    "status": "MATCHED",
+    "wikidataId": "Q219551",
+    "candidates": [
+      "Q219551"
+    ]
+  },
+  {
+    "openOpusId": "85",
+    "name": "Reinhold Glière",
+    "birthYear": 1875,
+    "deathYear": 1956,
+    "status": "MATCHED",
+    "wikidataId": "Q316795",
+    "candidates": [
+      "Q316795"
+    ]
+  },
+  {
+    "openOpusId": "86",
+    "name": "William Byrd",
+    "birthYear": 1540,
+    "deathYear": 1623,
+    "status": "REVIEWED",
+    "wikidataId": "Q208375",
+    "candidates": [
+      "Q208375"
+    ]
+  },
+  {
+    "openOpusId": "87",
+    "name": "Johann Sebastian Bach",
+    "birthYear": 1685,
+    "deathYear": 1750,
+    "status": "MATCHED",
+    "wikidataId": "Q1339",
+    "candidates": [
+      "Q1339"
+    ]
+  },
+  {
+    "openOpusId": "88",
+    "name": "Orlande de Lassus",
+    "birthYear": 1532,
+    "deathYear": 1594,
+    "status": "MATCHED",
+    "wikidataId": "Q154792",
+    "candidates": [
+      "Q154792"
+    ]
+  },
+  {
+    "openOpusId": "89",
+    "name": "Gaetano Donizetti",
+    "birthYear": 1797,
+    "deathYear": 1848,
+    "status": "MATCHED",
+    "wikidataId": "Q101698",
+    "candidates": [
+      "Q101698"
+    ]
+  },
+  {
+    "openOpusId": "90",
+    "name": "Wolfgang Rihm",
+    "birthYear": 1952,
+    "deathYear": null,
+    "status": "REVIEWED",
+    "wikidataId": "Q77031",
+    "candidates": [
+      "Q77031"
+    ]
+  },
+  {
+    "openOpusId": "91",
+    "name": "Maurice Duruflé",
+    "birthYear": 1902,
+    "deathYear": 1986,
+    "status": "MATCHED",
+    "wikidataId": "Q183256",
+    "candidates": [
+      "Q183256"
+    ]
+  },
+  {
+    "openOpusId": "92",
+    "name": "Christoph Willibald von Gluck",
+    "birthYear": 1714,
+    "deathYear": 1787,
+    "status": "MATCHED",
+    "wikidataId": "Q130759",
+    "candidates": [
+      "Q130759"
+    ]
+  },
+  {
+    "openOpusId": "93",
+    "name": "Carl Orff",
+    "birthYear": 1895,
+    "deathYear": 1982,
+    "status": "MATCHED",
+    "wikidataId": "Q44086",
+    "candidates": [
+      "Q44086"
+    ]
+  },
+  {
+    "openOpusId": "94",
+    "name": "Victor Herbert",
+    "birthYear": 1859,
+    "deathYear": 1924,
+    "status": "MATCHED",
+    "wikidataId": "Q1275145",
+    "candidates": [
+      "Q1275145"
+    ]
+  },
+  {
+    "openOpusId": "95",
+    "name": "Philip Glass",
+    "birthYear": 1937,
+    "deathYear": null,
+    "status": "MATCHED",
+    "wikidataId": "Q189729",
+    "candidates": [
+      "Q189729"
+    ]
+  },
+  {
+    "openOpusId": "96",
+    "name": "Leoš Janáček",
+    "birthYear": 1854,
+    "deathYear": 1928,
+    "status": "MATCHED",
+    "wikidataId": "Q184933",
+    "candidates": [
+      "Q184933"
+    ]
+  },
+  {
+    "openOpusId": "97",
+    "name": "Domenico Scarlatti",
+    "birthYear": 1685,
+    "deathYear": 1757,
+    "status": "MATCHED",
+    "wikidataId": "Q167837",
+    "candidates": [
+      "Q167837"
+    ]
+  },
+  {
+    "openOpusId": "98",
+    "name": "Antonio Vivaldi",
+    "birthYear": 1678,
+    "deathYear": 1741,
+    "status": "MATCHED",
+    "wikidataId": "Q1340",
+    "candidates": [
+      "Q1340"
+    ]
+  },
+  {
+    "openOpusId": "99",
+    "name": "Percy Grainger",
+    "birthYear": 1882,
+    "deathYear": 1961,
+    "status": "MATCHED",
+    "wikidataId": "Q318354",
+    "candidates": [
+      "Q318354"
+    ]
+  },
+  {
+    "openOpusId": "100",
+    "name": "Einojuhani Rautavaara",
+    "birthYear": 1928,
+    "deathYear": 2016,
+    "status": "MATCHED",
+    "wikidataId": "Q433592",
+    "candidates": [
+      "Q433592"
+    ]
+  },
+  {
+    "openOpusId": "101",
+    "name": "Karlheinz Stockhausen",
+    "birthYear": 1928,
+    "deathYear": 2007,
+    "status": "MATCHED",
+    "wikidataId": "Q154556",
+    "candidates": [
+      "Q154556"
+    ]
+  },
+  {
+    "openOpusId": "102",
+    "name": "John Dowland",
+    "birthYear": 1563,
+    "deathYear": 1626,
+    "status": "MATCHED",
+    "wikidataId": "Q207355",
+    "candidates": [
+      "Q207355"
+    ]
+  },
+  {
+    "openOpusId": "103",
+    "name": "Arnold Bax",
+    "birthYear": 1883,
+    "deathYear": 1953,
+    "status": "MATCHED",
+    "wikidataId": "Q143198",
+    "candidates": [
+      "Q143198"
+    ]
+  },
+  {
+    "openOpusId": "104",
+    "name": "Erik Satie",
+    "birthYear": 1866,
+    "deathYear": 1925,
+    "status": "MATCHED",
+    "wikidataId": "Q187192",
+    "candidates": [
+      "Q187192"
+    ]
+  },
+  {
+    "openOpusId": "105",
+    "name": "Claude Debussy",
+    "birthYear": 1862,
+    "deathYear": 1918,
+    "status": "MATCHED",
+    "wikidataId": "Q4700",
+    "candidates": [
+      "Q4700"
+    ]
+  },
+  {
+    "openOpusId": "106",
+    "name": "Ernest Bloch",
+    "birthYear": 1880,
+    "deathYear": 1959,
+    "status": "MATCHED",
+    "wikidataId": "Q123234",
+    "candidates": [
+      "Q123234"
+    ]
+  },
+  {
+    "openOpusId": "107",
+    "name": "Ned Rorem",
+    "birthYear": 1923,
+    "deathYear": null,
+    "status": "REVIEWED",
+    "wikidataId": "Q733299",
+    "candidates": [
+      "Q733299"
+    ]
+  },
+  {
+    "openOpusId": "108",
+    "name": "George Antheil",
+    "birthYear": 1900,
+    "deathYear": 1959,
+    "status": "MATCHED",
+    "wikidataId": "Q137739",
+    "candidates": [
+      "Q137739"
+    ]
+  },
+  {
+    "openOpusId": "109",
+    "name": "Johann Christian Bach",
+    "birthYear": 1735,
+    "deathYear": 1782,
+    "status": "MATCHED",
+    "wikidataId": "Q106641",
+    "candidates": [
+      "Q106641"
+    ]
+  },
+  {
+    "openOpusId": "110",
+    "name": "Henri Dutilleux",
+    "birthYear": 1916,
+    "deathYear": 2013,
+    "status": "MATCHED",
+    "wikidataId": "Q318829",
+    "candidates": [
+      "Q318829"
+    ]
+  },
+  {
+    "openOpusId": "111",
+    "name": "Luigi Nono",
+    "birthYear": 1924,
+    "deathYear": 1990,
+    "status": "MATCHED",
+    "wikidataId": "Q160451",
+    "candidates": [
+      "Q160451"
+    ]
+  },
+  {
+    "openOpusId": "112",
+    "name": "Ernst von Dohnányi",
+    "birthYear": 1877,
+    "deathYear": 1960,
+    "status": "MATCHED",
+    "wikidataId": "Q78532",
+    "candidates": [
+      "Q78532"
+    ]
+  },
+  {
+    "openOpusId": "113",
+    "name": "Giovanni Battista Pergolesi",
+    "birthYear": 1710,
+    "deathYear": 1736,
+    "status": "MATCHED",
+    "wikidataId": "Q185312",
+    "candidates": [
+      "Q185312"
+    ]
+  },
+  {
+    "openOpusId": "114",
+    "name": "Edward MacDowell",
+    "birthYear": 1860,
+    "deathYear": 1908,
+    "status": "MATCHED",
+    "wikidataId": "Q450467",
+    "candidates": [
+      "Q450467"
+    ]
+  },
+  {
+    "openOpusId": "115",
+    "name": "Johann Pachelbel",
+    "birthYear": 1653,
+    "deathYear": 1706,
+    "status": "MATCHED",
+    "wikidataId": "Q76485",
+    "candidates": [
+      "Q76485"
+    ]
+  },
+  {
+    "openOpusId": "116",
+    "name": "Paul Dukas",
+    "birthYear": 1865,
+    "deathYear": 1935,
+    "status": "MATCHED",
+    "wikidataId": "Q215556",
+    "candidates": [
+      "Q215556"
+    ]
+  },
+  {
+    "openOpusId": "117",
+    "name": "Johannes Ockeghem",
+    "birthYear": 1420,
+    "deathYear": 1496,
+    "status": "REVIEWED",
+    "wikidataId": "Q143059",
+    "candidates": [
+      "Q143059"
+    ]
+  },
+  {
+    "openOpusId": "118",
+    "name": "Nikolai Rimsky-Korsakov",
+    "birthYear": 1844,
+    "deathYear": 1908,
+    "status": "MATCHED",
+    "wikidataId": "Q93227",
+    "candidates": [
+      "Q93227"
+    ]
+  },
+  {
+    "openOpusId": "119",
+    "name": "Fernando Lopes-Graça",
+    "birthYear": 1906,
+    "deathYear": 1994,
+    "status": "MATCHED",
+    "wikidataId": "Q3267715",
+    "candidates": [
+      "Q3267715"
+    ]
+  },
+  {
+    "openOpusId": "120",
+    "name": "Luigi Cherubini",
+    "birthYear": 1760,
+    "deathYear": 1842,
+    "status": "MATCHED",
+    "wikidataId": "Q20721",
+    "candidates": [
+      "Q20721"
+    ]
+  },
+  {
+    "openOpusId": "121",
+    "name": "Darius Milhaud",
+    "birthYear": 1892,
+    "deathYear": 1974,
+    "status": "MATCHED",
+    "wikidataId": "Q186264",
+    "candidates": [
+      "Q186264"
+    ]
+  },
+  {
+    "openOpusId": "122",
+    "name": "Jacques Ibert",
+    "birthYear": 1890,
+    "deathYear": 1962,
+    "status": "MATCHED",
+    "wikidataId": "Q296828",
+    "candidates": [
+      "Q296828"
+    ]
+  },
+  {
+    "openOpusId": "123",
+    "name": "Emmanuel Chabrier",
+    "birthYear": 1841,
+    "deathYear": 1894,
+    "status": "MATCHED",
+    "wikidataId": "Q313374",
+    "candidates": [
+      "Q313374"
+    ]
+  },
+  {
+    "openOpusId": "124",
+    "name": "Jules Massenet",
+    "birthYear": 1842,
+    "deathYear": 1912,
+    "status": "MATCHED",
+    "wikidataId": "Q194436",
+    "candidates": [
+      "Q194436"
+    ]
+  },
+  {
+    "openOpusId": "125",
+    "name": "Béla Bartók",
+    "birthYear": 1881,
+    "deathYear": 1945,
+    "status": "MATCHED",
+    "wikidataId": "Q83326",
+    "candidates": [
+      "Q83326"
+    ]
+  },
+  {
+    "openOpusId": "126",
+    "name": "Thomas Tallis",
+    "birthYear": 1505,
+    "deathYear": 1585,
+    "status": "MATCHED",
+    "wikidataId": "Q207789",
+    "candidates": [
+      "Q207789"
+    ]
+  },
+  {
+    "openOpusId": "127",
+    "name": "Vincent d'Indy",
+    "birthYear": 1851,
+    "deathYear": 1931,
+    "status": "MATCHED",
+    "wikidataId": "Q313584",
+    "candidates": [
+      "Q313584"
+    ]
+  },
+  {
+    "openOpusId": "128",
+    "name": "François Couperin",
+    "birthYear": 1668,
+    "deathYear": 1733,
+    "status": "MATCHED",
+    "wikidataId": "Q50186",
+    "candidates": [
+      "Q50186"
+    ]
+  },
+  {
+    "openOpusId": "129",
+    "name": "Robert Schumann",
+    "birthYear": 1810,
+    "deathYear": 1856,
+    "status": "MATCHED",
+    "wikidataId": "Q7351",
+    "candidates": [
+      "Q7351"
+    ]
+  },
+  {
+    "openOpusId": "130",
+    "name": "Thomas Adès",
+    "birthYear": 1971,
+    "deathYear": null,
+    "status": "MATCHED",
+    "wikidataId": "Q439572",
+    "candidates": [
+      "Q439572"
+    ]
+  },
+  {
+    "openOpusId": "131",
+    "name": "Kurt Weill",
+    "birthYear": 1900,
+    "deathYear": 1950,
+    "status": "MATCHED",
+    "wikidataId": "Q55004",
+    "candidates": [
+      "Q55004"
+    ]
+  },
+  {
+    "openOpusId": "132",
+    "name": "Pierre Boulez",
+    "birthYear": 1925,
+    "deathYear": 2016,
+    "status": "MATCHED",
+    "wikidataId": "Q156193",
+    "candidates": [
+      "Q156193"
+    ]
+  },
+  {
+    "openOpusId": "133",
+    "name": "Luciano Berio",
+    "birthYear": 1925,
+    "deathYear": 2003,
+    "status": "MATCHED",
+    "wikidataId": "Q221450",
+    "candidates": [
+      "Q221450"
+    ]
+  },
+  {
+    "openOpusId": "134",
+    "name": "Jacques Offenbach",
+    "birthYear": 1819,
+    "deathYear": 1880,
+    "status": "MATCHED",
+    "wikidataId": "Q41555",
+    "candidates": [
+      "Q41555"
+    ]
+  },
+  {
+    "openOpusId": "135",
+    "name": "Leonard Bernstein",
+    "birthYear": 1918,
+    "deathYear": 1990,
+    "status": "MATCHED",
+    "wikidataId": "Q152505",
+    "candidates": [
+      "Q152505"
+    ]
+  },
+  {
+    "openOpusId": "136",
+    "name": "George Gershwin",
+    "birthYear": 1898,
+    "deathYear": 1937,
+    "status": "MATCHED",
+    "wikidataId": "Q123829",
+    "candidates": [
+      "Q123829"
+    ]
+  },
+  {
+    "openOpusId": "137",
+    "name": "Alfred Schnittke",
+    "birthYear": 1934,
+    "deathYear": 1998,
+    "status": "MATCHED",
+    "wikidataId": "Q158078",
+    "candidates": [
+      "Q158078"
+    ]
+  },
+  {
+    "openOpusId": "138",
+    "name": "Richard Wagner",
+    "birthYear": 1813,
+    "deathYear": 1883,
+    "status": "MATCHED",
+    "wikidataId": "Q1511",
+    "candidates": [
+      "Q1511"
+    ]
+  },
+  {
+    "openOpusId": "139",
+    "name": "Arcangelo Corelli",
+    "birthYear": 1653,
+    "deathYear": 1713,
+    "status": "MATCHED",
+    "wikidataId": "Q164475",
+    "candidates": [
+      "Q164475"
+    ]
+  },
+  {
+    "openOpusId": "140",
+    "name": "Albert Roussel",
+    "birthYear": 1869,
+    "deathYear": 1937,
+    "status": "MATCHED",
+    "wikidataId": "Q313376",
+    "candidates": [
+      "Q313376"
+    ]
+  },
+  {
+    "openOpusId": "141",
+    "name": "Eugene Ysaÿe",
+    "birthYear": 1858,
+    "deathYear": 1931,
+    "status": "REVIEWED",
+    "wikidataId": "Q312857",
+    "candidates": [
+      "Q312857",
+      "Q1124312",
+      "Q2873627",
+      "Q131694741",
+      "Q130127906"
+    ]
+  },
+  {
+    "openOpusId": "142",
+    "name": "Witold Lutoslawski",
+    "birthYear": 1913,
+    "deathYear": 1994,
+    "status": "REVIEWED",
+    "wikidataId": "Q156472",
+    "candidates": [
+      "Q156472",
+      "Q8028441",
+      "Q11783889",
+      "Q65169287",
+      "Q11698037"
+    ]
+  },
+  {
+    "openOpusId": "143",
+    "name": "Antonio Salieri",
+    "birthYear": 1750,
+    "deathYear": 1825,
+    "status": "MATCHED",
+    "wikidataId": "Q51088",
+    "candidates": [
+      "Q51088"
+    ]
+  },
+  {
+    "openOpusId": "144",
+    "name": "John Corigliano",
+    "birthYear": 1938,
+    "deathYear": null,
+    "status": "MATCHED",
+    "wikidataId": "Q450620",
+    "candidates": [
+      "Q450620"
+    ]
+  },
+  {
+    "openOpusId": "145",
+    "name": "Ludwig van Beethoven",
+    "birthYear": 1770,
+    "deathYear": 1827,
+    "status": "MATCHED",
+    "wikidataId": "Q255",
+    "candidates": [
+      "Q255"
+    ]
+  },
+  {
+    "openOpusId": "146",
+    "name": "Giacomo Puccini",
+    "birthYear": 1858,
+    "deathYear": 1924,
+    "status": "MATCHED",
+    "wikidataId": "Q7311",
+    "candidates": [
+      "Q7311"
+    ]
+  },
+  {
+    "openOpusId": "147",
+    "name": "Felix Mendelssohn",
+    "birthYear": 1809,
+    "deathYear": 1847,
+    "status": "MATCHED",
+    "wikidataId": "Q46096",
+    "candidates": [
+      "Q46096"
+    ]
+  },
+  {
+    "openOpusId": "148",
+    "name": "Scott Joplin",
+    "birthYear": 1868,
+    "deathYear": 1917,
+    "status": "MATCHED",
+    "wikidataId": "Q191499",
+    "candidates": [
+      "Q191499"
+    ]
+  },
+  {
+    "openOpusId": "149",
+    "name": "John Adams",
+    "birthYear": 1947,
+    "deathYear": null,
+    "status": "MATCHED",
+    "wikidataId": "Q84114",
+    "candidates": [
+      "Q84114"
+    ]
+  },
+  {
+    "openOpusId": "150",
+    "name": "Olivier Messiaen",
+    "birthYear": 1908,
+    "deathYear": 1992,
+    "status": "MATCHED",
+    "wikidataId": "Q151593",
+    "candidates": [
+      "Q151593"
+    ]
+  },
+  {
+    "openOpusId": "151",
+    "name": "Orlando Gibbons",
+    "birthYear": 1583,
+    "deathYear": 1625,
+    "status": "MATCHED",
+    "wikidataId": "Q311913",
+    "candidates": [
+      "Q311913"
+    ]
+  },
+  {
+    "openOpusId": "152",
+    "name": "Frédéric Chopin",
+    "birthYear": 1810,
+    "deathYear": 1849,
+    "status": "MATCHED",
+    "wikidataId": "Q1268",
+    "candidates": [
+      "Q1268"
+    ]
+  },
+  {
+    "openOpusId": "153",
+    "name": "Joly Braga Santos",
+    "birthYear": 1924,
+    "deathYear": 1988,
+    "status": "MATCHED",
+    "wikidataId": "Q599303",
+    "candidates": [
+      "Q599303"
+    ]
+  },
+  {
+    "openOpusId": "154",
+    "name": "Paul Hindemith",
+    "birthYear": 1895,
+    "deathYear": 1963,
+    "status": "MATCHED",
+    "wikidataId": "Q57244",
+    "candidates": [
+      "Q57244"
+    ]
+  },
+  {
+    "openOpusId": "155",
+    "name": "Hans Werner Henze",
+    "birthYear": 1926,
+    "deathYear": 2012,
+    "status": "MATCHED",
+    "wikidataId": "Q76915",
+    "candidates": [
+      "Q76915"
+    ]
+  },
+  {
+    "openOpusId": "156",
+    "name": "Mikhail Ivanovich Glinka",
+    "birthYear": 1804,
+    "deathYear": 1857,
+    "status": "MATCHED",
+    "wikidataId": "Q181885",
+    "candidates": [
+      "Q181885"
+    ]
+  },
+  {
+    "openOpusId": "157",
+    "name": "Guillaume de Machaut",
+    "birthYear": 1300,
+    "deathYear": 1377,
+    "status": "MATCHED",
+    "wikidataId": "Q200580",
+    "candidates": [
+      "Q200580"
+    ]
+  },
+  {
+    "openOpusId": "158",
+    "name": "Vagn Holmboe",
+    "birthYear": 1909,
+    "deathYear": 1996,
+    "status": "MATCHED",
+    "wikidataId": "Q918832",
+    "candidates": [
+      "Q918832"
+    ]
+  },
+  {
+    "openOpusId": "159",
+    "name": "Camargo Guarnieri",
+    "birthYear": 1907,
+    "deathYear": 1993,
+    "status": "REVIEWED",
+    "wikidataId": "Q721439",
+    "candidates": [
+      "Q721439"
+    ]
+  },
+  {
+    "openOpusId": "160",
+    "name": "Franz Schmidt",
+    "birthYear": 1874,
+    "deathYear": 1939,
+    "status": "MATCHED",
+    "wikidataId": "Q434601",
+    "candidates": [
+      "Q434601"
+    ]
+  },
+  {
+    "openOpusId": "161",
+    "name": "Hugo Wolf",
+    "birthYear": 1860,
+    "deathYear": 1903,
+    "status": "MATCHED",
+    "wikidataId": "Q215747",
+    "candidates": [
+      "Q215747"
+    ]
+  },
+  {
+    "openOpusId": "162",
+    "name": "Edvard Grieg",
+    "birthYear": 1843,
+    "deathYear": 1907,
+    "status": "MATCHED",
+    "wikidataId": "Q80621",
+    "candidates": [
+      "Q80621"
+    ]
+  },
+  {
+    "openOpusId": "163",
+    "name": "Elliott Carter",
+    "birthYear": 1908,
+    "deathYear": 2012,
+    "status": "MATCHED",
+    "wikidataId": "Q318835",
+    "candidates": [
+      "Q318835"
+    ]
+  },
+  {
+    "openOpusId": "164",
+    "name": "Ernest Moeran",
+    "birthYear": 1894,
+    "deathYear": 1950,
+    "status": "REVIEWED",
+    "wikidataId": "Q1356404",
+    "candidates": [
+      "Q1356404"
+    ]
+  },
+  {
+    "openOpusId": "165",
+    "name": "Johann Strauss Jr",
+    "birthYear": 1825,
+    "deathYear": 1899,
+    "status": "MATCHED",
+    "wikidataId": "Q83309",
+    "candidates": [
+      "Q83309"
+    ]
+  },
+  {
+    "openOpusId": "166",
+    "name": "Louis Spohr",
+    "birthYear": 1784,
+    "deathYear": 1859,
+    "status": "MATCHED",
+    "wikidataId": "Q57226",
+    "candidates": [
+      "Q57226"
+    ]
+  },
+  {
+    "openOpusId": "167",
+    "name": "Giuseppe Tartini",
+    "birthYear": 1692,
+    "deathYear": 1770,
+    "status": "MATCHED",
+    "wikidataId": "Q108555",
+    "candidates": [
+      "Q108555"
+    ]
+  },
+  {
+    "openOpusId": "168",
+    "name": "Carl Maria von Weber",
+    "birthYear": 1786,
+    "deathYear": 1826,
+    "status": "MATCHED",
+    "wikidataId": "Q154812",
+    "candidates": [
+      "Q154812"
+    ]
+  },
+  {
+    "openOpusId": "169",
+    "name": "Benjamin Britten",
+    "birthYear": 1913,
+    "deathYear": 1976,
+    "status": "MATCHED",
+    "wikidataId": "Q150767",
+    "candidates": [
+      "Q150767"
+    ]
+  },
+  {
+    "openOpusId": "170",
+    "name": "Aaron Copland",
+    "birthYear": 1900,
+    "deathYear": 1990,
+    "status": "MATCHED",
+    "wikidataId": "Q192185",
+    "candidates": [
+      "Q192185"
+    ]
+  },
+  {
+    "openOpusId": "171",
+    "name": "Richard Strauss",
+    "birthYear": 1864,
+    "deathYear": 1949,
+    "status": "MATCHED",
+    "wikidataId": "Q13894",
+    "candidates": [
+      "Q13894"
+    ]
+  },
+  {
+    "openOpusId": "172",
+    "name": "Sofia Gubaidulina",
+    "birthYear": 1931,
+    "deathYear": null,
+    "status": "REVIEWED",
+    "wikidataId": "Q165668",
+    "candidates": [
+      "Q165668"
+    ]
+  },
+  {
+    "openOpusId": "173",
+    "name": "Ottorino Respighi",
+    "birthYear": 1879,
+    "deathYear": 1936,
+    "status": "MATCHED",
+    "wikidataId": "Q243837",
+    "candidates": [
+      "Q243837"
+    ]
+  },
+  {
+    "openOpusId": "174",
+    "name": "Carlos Chávez",
+    "birthYear": 1899,
+    "deathYear": 1978,
+    "status": "MATCHED",
+    "wikidataId": "Q357326",
+    "candidates": [
+      "Q357326"
+    ]
+  },
+  {
+    "openOpusId": "175",
+    "name": "Hector Berlioz",
+    "birthYear": 1803,
+    "deathYear": 1869,
+    "status": "MATCHED",
+    "wikidataId": "Q1151",
+    "candidates": [
+      "Q1151"
+    ]
+  },
+  {
+    "openOpusId": "176",
+    "name": "Steve Reich",
+    "birthYear": 1936,
+    "deathYear": null,
+    "status": "MATCHED",
+    "wikidataId": "Q262791",
+    "candidates": [
+      "Q262791"
+    ]
+  },
+  {
+    "openOpusId": "177",
+    "name": "Benedetto Marcello",
+    "birthYear": 1686,
+    "deathYear": 1739,
+    "status": "MATCHED",
+    "wikidataId": "Q312784",
+    "candidates": [
+      "Q312784"
+    ]
+  },
+  {
+    "openOpusId": "178",
+    "name": "Jean-Philippe Rameau",
+    "birthYear": 1683,
+    "deathYear": 1764,
+    "status": "MATCHED",
+    "wikidataId": "Q1145",
+    "candidates": [
+      "Q1145"
+    ]
+  },
+  {
+    "openOpusId": "179",
+    "name": "Alexander Glazunov",
+    "birthYear": 1865,
+    "deathYear": 1936,
+    "status": "REVIEWED",
+    "wikidataId": "Q25872",
+    "candidates": [
+      "Q110499769",
+      "Q25872"
+    ]
+  },
+  {
+    "openOpusId": "180",
+    "name": "Milton Babbitt",
+    "birthYear": 1916,
+    "deathYear": 2011,
+    "status": "MATCHED",
+    "wikidataId": "Q318518",
+    "candidates": [
+      "Q318518"
+    ]
+  },
+  {
+    "openOpusId": "181",
+    "name": "Modest Mussorgsky",
+    "birthYear": 1839,
+    "deathYear": 1881,
+    "status": "REVIEWED",
+    "wikidataId": "Q132682",
+    "candidates": [
+      "Q132682"
+    ]
+  },
+  {
+    "openOpusId": "182",
+    "name": "Jan Pieterszoon Sweelinck",
+    "birthYear": 1562,
+    "deathYear": 1621,
+    "status": "MATCHED",
+    "wikidataId": "Q110294",
+    "candidates": [
+      "Q110294"
+    ]
+  },
+  {
+    "openOpusId": "183",
+    "name": "Franz Schubert",
+    "birthYear": 1797,
+    "deathYear": 1828,
+    "status": "MATCHED",
+    "wikidataId": "Q7312",
+    "candidates": [
+      "Q7312"
+    ]
+  },
+  {
+    "openOpusId": "184",
+    "name": "Max Bruch",
+    "birthYear": 1838,
+    "deathYear": 1920,
+    "status": "MATCHED",
+    "wikidataId": "Q106434",
+    "candidates": [
+      "Q106434"
+    ]
+  },
+  {
+    "openOpusId": "185",
+    "name": "Sergei Prokofiev",
+    "birthYear": 1891,
+    "deathYear": 1953,
+    "status": "MATCHED",
+    "wikidataId": "Q49481",
+    "candidates": [
+      "Q49481"
+    ]
+  },
+  {
+    "openOpusId": "186",
+    "name": "Jean Sibelius",
+    "birthYear": 1865,
+    "deathYear": 1957,
+    "status": "MATCHED",
+    "wikidataId": "Q45682",
+    "candidates": [
+      "Q45682"
+    ]
+  },
+  {
+    "openOpusId": "187",
+    "name": "Alessandro Marcello",
+    "birthYear": 1684,
+    "deathYear": 1750,
+    "status": "REVIEWED",
+    "wikidataId": "Q336137",
+    "candidates": [
+      "Q336137"
+    ]
+  },
+  {
+    "openOpusId": "188",
+    "name": "Sergei Rachmaninoff",
+    "birthYear": 1873,
+    "deathYear": 1943,
+    "status": "MATCHED",
+    "wikidataId": "Q131861",
+    "candidates": [
+      "Q131861"
+    ]
+  },
+  {
+    "openOpusId": "189",
+    "name": "Antonín Dvořák",
+    "birthYear": 1841,
+    "deathYear": 1904,
+    "status": "MATCHED",
+    "wikidataId": "Q7298",
+    "candidates": [
+      "Q7298"
+    ]
+  },
+  {
+    "openOpusId": "190",
+    "name": "Igor Stravinsky",
+    "birthYear": 1882,
+    "deathYear": 1971,
+    "status": "MATCHED",
+    "wikidataId": "Q7314",
+    "candidates": [
+      "Q7314"
+    ]
+  },
+  {
+    "openOpusId": "191",
+    "name": "Heinrich Schütz",
+    "birthYear": 1585,
+    "deathYear": 1672,
+    "status": "MATCHED",
+    "wikidataId": "Q153643",
+    "candidates": [
+      "Q153643"
+    ]
+  },
+  {
+    "openOpusId": "192",
+    "name": "Carl Philipp Emanuel Bach",
+    "birthYear": 1714,
+    "deathYear": 1788,
+    "status": "MATCHED",
+    "wikidataId": "Q76428",
+    "candidates": [
+      "Q76428"
+    ]
+  },
+  {
+    "openOpusId": "193",
+    "name": "Léo Delibes",
+    "birthYear": 1836,
+    "deathYear": 1891,
+    "status": "MATCHED",
+    "wikidataId": "Q207951",
+    "candidates": [
+      "Q207951"
+    ]
+  },
+  {
+    "openOpusId": "194",
+    "name": "Ruggero Leoncavallo",
+    "birthYear": 1857,
+    "deathYear": 1919,
+    "status": "MATCHED",
+    "wikidataId": "Q189015",
+    "candidates": [
+      "Q189015"
+    ]
+  },
+  {
+    "openOpusId": "195",
+    "name": "Franz Berwald",
+    "birthYear": 1796,
+    "deathYear": 1868,
+    "status": "MATCHED",
+    "wikidataId": "Q217044",
+    "candidates": [
+      "Q217044"
+    ]
+  },
+  {
+    "openOpusId": "196",
+    "name": "Wolfgang Amadeus Mozart",
+    "birthYear": 1756,
+    "deathYear": 1791,
+    "status": "MATCHED",
+    "wikidataId": "Q254",
+    "candidates": [
+      "Q254"
+    ]
+  },
+  {
+    "openOpusId": "197",
+    "name": "Franz Liszt",
+    "birthYear": 1811,
+    "deathYear": 1886,
+    "status": "MATCHED",
+    "wikidataId": "Q41309",
+    "candidates": [
+      "Q41309"
+    ]
+  },
+  {
+    "openOpusId": "198",
+    "name": "Edward Elgar",
+    "birthYear": 1857,
+    "deathYear": 1934,
+    "status": "MATCHED",
+    "wikidataId": "Q179631",
+    "candidates": [
+      "Q179631"
+    ]
+  },
+  {
+    "openOpusId": "199",
+    "name": "Henry Purcell",
+    "birthYear": 1659,
+    "deathYear": 1695,
+    "status": "MATCHED",
+    "wikidataId": "Q9695",
+    "candidates": [
+      "Q9695"
+    ]
+  },
+  {
+    "openOpusId": "200",
+    "name": "Arthur Honegger",
+    "birthYear": 1892,
+    "deathYear": 1955,
+    "status": "MATCHED",
+    "wikidataId": "Q123164",
+    "candidates": [
+      "Q123164"
+    ]
+  },
+  {
+    "openOpusId": "201",
+    "name": "Roy Harris",
+    "birthYear": 1898,
+    "deathYear": 1979,
+    "status": "MATCHED",
+    "wikidataId": "Q959136",
+    "candidates": [
+      "Q959136"
+    ]
+  },
+  {
+    "openOpusId": "202",
+    "name": "Francis Poulenc",
+    "birthYear": 1899,
+    "deathYear": 1963,
+    "status": "MATCHED",
+    "wikidataId": "Q191408",
+    "candidates": [
+      "Q191408"
+    ]
+  },
+  {
+    "openOpusId": "203",
+    "name": "Krzysztof Penderecki",
+    "birthYear": 1933,
+    "deathYear": 2020,
+    "status": "MATCHED",
+    "wikidataId": "Q153469",
+    "candidates": [
+      "Q153469"
+    ]
+  },
+  {
+    "openOpusId": "204",
+    "name": "Marin Marais",
+    "birthYear": 1656,
+    "deathYear": 1728,
+    "status": "MATCHED",
+    "wikidataId": "Q213519",
+    "candidates": [
+      "Q213519"
+    ]
+  },
+  {
+    "openOpusId": "205",
+    "name": "Tomás Luis de Victoria",
+    "birthYear": 1549,
+    "deathYear": 1611,
+    "status": "REVIEWED",
+    "wikidataId": "Q215128",
+    "candidates": [
+      "Q215128"
+    ]
+  },
+  {
+    "openOpusId": "206",
+    "name": "Karl Ditters von Dittersdorf",
+    "birthYear": 1739,
+    "deathYear": 1799,
+    "status": "REVIEWED",
+    "wikidataId": "Q78522",
+    "candidates": [
+      "Q78522",
+      "Q94796979"
+    ]
+  },
+  {
+    "openOpusId": "207",
+    "name": "Antonio Carlos Gomes",
+    "birthYear": 1836,
+    "deathYear": 1896,
+    "status": "MATCHED",
+    "wikidataId": "Q263855",
+    "candidates": [
+      "Q263855"
+    ]
+  },
+  {
+    "openOpusId": "208",
+    "name": "Franz Joseph Haydn",
+    "birthYear": 1732,
+    "deathYear": 1809,
+    "status": "REVIEWED",
+    "wikidataId": "Q7349",
+    "candidates": []
+  },
+  {
+    "openOpusId": "209",
+    "name": "Carl Stamitz",
+    "birthYear": 1745,
+    "deathYear": 1801,
+    "status": "MATCHED",
+    "wikidataId": "Q157898",
+    "candidates": [
+      "Q157898"
+    ]
+  },
+  {
+    "openOpusId": "210",
+    "name": "Alban Berg",
+    "birthYear": 1885,
+    "deathYear": 1935,
+    "status": "MATCHED",
+    "wikidataId": "Q78475",
+    "candidates": [
+      "Q78475"
+    ]
+  },
+  {
+    "openOpusId": "211",
+    "name": "Bedrich Smetana",
+    "birthYear": 1824,
+    "deathYear": 1884,
+    "status": "MATCHED",
+    "wikidataId": "Q48173",
+    "candidates": [
+      "Q48173"
+    ]
+  },
+  {
+    "openOpusId": "212",
+    "name": "Fernando Sor",
+    "birthYear": 1778,
+    "deathYear": 1839,
+    "status": "MATCHED",
+    "wikidataId": "Q254110",
+    "candidates": [
+      "Q254110"
+    ]
+  },
+  {
+    "openOpusId": "213",
+    "name": "Toru Takemitsu",
+    "birthYear": 1930,
+    "deathYear": 1996,
+    "status": "MATCHED",
+    "wikidataId": "Q155467",
+    "candidates": [
+      "Q155467"
+    ]
+  },
+  {
+    "openOpusId": "214",
+    "name": "Giovanni Pierluigi da Palestrina",
+    "birthYear": 1525,
+    "deathYear": 1594,
+    "status": "MATCHED",
+    "wikidataId": "Q179277",
+    "candidates": [
+      "Q179277"
+    ]
+  },
+  {
+    "openOpusId": "215",
+    "name": "Joaquín Rodrigo",
+    "birthYear": 1901,
+    "deathYear": 1999,
+    "status": "MATCHED",
+    "wikidataId": "Q151084",
+    "candidates": [
+      "Q151084"
+    ]
+  },
+  {
+    "openOpusId": "216",
+    "name": "Isaac Albéniz",
+    "birthYear": 1860,
+    "deathYear": 1909,
+    "status": "MATCHED",
+    "wikidataId": "Q185812",
+    "candidates": [
+      "Q185812"
+    ]
+  },
+  {
+    "openOpusId": "217",
+    "name": "Charles Ives",
+    "birthYear": 1874,
+    "deathYear": 1954,
+    "status": "MATCHED",
+    "wikidataId": "Q309648",
+    "candidates": [
+      "Q309648"
+    ]
+  },
+  {
+    "openOpusId": "218",
+    "name": "Aram Khachaturian",
+    "birthYear": 1903,
+    "deathYear": 1978,
+    "status": "MATCHED",
+    "wikidataId": "Q152293",
+    "candidates": [
+      "Q152293"
+    ]
+  },
+  {
+    "openOpusId": "219",
+    "name": "Pérotin",
+    "birthYear": 1160,
+    "deathYear": 1236,
+    "status": "REVIEWED",
+    "wikidataId": "Q206275",
+    "candidates": [
+      "Q206275"
+    ]
+  },
+  {
+    "openOpusId": "220",
+    "name": "Léonin",
+    "birthYear": 1135,
+    "deathYear": 1201,
+    "status": "MATCHED",
+    "wikidataId": "Q297501",
+    "candidates": [
+      "Q297501"
+    ]
+  }
+]
