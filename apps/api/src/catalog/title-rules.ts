@@ -4,8 +4,9 @@
  * sin entender, devuelven null y se usa el título original. Nunca queda nada a medio traducir.
  *
  * Forma de un título que entienden:
- *   FORMA [no. N] [in TONALIDAD] [, CATÁLOGO | , no. N | , "APODO"]...
- * o, en plural, «N FORMAS» con los mismos añadidos detrás de las comas.
+ *   FORMA [no. N] [in TONALIDAD] [for PLANTILLA] [in TONALIDAD]
+ *     [, CATÁLOGO | , no. N | , "APODO" | , for PLANTILLA]...
+ * o, en plural, «N FORMAS [for PLANTILLA]» con los mismos añadidos detrás de las comas.
  */
 
 export interface TranslatedTitle {
@@ -96,7 +97,113 @@ const FORMS: Record<string, Pair> = {
   Andante: ["Andante", "Andante"],
   Andantino: ["Andantino", "Andantino"],
   Largo: ["Largo", "Largo"],
+  "Chamber Concerto": ["Concierto de cámara", "Concert de cambra"],
+  "Double Violin Concerto": ["Concierto para dos violines", "Concert per a dos violins"],
+  "Symphonie concertante": ["Sinfonía concertante", "Simfonia concertant"],
+  Concertino: ["Concertino", "Concertino"],
+  Capriccio: ["Capriccio", "Capriccio"],
+  Sinfonietta: ["Sinfonietta", "Sinfonietta"],
+  Berceuse: ["Berceuse", "Berceuse"],
+  Pastorale: ["Pastoral", "Pastoral"],
+  Notturno: ["Notturno", "Notturno"],
+  Pavan: ["Pavana", "Pavana"],
+  Galliard: ["Gallarda", "Gallarda"],
+  "Pavan and Galliard": ["Pavana y gallarda", "Pavana i gallarda"],
+  Duo: ["Dúo", "Duo"],
+  Duet: ["Dúo", "Duo"],
+  Music: ["Música", "Música"],
 };
+
+/** Las formas sin distinguir mayúsculas: «Symphonie Concertante» y «Symphonie concertante». */
+const FORMS_BY_LOWER = new Map(
+  Object.entries(FORMS).map(([key, pair]) => [key.toLowerCase(), pair]),
+);
+
+/**
+ * La plantilla (lo que va tras «for»): instrumentos, voces y conjuntos, en minúsculas, en singular
+ * y en plural. La lista es cerrada (specs/precarga-catalogo.md, «Títulos y nombres»).
+ */
+const SCORING: Record<string, Pair> = {
+  violin: ["violín", "violí"],
+  violins: ["violines", "violins"],
+  viola: ["viola", "viola"],
+  violas: ["violas", "violes"],
+  cello: ["violonchelo", "violoncel"],
+  cellos: ["violonchelos", "violoncels"],
+  "double bass": ["contrabajo", "contrabaix"],
+  "double basses": ["contrabajos", "contrabaixos"],
+  piano: ["piano", "piano"],
+  pianos: ["pianos", "pianos"],
+  "piano 4-hands": ["piano a cuatro manos", "piano a quatre mans"],
+  flute: ["flauta", "flauta"],
+  flutes: ["flautas", "flautes"],
+  oboe: ["oboe", "oboè"],
+  oboes: ["oboes", "oboès"],
+  clarinet: ["clarinete", "clarinet"],
+  clarinets: ["clarinetes", "clarinets"],
+  bassoon: ["fagot", "fagot"],
+  bassoons: ["fagotes", "fagots"],
+  horn: ["trompa", "trompa"],
+  horns: ["trompas", "trompes"],
+  trumpet: ["trompeta", "trompeta"],
+  trumpets: ["trompetas", "trompetes"],
+  trombone: ["trombón", "trombó"],
+  trombones: ["trombones", "trombons"],
+  organ: ["órgano", "orgue"],
+  organs: ["órganos", "orgues"],
+  harpsichord: ["clave", "clavicèmbal"],
+  harpsichords: ["claves", "clavicèmbals"],
+  keyboard: ["teclado", "teclat"],
+  keyboards: ["teclados", "teclats"],
+  guitar: ["guitarra", "guitarra"],
+  guitars: ["guitarras", "guitarres"],
+  recorder: ["flauta de pico", "flauta de bec"],
+  recorders: ["flautas de pico", "flautes de bec"],
+  harp: ["arpa", "arpa"],
+  harps: ["arpas", "arpes"],
+  lute: ["laúd", "llaüt"],
+  lutes: ["laúdes", "llaüts"],
+  "viola da gamba": ["viola da gamba", "viola da gamba"],
+  "violas da gamba": ["violas da gamba", "violes da gamba"],
+  violone: ["violone", "violone"],
+  timpani: ["timbales", "timbales"],
+  harmonium: ["armonio", "harmònium"],
+  voice: ["voz", "veu"],
+  voices: ["voces", "veus"],
+  soprano: ["soprano", "soprano"],
+  sopranos: ["sopranos", "sopranos"],
+  "mezzo-soprano": ["mezzosoprano", "mezzosoprano"],
+  "mezzo-sopranos": ["mezzosopranos", "mezzosopranos"],
+  alto: ["contralto", "contralt"],
+  altos: ["contraltos", "contralts"],
+  tenor: ["tenor", "tenor"],
+  tenors: ["tenores", "tenors"],
+  baritone: ["barítono", "baríton"],
+  baritones: ["barítonos", "barítons"],
+  bass: ["bajo", "baix"],
+  basses: ["bajos", "baixos"],
+  soloists: ["solistas", "solistes"],
+  chorus: ["coro", "cor"],
+  choir: ["coro", "cor"],
+  choruses: ["coros", "cors"],
+  "male chorus": ["coro masculino", "cor masculí"],
+  "male choir": ["coro masculino", "cor masculí"],
+  "female chorus": ["coro femenino", "cor femení"],
+  "female choir": ["coro femenino", "cor femení"],
+  "mixed chorus": ["coro mixto", "cor mixt"],
+  "mixed choir": ["coro mixto", "cor mixt"],
+  orchestra: ["orquesta", "orquestra"],
+  "string orchestra": ["orquesta de cuerda", "orquestra de corda"],
+  "chamber orchestra": ["orquesta de cámara", "orquestra de cambra"],
+  "chamber ensemble": ["conjunto de cámara", "conjunt de cambra"],
+  "string quartet": ["cuarteto de cuerda", "quartet de corda"],
+  strings: ["cuerdas", "corda"],
+  continuo: ["continuo", "continu"],
+  instruments: ["instrumentos", "instruments"],
+  percussion: ["percusión", "percussió"],
+};
+/** «Solo» va detrás del instrumento en los dos idiomas. */
+const SOLO: Pair = ["solo", "sol"];
 
 /** «INSTRUMENTO Sonata» y «INSTRUMENTO Concerto»: Sonata para violín, Concert per a violí. */
 const INSTRUMENT_FORMS: Record<string, Pair> = {
@@ -147,10 +254,20 @@ const NUMBER_LABEL: Pair = ["n.º", "núm."];
 
 /** Un número como los de Open Opus: 5, 5a, 12b. */
 const NUMBER = String.raw`\d{1,4}[a-z]?`;
+const KEY = String.raw`[A-G](?:[- ](?:flat|sharp))?(?: (?:major|minor))?`;
+/** La plantilla puede ir antes o después de la tonalidad: «Sonata for Violin and Guitar in D major». */
 const HEAD = new RegExp(
-  String.raw`^(?<form>[A-Z][A-Za-z ]*?)(?: no\. ?(?<number>${NUMBER}))?(?: in (?<key>[A-G](?:[- ](?:flat|sharp))?(?: (?:major|minor))?))?$`,
+  String.raw`^(?<form>[A-Z][A-Za-z ]*?)(?: no\. ?(?<number>${NUMBER}))?(?: in (?<key>${KEY}))?(?: for (?<scoring>.+?))?(?: in (?<keyAfter>${KEY}))?$`,
 );
-const PLURAL_HEAD = new RegExp(String.raw`^(?<count>\d{1,3}) (?<form>[A-Z][A-Za-z ]*)$`);
+const PLURAL_HEAD = new RegExp(
+  String.raw`^(?<count>\d{1,3}) (?<form>[A-Z][A-Za-z ]*?)(?: for (?<scoring>.+))?$`,
+);
+/** Entre las partes de la plantilla: comas, «and» y «or». La coma de delante de «and» se quita. */
+const SCORING_SEPARATOR = /,? (and|or) |, /g;
+/** Lo mismo, sin captura, para separar las partes: split() metería lo capturado en el resultado. */
+const SCORING_SPLIT = /,? (?:and|or) |, /;
+/** Un segmento tras la coma que empieza la plantilla. */
+const SCORING_START = /^for (?<scoring>.+)$/;
 /**
  * Un catálogo: op. 4, K.249, BWV.841-843, TWV.40:118-23, WoO 121, T.114 bis, op. 27 no. 2, y los
  * de Haydn, que empiezan por un número romano: Hob.XVI:52.
@@ -171,8 +288,22 @@ export function translateTitle(title: string): TranslatedTitle | null {
   if (start === null) return null;
 
   const parts: Pair[] = [start];
-  for (const segment of rest) {
-    const translated = translateSegment(segment.trim());
+  for (let i = 0; i < rest.length; i++) {
+    const segment = rest[i]!.trim();
+    const scoring = SCORING_START.exec(segment)?.groups?.scoring;
+    if (scoring !== undefined) {
+      // La plantilla sigue en los segmentos siguientes mientras sean plantilla:
+      // «for violin, strings and continuo, TWV.51:h2».
+      let text = scoring;
+      while (i + 1 < rest.length && translateScoring(`${text}, ${rest[i + 1]!.trim()}`) !== null) {
+        text += `, ${rest[++i]!.trim()}`;
+      }
+      const translated = translateScoring(text);
+      if (translated === null) return null;
+      parts.push([`para ${translated[0]}`, `per a ${translated[1]}`]);
+      continue;
+    }
+    const translated = translateSegment(segment);
     if (translated === null) return null;
     parts.push(translated);
   }
@@ -187,7 +318,8 @@ function translateHead(head: string): Pair | null {
   if (plural !== undefined) {
     const form = PLURAL_FORMS[plural.form!];
     if (form === undefined) return null;
-    return [`${plural.count} ${form[0]}`, `${plural.count} ${form[1]}`];
+    const result: Pair = [`${plural.count} ${form[0]}`, `${plural.count} ${form[1]}`];
+    return plural.scoring === undefined ? result : withScoring(result, plural.scoring);
   }
 
   const groups = HEAD.exec(head)?.groups;
@@ -195,21 +327,99 @@ function translateHead(head: string): Pair | null {
   const form = translateForm(groups.form!.trim());
   if (form === null) return null;
 
-  let [es, ca] = form;
+  let result: Pair = form;
   if (groups.number !== undefined) {
-    es += ` ${NUMBER_LABEL[0]} ${groups.number}`;
-    ca += ` ${NUMBER_LABEL[1]} ${groups.number}`;
+    result = [
+      `${result[0]} ${NUMBER_LABEL[0]} ${groups.number}`,
+      `${result[1]} ${NUMBER_LABEL[1]} ${groups.number}`,
+    ];
   }
-  if (groups.key !== undefined) {
-    const key = translateKey(groups.key);
-    es += ` en ${key[0]}`;
-    ca += ` en ${key[1]}`;
+  if (groups.key !== undefined) result = withKey(result, groups.key);
+  if (groups.scoring !== undefined) {
+    const scored = withScoring(result, groups.scoring);
+    if (scored === null) return null;
+    result = scored;
   }
+  if (groups.keyAfter !== undefined) {
+    if (groups.key !== undefined) return null;
+    result = withKey(result, groups.keyAfter);
+  }
+  return result;
+}
+
+function withKey([es, ca]: Pair, text: string): Pair {
+  const key = translateKey(text);
+  return [`${es} en ${key[0]}`, `${ca} en ${key[1]}`];
+}
+
+function withScoring([es, ca]: Pair, text: string): Pair | null {
+  const scoring = translateScoring(text);
+  if (scoring === null) return null;
+  return [`${es} para ${scoring[0]}`, `${ca} per a ${scoring[1]}`];
+}
+
+/**
+ * «violin, cello, and harpsichord» → «violín, violonchelo y clave» / «violí, violoncel i
+ * clavicèmbal». null si alguna parte no está en la lista.
+ */
+function translateScoring(text: string): Pair | null {
+  const items: Pair[] = [];
+  for (const piece of text.split(SCORING_SPLIT)) {
+    const item = translateScoringItem(piece);
+    if (item === null) return null;
+    items.push(item);
+  }
+  return joinScoring(text, items);
+}
+
+/** Vuelve a unir las partes con los separadores originales, ya traducidos. */
+function joinScoring(text: string, items: Pair[]): Pair {
+  const separators = [...text.matchAll(SCORING_SEPARATOR)].map((match) => match[1] ?? ",");
+  let es = items[0]![0];
+  let ca = items[0]![1];
+  separators.forEach((separator, index) => {
+    const [nextEs, nextCa] = items[index + 1]!;
+    if (separator === ",") {
+      es += `, ${nextEs}`;
+      ca += `, ${nextCa}`;
+    } else if (separator === "and") {
+      // «y» pasa a «e» delante de i- o hi- (pero no de hie-).
+      es += /^(i|hi(?!e))/i.test(nextEs) ? ` e ${nextEs}` : ` y ${nextEs}`;
+      ca += ` i ${nextCa}`;
+    } else {
+      // «o» pasa a «u» delante de o- u ho-.
+      es += /^h?o/i.test(nextEs) ? ` u ${nextEs}` : ` o ${nextEs}`;
+      ca += ` o ${nextCa}`;
+    }
+  });
   return [es, ca];
 }
 
+/** «2 oboes», «solo violin», «cello solo», «string orchestra». */
+function translateScoringItem(item: string): Pair | null {
+  let words = item.trim().toLowerCase();
+  let count = "";
+  const counted = /^(\d{1,2}) (.+)$/.exec(words);
+  if (counted !== null) {
+    count = `${counted[1]} `;
+    words = counted[2]!;
+  }
+  let solo = false;
+  if (words.startsWith("solo ")) {
+    solo = true;
+    words = words.slice(5);
+  } else if (words.endsWith(" solo")) {
+    solo = true;
+    words = words.slice(0, -5);
+  }
+  const pair = SCORING[words];
+  if (pair === undefined) return null;
+  const [es, ca] = solo ? [`${pair[0]} ${SOLO[0]}`, `${pair[1]} ${SOLO[1]}`] : pair;
+  return [`${count}${es}`, `${count}${ca}`];
+}
+
 function translateForm(form: string): Pair | null {
-  const exact = FORMS[form];
+  const exact = FORMS[form] ?? FORMS_BY_LOWER.get(form.toLowerCase());
   if (exact !== undefined) return exact;
 
   const words = form.split(" ");
