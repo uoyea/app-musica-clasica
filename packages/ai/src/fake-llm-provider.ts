@@ -1,20 +1,60 @@
-import type { LlmProvider, LlmRequest } from "./llm-provider.js";
+import { LlmInvalidResponseError } from "./errors.js";
+import {
+  type LlmModels,
+  type LlmProvider,
+  type LlmRequest,
+  type LlmResult,
+  kindOf,
+} from "./llm-provider.js";
 
-/** Proveedor para tests: devuelve respuestas fijas en orden y guarda las peticiones recibidas. */
+export interface FakeLlmOptions {
+  name?: string;
+  models?: LlmModels;
+  inputTokens?: number;
+  outputTokens?: number;
+}
+
+export const FAKE_MODELS: LlmModels = {
+  WRITE: "fake-write",
+  LIGHT: "fake-light",
+  VISION: "fake-vision",
+};
+
+/**
+ * Proveedor para tests: devuelve en orden las respuestas preparadas y guarda las peticiones. Una
+ * respuesta que es un `Error` se lanza tal cual.
+ */
 export class FakeLlmProvider implements LlmProvider {
-  readonly name = "fake";
+  readonly name: string;
+  readonly models: LlmModels;
   readonly requests: LlmRequest<unknown>[] = [];
-  readonly #responses: unknown[];
+  readonly #replies: unknown[];
+  readonly #inputTokens: number;
+  readonly #outputTokens: number;
 
-  constructor(responses: unknown[]) {
-    this.#responses = [...responses];
+  constructor(replies: unknown[], options: FakeLlmOptions = {}) {
+    this.#replies = [...replies];
+    this.name = options.name ?? "fake";
+    this.models = options.models ?? FAKE_MODELS;
+    this.#inputTokens = options.inputTokens ?? 100;
+    this.#outputTokens = options.outputTokens ?? 50;
   }
 
-  async generate<T>(request: LlmRequest<T>): Promise<T> {
+  async generate<T>(request: LlmRequest<T>): Promise<LlmResult<T>> {
     this.requests.push(request);
-    if (this.#responses.length === 0) {
+    if (this.#replies.length === 0) {
       throw new Error("FakeLlmProvider: no quedan respuestas preparadas");
     }
-    return request.schema.parse(this.#responses.shift());
+    const reply = this.#replies.shift();
+    if (reply instanceof Error) throw reply;
+
+    const usage = {
+      model: this.models[kindOf(request)],
+      inputTokens: this.#inputTokens,
+      outputTokens: this.#outputTokens,
+    };
+    const parsed = request.schema.safeParse(reply);
+    if (!parsed.success) throw new LlmInvalidResponseError(usage);
+    return { data: parsed.data, ...usage };
   }
 }
