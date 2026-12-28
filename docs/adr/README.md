@@ -12,3 +12,4 @@ Un archivo por decisión, `NNNN-titulo-corto.md`, con Contexto, Decisión y Cons
 | [0006](0006-sesiones-y-dominio-comun.md)     | Sesiones y dominio común             | Aceptado | 2026-12-24 |
 | [0007](0007-limpieza-de-logs.md)             | Limpieza de logs sin librería        | Aceptado | 2026-12-25 |
 | [0008](0008-margen-al-renovar-la-sesion.md)  | Margen al renovar la sesión          | Aceptado | 2026-12-25 |
+| [0009](0009-reparto-de-la-ia.md)             | Reparto de la IA y cuota             | Aceptado | 2026-12-28 |
