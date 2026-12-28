@@ -99,6 +99,48 @@ const SparqlResponseSchema = z.object({
 });
 export type SparqlRow = Record<string, string>;
 
+const ImageInfoResponseSchema = z.object({
+  query: z.object({
+    normalized: z.array(z.object({ from: z.string(), to: z.string() })).optional(),
+    pages: z.record(
+      z.string(),
+      z.object({
+        title: z.string(),
+        imageinfo: z
+          .array(
+            z.object({
+              url: z.string(),
+              descriptionurl: z.string(),
+              thumburl: z.string().optional(),
+              mime: z.string().optional(),
+              extmetadata: z.record(z.string(), z.object({ value: z.unknown() })).optional(),
+            }),
+          )
+          .optional(),
+      }),
+    ),
+  }),
+});
+
+/** Lo que Commons dice de una imagen: de dónde bajarla y con qué licencia. */
+export interface CommonsImage {
+  file: string;
+  /** La copia de unos 500 píxeles de ancho; si la original es más estrecha, la original. */
+  downloadUrl: string;
+  /** La página del archivo en Commons. */
+  sourceUrl: string;
+  /** El campo License: «pd», «cc-by-sa-4.0»... */
+  license: string | undefined;
+  /** El campo LicenseShortName: «Public domain», «CC BY-SA 4.0»... */
+  licenseName: string | undefined;
+  licenseUrl: string | undefined;
+  /** En HTML, tal como lo da Commons. */
+  artist: string | undefined;
+}
+
+const IMAGES_PER_REQUEST = 50;
+export const PORTRAIT_WIDTH = 500;
+
 const SearchErrorSchema = z.object({ error: z.object({ code: z.string(), info: z.string() }) });
 const SearchResponseSchema = z.object({
   search: z.array(
@@ -112,6 +154,8 @@ export class WikimediaClient {
     "www.wikidata.org",
     "commons.wikimedia.org",
     "upload.wikimedia.org",
+    // Las copias reducidas de las imágenes.
+    "thumb.wikimedia.org",
   ] as const;
 
   constructor(readonly http: PoliteHttp) {}
@@ -169,6 +213,53 @@ export class WikimediaClient {
       label: hit.label ?? "",
       description: hit.description ?? "",
     }));
+  }
+
+  /** La información de cada archivo, por su nombre. null si Commons no lo tiene. */
+  async imageInfo(files: string[]): Promise<Map<string, CommonsImage | null>> {
+    const result = new Map<string, CommonsImage | null>();
+    for (let i = 0; i < files.length; i += IMAGES_PER_REQUEST) {
+      const group = files.slice(i, i + IMAGES_PER_REQUEST);
+      const url = new URL("https://commons.wikimedia.org/w/api.php");
+      for (const [key, value] of Object.entries({
+        action: "query",
+        titles: group.map((file) => `File:${file}`).join("|"),
+        prop: "imageinfo",
+        iiprop: "url|mime|extmetadata",
+        iiurlwidth: String(PORTRAIT_WIDTH),
+        iiextmetadatafilter: "License|LicenseShortName|LicenseUrl|Artist",
+        format: "json",
+      })) {
+        url.searchParams.set(key, value);
+      }
+      const body = ImageInfoResponseSchema.parse(await this.http.getJson(url));
+      // Commons cambia «_» por espacios en los nombres: se deshace para volver a cada archivo.
+      const asked = new Map(group.map((file) => [`File:${file}`, file]));
+      for (const { from, to } of body.query.normalized ?? []) {
+        const file = asked.get(from);
+        if (file !== undefined) asked.set(to, file);
+      }
+      for (const file of group) result.set(file, null);
+      for (const page of Object.values(body.query.pages)) {
+        const file = asked.get(page.title);
+        const info = page.imageinfo?.[0];
+        if (file === undefined || info === undefined) continue;
+        const meta = (key: string) => {
+          const value = info.extmetadata?.[key]?.value;
+          return typeof value === "string" ? value : undefined;
+        };
+        result.set(file, {
+          file,
+          downloadUrl: info.thumburl ?? info.url,
+          sourceUrl: info.descriptionurl,
+          license: meta("License"),
+          licenseName: meta("LicenseShortName"),
+          licenseUrl: meta("LicenseUrl"),
+          artist: meta("Artist"),
+        });
+      }
+    }
+    return result;
   }
 }
 

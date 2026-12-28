@@ -141,6 +141,51 @@ describe("fuentes del catálogo", () => {
     );
   });
 
+  it("de cada imagen de Commons devuelve dónde bajarla y su licencia, también si cambia el nombre", async () => {
+    const fetch = fakeFetch({
+      "/w/api.php": {
+        query: {
+          normalized: [
+            { from: "File:Johann_Sebastian_Bach.png", to: "File:Johann Sebastian Bach.png" },
+          ],
+          pages: {
+            "1": {
+              title: "File:Johann Sebastian Bach.png",
+              imageinfo: [
+                {
+                  url: "https://upload.wikimedia.org/a/Johann_Sebastian_Bach.png",
+                  descriptionurl:
+                    "https://commons.wikimedia.org/wiki/File:Johann_Sebastian_Bach.png",
+                  thumburl: "https://thumb.wikimedia.org/a/500px-Johann_Sebastian_Bach.png",
+                  extmetadata: {
+                    License: { value: "pd" },
+                    LicenseShortName: { value: "Public domain" },
+                    Artist: { value: "<b>Haussmann</b>" },
+                  },
+                },
+              ],
+            },
+            "-1": { title: "File:No existe.jpg", missing: "" },
+          },
+        },
+      },
+    });
+    const client = WikimediaClient.create("c@example.test", fetch);
+    const info = await client.imageInfo(["Johann_Sebastian_Bach.png", "No existe.jpg"]);
+    expect(info.get("Johann_Sebastian_Bach.png")).toEqual({
+      file: "Johann_Sebastian_Bach.png",
+      downloadUrl: "https://thumb.wikimedia.org/a/500px-Johann_Sebastian_Bach.png",
+      sourceUrl: "https://commons.wikimedia.org/wiki/File:Johann_Sebastian_Bach.png",
+      license: "pd",
+      licenseName: "Public domain",
+      licenseUrl: undefined,
+      artist: "<b>Haussmann</b>",
+    });
+    expect(info.get("No existe.jpg")).toBeNull();
+    const params = new URL(String(fetch.mock.calls[0]![0])).searchParams;
+    expect(params.get("iiurlwidth")).toBe("500");
+  });
+
   describe("ayudas", () => {
     it.each([
       ["http://www.wikidata.org/entity/Q1339", "Q1339"],
