@@ -164,7 +164,10 @@
     "USER_NOT_FOUND": "Esa cuenta ya no existe. Recarga la lista.",
     "USER_NOT_ONBOARDED": "Esta persona aún no ha aceptado la política de privacidad y las condiciones. Podrás nombrarla cuando lo haga.",
     "SUPERADMIN_ROLE_FIXED": "El rol del SuperAdmin no se puede cambiar desde la app.",
-    "LOG_NOT_FOUND": "Ese log ya no existe: se borran a los 90 días."
+    "LOG_NOT_FOUND": "Ese log ya no existe: se borran a los 90 días.",
+    "WORK_NOT_FOUND": "Esa obra no está en el catálogo.",
+    "COMPOSER_NOT_FOUND": "Ese compositor no está en el catálogo.",
+    "PORTRAIT_NOT_FOUND": "Ese retrato no está disponible."
   },
   "Legal": {
     "eyebrow": "Textos legales",

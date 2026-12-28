@@ -164,7 +164,10 @@
     "USER_NOT_FOUND": "Aquest compte ja no existeix. Torna a carregar la llista.",
     "USER_NOT_ONBOARDED": "Aquesta persona encara no ha acceptat la política de privacitat i les condicions. La podràs nomenar quan ho faci.",
     "SUPERADMIN_ROLE_FIXED": "El rol del SuperAdmin no es pot canviar des de l'app.",
-    "LOG_NOT_FOUND": "Aquest log ja no existeix: s'esborren als 90 dies."
+    "LOG_NOT_FOUND": "Aquest log ja no existeix: s'esborren als 90 dies.",
+    "WORK_NOT_FOUND": "Aquesta obra no és al catàleg.",
+    "COMPOSER_NOT_FOUND": "Aquest compositor no és al catàleg.",
+    "PORTRAIT_NOT_FOUND": "Aquest retrat no està disponible."
   },
   "Legal": {
     "eyebrow": "Textos legals",
