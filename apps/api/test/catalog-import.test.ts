@@ -106,7 +106,7 @@ describe("carga del catálogo", () => {
   });
   afterAll(() => api?.close());
   beforeEach(async () => {
-    await api.prisma.$executeRaw`TRUNCATE works, composers`;
+    await api.prisma.$executeRaw`TRUNCATE search_names, works, composers`;
   });
 
   it("con la base de datos vacía guarda los compositores y las obras, y da sus cifras", async () => {
@@ -145,6 +145,78 @@ describe("carga del catálogo", () => {
       genre: null,
       composer: { wikidataId: "Q7294" },
     });
+  });
+
+  it("cada obra y cada compositor recibe un código corto único, que no cambia al repetir", async () => {
+    await load(sample());
+    const codes = async () =>
+      [
+        ...(await api.prisma.work.findMany({
+          select: { shortCode: true },
+          orderBy: { id: "asc" },
+        })),
+        ...(await api.prisma.composer.findMany({
+          select: { shortCode: true },
+          orderBy: { id: "asc" },
+        })),
+      ].map((row) => row.shortCode);
+    const first = await codes();
+    expect(first.every((code) => /^[a-z0-9]{5}$/.test(code))).toBe(true);
+    expect(new Set(first.slice(0, 4)).size).toBe(4);
+
+    await load(sample());
+    expect(await codes()).toEqual(first);
+  });
+
+  it("guarda los nombres de búsqueda de cada obra y cada compositor", async () => {
+    await load(copyOf([bach], [work(1, { title: "Requiem, K.626", titleCa: "Rèquiem" })]));
+    const names = await api.prisma.searchName.findMany({
+      where: { work: { openOpusId: "1" } },
+      select: { locale: true, normalizedName: true, source: true },
+    });
+    expect(names).toEqual(
+      expect.arrayContaining([
+        { locale: null, normalizedName: "requiem k 626", source: "ORIGINAL" },
+        { locale: "es", normalizedName: "obra 1", source: "RULES" },
+        { locale: "ca", normalizedName: "requiem", source: "RULES" },
+        { locale: null, normalizedName: "k 626", source: "CATALOG" },
+      ]),
+    );
+    expect(await api.prisma.searchName.count({ where: { composer: { openOpusId: "87" } } })).toBe(
+      1,
+    );
+  });
+
+  it("al cambiar un título se rehacen sus nombres de búsqueda, y al repetir no se tocan", async () => {
+    await load(sample());
+    const before = await api.prisma.searchName.findMany({ orderBy: { id: "asc" } });
+    await load(sample());
+    expect(await api.prisma.searchName.findMany({ orderBy: { id: "asc" } })).toEqual(before);
+
+    const copy = sample();
+    copy.works[1] = work(2, { titleEs: "Obra dos" });
+    await load(copy);
+    const names = await api.prisma.searchName.findMany({
+      where: { work: { openOpusId: "2" }, locale: "es" },
+    });
+    expect(names.map((name) => name.normalizedName)).toEqual(["obra dos"]);
+  });
+
+  it("un título corregido por un Admin también se busca", async () => {
+    await load(sample());
+    await api.prisma.work.update({
+      where: { openOpusId: "2" },
+      data: { titleEs: "Corregido", titleEsSource: "MANUAL" },
+    });
+    const copy = sample();
+    copy.works[1] = work(2, { titleCa: "Obra dos" });
+    await load(copy);
+    expect(
+      await api.prisma.searchName.findFirst({
+        where: { work: { openOpusId: "2" }, locale: "es" },
+        select: { normalizedName: true, source: true },
+      }),
+    ).toEqual({ normalizedName: "corregido", source: "MANUAL" });
   });
 
   it("un compositor sin elemento de Wikidata entra sin retrato y con sus obras sin enlazar", async () => {

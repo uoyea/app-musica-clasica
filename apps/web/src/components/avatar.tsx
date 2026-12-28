@@ -8,7 +8,7 @@ function initials(name: string): string {
   return letters.map((word) => [...word][0]!.toLocaleUpperCase()).join("");
 }
 
-/** Foto de Google o, si no hay o no carga, las iniciales. */
+/** Una foto (la de Google o un retrato) o, si no hay o no carga, las iniciales. */
 export function Avatar({
   name,
   url,
@@ -31,7 +31,7 @@ export function Avatar({
     );
   }
   return (
-    // Sin next/image: pasaría la foto por nuestro servidor, y no se guarda ninguna copia.
+    // Sin next/image: pasaría la foto por el servidor de la web, y de la de Google no se guarda copia.
     // eslint-disable-next-line @next/next/no-img-element
     <img
       src={url}

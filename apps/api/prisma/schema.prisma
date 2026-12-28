@@ -171,6 +171,8 @@ model Composer {
   id                 String           @id @default(dbgenerated("uuidv7()")) @db.Uuid
   openOpusId         String?          @unique @map("open_opus_id") @db.VarChar(10)
   wikidataId         String?          @unique @map("wikidata_id") @db.VarChar(13)
+  /// El de su dirección (F-02 y F-23): 5 letras minúsculas y números. No cambia nunca.
+  shortCode          String           @unique @map("short_code") @db.VarChar(5)
   /// El de la fuente, sin traducir.
   name               String           @db.VarChar(120)
   nameEs             String           @map("name_es") @db.VarChar(120)
@@ -187,7 +189,8 @@ model Composer {
   createdAt          DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt          DateTime         @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  works Work[]
+  works       Work[]
+  searchNames SearchName[]
 
   @@map("composers")
 }
@@ -199,6 +202,8 @@ model Work {
   composerId    String      @map("composer_id") @db.Uuid
   openOpusId    String?     @unique @map("open_opus_id") @db.VarChar(10)
   wikidataId    String?     @unique @map("wikidata_id") @db.VarChar(13)
+  /// El de su dirección (F-02 y F-03): 5 letras minúsculas y números. No cambia nunca.
+  shortCode     String      @unique @map("short_code") @db.VarChar(5)
   /// El de la fuente, sin traducir.
   title         String      @db.VarChar(300)
   subtitle      String?     @db.VarChar(200)
@@ -212,9 +217,42 @@ model Work {
   createdAt     DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt     DateTime    @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  composer Composer @relation(fields: [composerId], references: [id], onDelete: Restrict)
+  composer    Composer     @relation(fields: [composerId], references: [id], onDelete: Restrict)
+  searchNames SearchName[]
 
   @@index([composerId])
   @@index([isFeatured])
   @@map("works")
+}
+
+/// De dónde sale un nombre de la búsqueda. CATALOG es un número de catálogo sacado del título.
+enum SearchNameSource {
+  ORIGINAL
+  WIKIDATA
+  RULES
+  MANUAL
+  CATALOG
+}
+
+/// Los nombres por los que se encuentra cada obra y cada compositor (F-02). Los rellena la carga
+/// del catálogo. Es de una obra o de un compositor, nunca de los dos (restricción en la migración).
+model SearchName {
+  id             String           @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  workId         String?          @map("work_id") @db.Uuid
+  composerId     String?          @map("composer_id") @db.Uuid
+  /// Vacío en el nombre original y en los números de catálogo.
+  locale         String?          @db.VarChar(5)
+  name           String           @db.VarChar(300)
+  /// Sin acentos ni mayúsculas y con los números en cifras: lo que se compara.
+  normalizedName String           @map("normalized_name") @db.VarChar(300)
+  source         SearchNameSource
+
+  work     Work?     @relation(fields: [workId], references: [id], onDelete: Cascade)
+  composer Composer? @relation(fields: [composerId], references: [id], onDelete: Cascade)
+
+  @@index([workId])
+  @@index([composerId])
+  @@index([source, normalizedName])
+  @@index([normalizedName(ops: raw("gin_trgm_ops"))], type: Gin)
+  @@map("search_names")
 }
