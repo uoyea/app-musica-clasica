@@ -2,7 +2,7 @@
 
 Nota de traspaso entre sesiones. Se actualiza al cerrar cada bloque de trabajo.
 
-**Última actualización:** 2026-12-26
+**Última actualización:** 2026-12-28
 
 ## Hecho
 
@@ -12,13 +12,17 @@ Nota de traspaso entre sesiones. Se actualiza al cerrar cada bloque de trabajo.
 - [F-01](../specs/F-01.md), cuenta con Google y roles: acceso, sesiones, bienvenida, perfil, descarga y borrado, tema claro y oscuro, Privacidad y Condiciones. Cómo funcionan las sesiones: [ADR 0006](adr/0006-sesiones-y-dominio-comun.md).
 - [F-18](../specs/F-18.md), panel del SuperAdmin, unida a main el 2026-12-25 (PR 2): resumen, usuarios con cambio de rol e historial, logs técnicos del servidor y del navegador, y limpieza a los 90 días ([ADR 0007](adr/0007-limpieza-de-logs.md)). Con ella, F-01 da 30 segundos de margen al renovar la sesión, para que no se cierre al cambiar de página con la renovación a medias ([ADR 0008](adr/0008-margen-al-renovar-la-sesion.md)).
 - Ollama instalado en el PC del autor con los dos modelos candidatos de F-22, `gemma4:12b` y `ministral-3:14b`, que se ejecutan en la tarjeta gráfica. Guía en [ollama.md](ollama.md); la parte del generador se escribe con F-22. Para F-22: `gemma4:12b` razona antes de responder y gasta tokens en ello.
-- Specs aprobadas, sin implementar: [F-02](../specs/F-02.md) (búsqueda), [F-03](../specs/F-03.md) (ficha de la obra), [F-04](../specs/F-04.md) (mapa de contexto), [F-05](../specs/F-05.md) (guía de escucha), [F-06](../specs/F-06.md) (destacados), [F-07](../specs/F-07.md) (versiones e intérpretes), [F-08](../specs/F-08.md) (comparador), [F-09](../specs/F-09.md) (enlaces para escuchar), [F-10](../specs/F-10.md) (diario de escucha), [F-11](../specs/F-11.md) (sugerencias), [F-12](../specs/F-12.md) (cuestionario), [F-14](../specs/F-14.md) (glosario), [F-15](../specs/F-15.md) (estadísticas y perfil), [F-16](../specs/F-16.md) (portada), [F-17](../specs/F-17.md) (revisión de contenido), [F-19](../specs/F-19.md) (idiomas), [F-22](../specs/F-22.md) (lotes con IA local), [F-23](../specs/F-23.md) (ficha del compositor), [precarga del catálogo](../specs/precarga-catalogo.md), [RAG](../specs/rag.md) y [proveedores de IA](../specs/proveedores-ia.md).
+- [Precarga del catálogo](../specs/precarga-catalogo.md), en la rama `precarga-catalogo`: `pnpm catalog:match-composers`, `pnpm catalog:refresh` y `pnpm catalog:import`, con la lista revisada, la lista propia y la copia en [data/catalog](../data/catalog). La copia del 2026-12-28 tiene 250 compositores, 25.685 obras (1.286 destacadas, 5.467 enlazadas con Wikidata) y 236 retratos. Títulos: las reglas, después Wikidata y al final el original.
+- Specs aprobadas, sin implementar: [F-02](../specs/F-02.md) (búsqueda), [F-03](../specs/F-03.md) (ficha de la obra), [F-04](../specs/F-04.md) (mapa de contexto), [F-05](../specs/F-05.md) (guía de escucha), [F-06](../specs/F-06.md) (destacados), [F-07](../specs/F-07.md) (versiones e intérpretes), [F-08](../specs/F-08.md) (comparador), [F-09](../specs/F-09.md) (enlaces para escuchar), [F-10](../specs/F-10.md) (diario de escucha), [F-11](../specs/F-11.md) (sugerencias), [F-12](../specs/F-12.md) (cuestionario), [F-14](../specs/F-14.md) (glosario), [F-15](../specs/F-15.md) (estadísticas y perfil), [F-16](../specs/F-16.md) (portada), [F-17](../specs/F-17.md) (revisión de contenido), [F-19](../specs/F-19.md) (idiomas), [F-22](../specs/F-22.md) (lotes con IA local), [F-23](../specs/F-23.md) (ficha del compositor), [RAG](../specs/rag.md) y [proveedores de IA](../specs/proveedores-ia.md).
 
 ## Siguiente
 
 Todas las specs del MVP están aprobadas.
 
-1. Por decidir con el autor.
+1. Revisar y unir a main la rama `precarga-catalogo`.
+2. Aprobar en `data/catalog/portraits.json` los 99 retratos pendientes, de dominio público de compositores muertos en 1900 o después. Hasta entonces salen las iniciales. Los descartados por licencia se pueden cambiar por otra imagen.
+3. Revisar con el autor el vocabulario de las reglas de títulos en castellano y catalán (`apps/api/src/catalog/title-rules.ts`).
+4. El siguiente bloque, por decidir con el autor.
 
 Antes de publicar la web: el autor revisa los textos de Privacidad y Condiciones, y se añaden a Privacidad el alojamiento y cuánto se guardan los registros.
 
