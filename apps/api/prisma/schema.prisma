@@ -125,3 +125,96 @@ model AppLog {
   @@index([requestId])
   @@map("app_logs")
 }
+
+// Catálogo (specs/precarga-catalogo.md). Lo carga `pnpm catalog:import` desde la copia del repo.
+
+/// Las de Open Opus. Una obra o un compositor que viene solo de Wikidata puede no tenerla.
+enum Epoch {
+  MEDIEVAL
+  RENAISSANCE
+  BAROQUE
+  CLASSICAL
+  EARLY_ROMANTIC
+  ROMANTIC
+  LATE_ROMANTIC
+  TWENTIETH_CENTURY
+  POST_WAR
+  TWENTY_FIRST_CENTURY
+}
+
+enum Genre {
+  CHAMBER
+  KEYBOARD
+  ORCHESTRAL
+  STAGE
+  VOCAL
+}
+
+/// De dónde sale un título traducido. MANUAL es una corrección de un Admin: la carga la respeta.
+enum TitleSource {
+  WIKIDATA
+  RULES
+  ORIGINAL
+  MANUAL
+}
+
+/// Solo las que permiten el uso comercial (RN-23).
+enum PortraitLicense {
+  PUBLIC_DOMAIN
+  CC0
+  CC_BY
+  CC_BY_SA
+}
+
+/// Al menos uno de los dos ids está relleno (restricción en la migración).
+model Composer {
+  id                 String           @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  openOpusId         String?          @unique @map("open_opus_id") @db.VarChar(10)
+  wikidataId         String?          @unique @map("wikidata_id") @db.VarChar(13)
+  /// El de la fuente, sin traducir.
+  name               String           @db.VarChar(120)
+  nameEs             String           @map("name_es") @db.VarChar(120)
+  nameCa             String           @map("name_ca") @db.VarChar(120)
+  birthYear          Int?             @map("birth_year") @db.SmallInt
+  deathYear          Int?             @map("death_year") @db.SmallInt
+  epoch              Epoch?
+  /// El archivo en data/catalog/copy/portraits. Vacío sin retrato o mientras falta revisarlo.
+  portraitFile       String?          @map("portrait_file") @db.VarChar(20)
+  portraitAuthor     String?          @map("portrait_author") @db.VarChar(300)
+  portraitLicense    PortraitLicense? @map("portrait_license")
+  portraitLicenseUrl String?          @map("portrait_license_url") @db.VarChar(2000)
+  portraitSourceUrl  String?          @map("portrait_source_url") @db.VarChar(2000)
+  createdAt          DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt          DateTime         @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  works Work[]
+
+  @@map("composers")
+}
+
+/// Al menos uno de los dos ids está relleno (restricción en la migración).
+model Work {
+  id            String      @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  /// Nunca se borra un compositor con obras: puede haber fichas o escuchas que dependan de ellas.
+  composerId    String      @map("composer_id") @db.Uuid
+  openOpusId    String?     @unique @map("open_opus_id") @db.VarChar(10)
+  wikidataId    String?     @unique @map("wikidata_id") @db.VarChar(13)
+  /// El de la fuente, sin traducir.
+  title         String      @db.VarChar(300)
+  subtitle      String?     @db.VarChar(200)
+  titleEs       String      @map("title_es") @db.VarChar(300)
+  titleEsSource TitleSource @map("title_es_source")
+  titleCa       String      @map("title_ca") @db.VarChar(300)
+  titleCaSource TitleSource @map("title_ca_source")
+  genre         Genre?
+  /// Popular o recomendada en Open Opus: las primeras para las que se genera ficha (F-22).
+  isFeatured    Boolean     @default(false) @map("is_featured")
+  createdAt     DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime    @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  composer Composer @relation(fields: [composerId], references: [id], onDelete: Restrict)
+
+  @@index([composerId])
+  @@index([isFeatured])
+  @@map("works")
+}

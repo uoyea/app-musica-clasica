@@ -24,7 +24,8 @@
     "db:down": "docker compose down",
     "db:migrate": "pnpm --filter api prisma:migrate",
     "catalog:match-composers": "pnpm --filter api catalog:match-composers",
-    "catalog:refresh": "pnpm --filter api catalog:refresh"
+    "catalog:refresh": "pnpm --filter api catalog:refresh",
+    "catalog:import": "pnpm --filter api catalog:import"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",

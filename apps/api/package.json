@@ -15,7 +15,8 @@
     "prisma:generate": "prisma generate",
     "prisma:migrate": "prisma migrate deploy",
     "catalog:match-composers": "nest build && node dist/catalog/match-composers.cli.js",
-    "catalog:refresh": "nest build && node dist/catalog/refresh.cli.js"
+    "catalog:refresh": "nest build && node dist/catalog/refresh.cli.js",
+    "catalog:import": "nest build && node dist/catalog/import.cli.js"
   },
   "dependencies": {
     "@music/schemas": "workspace:*",
