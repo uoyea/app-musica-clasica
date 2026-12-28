@@ -67,6 +67,31 @@ export function chooseTitle(
   return { title: original, source: "ORIGINAL" };
 }
 
+/** Sus nombres en todos los idiomas: Wikidata escribe a veces el compositor transliterado. */
+function composerNames(name: string, info: ComposerInfo | undefined): string[] {
+  return [name, info?.labelEn, info?.labelEs, info?.labelCa].filter(
+    (text): text is string => typeof text === "string",
+  );
+}
+
+const fold = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+const words = (text: string) =>
+  fold(text)
+    .split(/[\s.-]+/)
+    .filter((word) => word.length > 1);
+
+/**
+ * Quita un paréntesis final que solo lleva el nombre del compositor, con el que Wikidata
+ * distingue obras con el mismo nombre: «Simfonia núm. 6 (Beethoven)» → «Simfonia núm. 6».
+ */
+export function withoutComposerSuffix(label: string, composerNames: string[]): string {
+  const match = /^(.*\S)\s*\(([^()]+)\)$/u.exec(label.trim());
+  if (match === null) return label;
+  const known = new Set(composerNames.flatMap(words));
+  const inside = words(match[2]!);
+  return inside.length > 0 && inside.every((word) => known.has(word)) ? match[1]! : label;
+}
+
 function firstYear(years: number[]): number | null {
   return years.length === 0 ? null : Math.min(...years);
 }
@@ -105,8 +130,13 @@ export function buildCopy(inputs: CopyInputs): CopyResult {
     }
   };
   /** Las obras de Open Opus, antes de comprobar que no hay dos enlazadas con la misma. */
-  const drafts: Array<{ work: CopyWork; label: string; source: OpenOpusWork; composerId: string }> =
-    [];
+  const drafts: Array<{
+    work: CopyWork;
+    label: string;
+    source: OpenOpusWork;
+    composerId: string;
+    names: string[];
+  }> = [];
 
   // Compositores de Open Opus, con su enlace de la lista revisada.
   const linkOf = new Map(
@@ -144,13 +174,20 @@ export function buildCopy(inputs: CopyInputs): CopyResult {
       candidates,
     );
     const byId = new Map(candidates.map((work) => [work.wikidataId, work]));
+    const names = composerNames(name, info);
     for (const work of ownWorks) {
       const linked = links.get(work.id) ?? null;
       drafts.push({
-        work: openOpusWork(work, composer.id, linked === null ? undefined : byId.get(linked)),
+        work: openOpusWork(
+          work,
+          composer.id,
+          linked === null ? undefined : byId.get(linked),
+          names,
+        ),
         label: `Obra «${work.title}» (Open Opus ${work.id})`,
         source: work,
         composerId: composer.id,
+        names,
       });
     }
   }
@@ -164,7 +201,7 @@ export function buildCopy(inputs: CopyInputs): CopyResult {
     const target = draft.work.wikidataId;
     const work =
       target !== null && uses.get(target)! > 1
-        ? openOpusWork(draft.source, draft.composerId, undefined)
+        ? openOpusWork(draft.source, draft.composerId, undefined, draft.names)
         : draft.work;
     addWork(work, draft.label);
   }
@@ -196,9 +233,12 @@ export function buildCopy(inputs: CopyInputs): CopyResult {
         stats.alreadyLinked += 1;
         continue;
       }
-      const original = [work.labelEn, work.labelEs, work.labelCa].find((text) =>
-        fits(text, CATALOG_LIMITS.title),
-      );
+      const names = composerNames(extra.name, info);
+      const clean = (text: string | null) =>
+        text === null ? null : withoutComposerSuffix(text, names);
+      const original = [work.labelEn, work.labelEs, work.labelCa]
+        .map(clean)
+        .find((text) => fits(text, CATALOG_LIMITS.title));
       const label = `Obra ${work.wikidataId} de ${extra.name}`;
       if (original === undefined) {
         discarded.push({ item: label, reason: "No tiene nombre en inglés, castellano ni catalán" });
@@ -206,8 +246,8 @@ export function buildCopy(inputs: CopyInputs): CopyResult {
         continue;
       }
       const ruled = translateTitle(original);
-      const es = chooseTitle(original, work.labelEs, ruled?.es);
-      const ca = chooseTitle(original, work.labelCa, ruled?.ca);
+      const es = chooseTitle(original, clean(work.labelEs), ruled?.es);
+      const ca = chooseTitle(original, clean(work.labelCa), ruled?.ca);
       addWork(
         {
           openOpusId: null,
@@ -239,10 +279,13 @@ function openOpusWork(
   work: OpenOpusWork,
   composerId: string,
   wikidata: WorkInfo | undefined,
+  composerNames: string[],
 ): CopyWork {
   const ruled = translateTitle(work.title);
-  const es = chooseTitle(work.title, wikidata?.labelEs ?? null, ruled?.es);
-  const ca = chooseTitle(work.title, wikidata?.labelCa ?? null, ruled?.ca);
+  const clean = (text: string | null | undefined) =>
+    text == null ? null : withoutComposerSuffix(text, composerNames);
+  const es = chooseTitle(work.title, clean(wikidata?.labelEs), ruled?.es);
+  const ca = chooseTitle(work.title, clean(wikidata?.labelCa), ruled?.ca);
   return {
     openOpusId: work.id,
     wikidataId: wikidata?.wikidataId ?? null,

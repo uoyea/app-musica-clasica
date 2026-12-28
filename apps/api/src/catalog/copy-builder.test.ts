@@ -5,7 +5,13 @@ import type {
   OpenOpusComposer,
   OpenOpusWork,
 } from "./catalog.schemas.js";
-import { type CopyInputs, buildCopy, chooseTitle, tooManyDiscarded } from "./copy-builder.js";
+import {
+  type CopyInputs,
+  buildCopy,
+  chooseTitle,
+  withoutComposerSuffix,
+  tooManyDiscarded,
+} from "./copy-builder.js";
 import type { ComposerInfo, WorkInfo } from "./wikidata-catalog.js";
 import type { CatalogKey } from "./work-linking.js";
 
@@ -199,6 +205,54 @@ describe("armado de la copia", () => {
           "Sonata for Violin and Guitar in D major",
         ],
       ]);
+    });
+
+    describe("paréntesis con el compositor", () => {
+      const rachmaninoff = ["Sergei Rachmaninoff", "Serguéi Rajmáninov", "Serguei Rakhmàninov"];
+      it.each([
+        ["Simfonia núm. 6 (Beethoven)", ["Ludwig van Beethoven"], "Simfonia núm. 6"],
+        ["Concierto para piano n.º 3 (Rajmáninov)", rachmaninoff, "Concierto para piano n.º 3"],
+        ["Concert per a piano núm. 1 (Rakhmàninov)", rachmaninoff, "Concert per a piano núm. 1"],
+        ["Suite de Danzas (Bártok)", ["Béla Bartók"], "Suite de Danzas"],
+        ["Athalia (Händel)", ["George Frideric Handel"], "Athalia"],
+        ["Missa de Beata Virgine (Josquin)", ["Josquin Des Prez"], "Missa de Beata Virgine"],
+        ["The Juniper Tree (ópera)", ["Philip Glass"], "The Juniper Tree (ópera)"],
+        ["Concertino (Op. 107)", ["Cécile Chaminade"], "Concertino (Op. 107)"],
+        ["Preludi i fuga (BWV 849)", ["Johann Sebastian Bach"], "Preludi i fuga (BWV 849)"],
+        ["Carceleras (Romanza)", ["Ruperto Chapí"], "Carceleras (Romanza)"],
+        ["Sinfonía (Beethoven) n.º 2", ["Ludwig van Beethoven"], "Sinfonía (Beethoven) n.º 2"],
+        ["(Beethoven)", ["Ludwig van Beethoven"], "(Beethoven)"],
+      ])("«%s» queda «%s»", (label, names, expected) => {
+        expect(withoutComposerSuffix(label, names)).toBe(expected);
+      });
+
+      it("se quita al armar la copia, con los nombres del compositor en los tres idiomas", () => {
+        const { copy } = buildCopy(
+          inputs({
+            composerInfo: new Map([
+              [
+                "Q1339",
+                info("Q1339", { labelEs: "Juan Sebastián Bach", labelCa: "Joan Sebastià Bach" }),
+              ],
+            ]),
+            openOpusWorks: new Map([["87", [ooWork("9411", "Concerto, BWV.1046")]]]),
+            wikidataWorks: new Map([
+              [
+                "Q1339",
+                [
+                  wdWork(
+                    "Q161778",
+                    "Q1339",
+                    { labelEs: "Concierto (Sebastián)", labelCa: "Concert (Bach)" },
+                    [[BWV, "1046"]],
+                  ),
+                ],
+              ],
+            ]),
+          }),
+        );
+        expect(copy.works[0]).toMatchObject({ titleEs: "Concierto", titleCa: "Concert" });
+      });
     });
 
     it("un nombre de Wikidata demasiado largo se salta", () => {
