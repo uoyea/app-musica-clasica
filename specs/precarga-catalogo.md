@@ -1,6 +1,6 @@
 # Precarga del catálogo
 
-**Estado:** Aprobada · **Fecha:** 2026-12-24
+**Estado:** Aprobada · **Fecha:** 2026-12-24 · **Ampliada:** 2026-12-28 (plantilla y formas nuevas en las reglas de títulos)
 
 ## Objetivo
 
@@ -55,6 +55,34 @@ Las reglas van primero porque dan el título completo y siempre con el mismo for
 
 - Si el nombre de Wikidata acaba con un paréntesis que solo lleva el nombre del compositor, se quita: «Simfonia núm. 6 (Beethoven)» queda «Simfonia núm. 6». Se compara con su nombre en los tres idiomas, sin distinguir acentos ni mayúsculas, porque Wikidata lo escribe a veces transliterado: «(Rajmáninov)», «(Xostakóvitx)». Cualquier otro paréntesis se conserva, como «(ópera)» u «(Op. 107)».
 - Las reglas solo se aplican si entienden el título **entero**. Nunca queda un título a medio traducir. Los apodos entre comillas se conservan como vienen.
+- Las reglas entienden también la **plantilla**, escrita con «for»:
+  - Pegada a la forma: «Sonata for violin and piano» pasa a «Sonata para violín y piano» y «Sonata per a violí i piano».
+  - Como añadido tras una coma, aunque ocupe varias: «Concerto in B minor, for violin, strings and continuo, TWV.51:h2» pasa a «Concierto en si menor, para violín, cuerdas y continuo, TWV.51:h2» y «Concert en si menor, per a violí, corda i continu, TWV.51:h2».
+  - Se traduce palabra a palabra con una lista cerrada. Con una sola palabra fuera de la lista, el título entero se queda como estaba.
+  - La lista: los instrumentos de las reglas, más arpa, laúd, contrabajo (_double bass_), viola da gamba, violone, trombón, timbales y armonio, en singular y en plural; las voces (voz, soprano, mezzosoprano, contralto, tenor, barítono, bajo y solistas); y los conjuntos (coro, coro masculino, femenino o mixto, orquesta, orquesta de cuerda, orquesta de cámara, conjunto de cámara, cuarteto de cuerda, cuerdas, continuo, instrumentos y percusión).
+  - Los números se quedan en cifras: «for 2 pianos» pasa a «para 2 pianos».
+  - «Solo» va detrás del instrumento: «for solo violin» pasa a «para violín solo» y «per a violí sol».
+  - «Piano 4-hands» pasa a «piano a cuatro manos» y «piano a quatre mans».
+  - «And» pasa a «y» (o «e» delante de i- o hi-) y a «i». «Or» pasa a «o» (o «u» delante de o- o ho-) y a «o». La coma de delante de «and» se quita.
+- Formas que se añaden a las reglas:
+
+  | Inglés                 | Castellano                  | Catalán                   |
+  | ---------------------- | --------------------------- | ------------------------- |
+  | Chamber Concerto       | Concierto de cámara         | Concert de cambra         |
+  | Double Violin Concerto | Concierto para dos violines | Concert per a dos violins |
+  | Symphonie concertante  | Sinfonía concertante        | Simfonia concertant       |
+  | Concertino             | Concertino                  | Concertino                |
+  | Capriccio              | Capriccio                   | Capriccio                 |
+  | Sinfonietta            | Sinfonietta                 | Sinfonietta               |
+  | Berceuse               | Berceuse                    | Berceuse                  |
+  | Pastorale              | Pastoral                    | Pastoral                  |
+  | Notturno               | Notturno                    | Notturno                  |
+  | Pavan                  | Pavana                      | Pavana                    |
+  | Galliard               | Gallarda                    | Gallarda                  |
+  | Pavan and Galliard     | Pavana y gallarda           | Pavana i gallarda         |
+  | Duo, Duet              | Dúo                         | Duo                       |
+  | Music                  | Música                      | Música                    |
+
 - La IA no traduce títulos.
 - Siempre se guardan el título original y de dónde sale cada traducción.
 - Los nombres de los compositores siguen los pasos 2 y 3.
