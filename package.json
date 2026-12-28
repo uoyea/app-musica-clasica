@@ -25,7 +25,8 @@
     "db:migrate": "pnpm --filter api prisma:migrate",
     "catalog:match-composers": "pnpm --filter api catalog:match-composers",
     "catalog:refresh": "pnpm --filter api catalog:refresh",
-    "catalog:import": "pnpm --filter api catalog:import"
+    "catalog:import": "pnpm --filter api catalog:import",
+    "ai:check": "pnpm --filter api ai:check"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",

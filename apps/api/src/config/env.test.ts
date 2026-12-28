@@ -19,6 +19,56 @@ describe("validateEnv", () => {
       API_PORT: 3001,
       TRUST_PROXY: 0,
       LOG_LEVEL: "info",
+      AI_FAKE: false,
+    });
+  });
+
+  describe("IA", () => {
+    const ACCOUNT = "0123456789abcdef0123456789abcdef";
+
+    it("admite las claves de Groq y Cloudflare, y las vacías cuentan como no puestas", () => {
+      const env = validateEnv({
+        ...VALID,
+        GROQ_API_KEY: "gsk_x",
+        CLOUDFLARE_ACCOUNT_ID: ACCOUNT,
+        CLOUDFLARE_API_TOKEN: "token",
+      });
+      expect(env).toMatchObject({
+        GROQ_API_KEY: "gsk_x",
+        CLOUDFLARE_ACCOUNT_ID: ACCOUNT,
+        CLOUDFLARE_API_TOKEN: "token",
+      });
+
+      const empty = validateEnv({ ...VALID, GROQ_API_KEY: "", CLOUDFLARE_ACCOUNT_ID: "" });
+      expect(empty.GROQ_API_KEY).toBeUndefined();
+      expect(empty.CLOUDFLARE_ACCOUNT_ID).toBeUndefined();
+    });
+
+    it("rechaza un id de cuenta de Cloudflare que no lo es", () => {
+      expect(() =>
+        validateEnv({ ...VALID, CLOUDFLARE_ACCOUNT_ID: "../x", CLOUDFLARE_API_TOKEN: "t" }),
+      ).toThrow("CLOUDFLARE_ACCOUNT_ID");
+    });
+
+    it.each([
+      ["CLOUDFLARE_API_TOKEN", { CLOUDFLARE_ACCOUNT_ID: ACCOUNT }],
+      ["CLOUDFLARE_ACCOUNT_ID", { CLOUDFLARE_API_TOKEN: "token" }],
+    ])("Cloudflare necesita las dos variables: falla si falta %s", (missing, values) => {
+      expect(() => validateEnv({ ...VALID, ...values })).toThrow(missing);
+    });
+
+    it("admite el proveedor falso en este equipo", () => {
+      expect(validateEnv({ ...VALID, AI_FAKE: "true" }).AI_FAKE).toBe(true);
+    });
+
+    it("no arranca con el proveedor falso en producción", () => {
+      expect(() =>
+        validateEnv({
+          ...VALID,
+          GOOGLE_CALLBACK_URL: "https://musica.example/api/auth/google/callback",
+          AI_FAKE: "true",
+        }),
+      ).toThrow(/AI_FAKE.*producción/s);
     });
   });
 
