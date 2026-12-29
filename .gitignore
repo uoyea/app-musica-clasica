@@ -8,6 +8,8 @@ playwright-report/
 *.tsbuildinfo
 next-env.d.ts
 apps/api/src/generated/
+# El modelo de embeddings: lo descarga "pnpm models:fetch" (specs/rag.md)
+models/
 # Lo genera "next dev" para sus avisos de actualización
 apps/web/AGENTS.md
 
