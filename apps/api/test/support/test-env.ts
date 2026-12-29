@@ -12,6 +12,8 @@ export const TEST_ENV = {
   TRUST_PROXY: "1",
   // La consola, en silencio: los tests comprueban lo que llega a app_logs.
   LOG_LEVEL: "silent",
+  // Los tests nunca llaman a Wikipedia: este contacto solo sirve para validar la configuración.
+  EXTERNAL_API_CONTACT: "https://github.com/uoyea/app-musica-clasica",
   // Los tests nunca llaman a una IA real: se anulan las claves que haya en el .env de la raíz.
   GROQ_API_KEY: "",
   CLOUDFLARE_ACCOUNT_ID: "",

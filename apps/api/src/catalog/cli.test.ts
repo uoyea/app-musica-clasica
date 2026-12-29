@@ -31,13 +31,13 @@ describe("ayudas de los comandos del catálogo", () => {
     expect(await readdir(join(dir, "sub"))).toEqual(["lista.json"]);
   });
 
-  it("CATALOG_CONTACT: lo devuelve si es válido y, si no, explica qué falta", () => {
-    expect(networkContact({ CATALOG_CONTACT: "https://example.test" })).toBe(
+  it("EXTERNAL_API_CONTACT: lo devuelve si es válido y, si no, explica qué falta", () => {
+    expect(networkContact({ EXTERNAL_API_CONTACT: "https://example.test" })).toBe(
       "https://example.test",
     );
-    expect(() => networkContact({})).toThrow("Falta CATALOG_CONTACT");
-    expect(() => networkContact({ CATALOG_CONTACT: "http://example.test" })).toThrow(
-      "CATALOG_CONTACT",
+    expect(() => networkContact({})).toThrow("Falta EXTERNAL_API_CONTACT");
+    expect(() => networkContact({ EXTERNAL_API_CONTACT: "http://example.test" })).toThrow(
+      "EXTERNAL_API_CONTACT",
     );
   });
 
