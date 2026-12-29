@@ -76,7 +76,7 @@ Las siguientes veces se salta los pasos 2 y 3. El manual y los libros no se busc
 ### Búsqueda de fragmentos
 
 - Solo se busca entre los fragmentos de esa obra y de su compositor, en todos los idiomas y fuentes a la vez.
-- Para las fichas que se generan en el PC (F-22) se devuelven 12 como máximo por tema. Para la IA externa, 8, por su cuota. Los dos topes van en la configuración, y el primero se ajusta al probar los modelos con las 10 obras de F-22.
+- Para las fichas que se generan en el PC (F-22) se devuelven 12 como máximo por tema. Para la IA externa, 8, por su cuota. Los dos topes son constantes del código (decidido con el autor el 2026-12-29), y el primero se ajusta al probar los modelos con las 10 obras de F-22.
 - Si la obra tiene textos propios, como mucho 3 son de los del compositor.
 - Hasta 4 se reservan a fuentes que no sean Wikipedia, si están entre los 24 más cercanos. Si no los hay, esos puestos vuelven a Wikipedia: no se rellena con fragmentos que no vienen al caso.
 - Cada uno lleva su id, su texto, su fuente y su tipo. La IA tiene que citar esos ids, y así se comprueba después cada afirmación.
