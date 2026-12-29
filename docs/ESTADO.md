@@ -53,6 +53,7 @@ Para concretar al llegar a F-22 y F-17 (idea del autor, 2026-12-28). Con el camb
 - F-20, pregunta a la obra: chat que responde solo con la ficha y sus fuentes. Descartada para el MVP porque gastaría la cuota gratuita de IA en cada pregunta. No tiene spec.
 - F-21, rutas de escucha: itinerarios de 5 a 8 obras. No tiene spec.
 - Ampliar las estadísticas y el perfil de oyente (F-15): qué otras cifras y tendencias se pueden ofrecer. Por concretar con el autor.
+- **A estudiar, sin decidir** (idea del autor, 2026-12-29): «Qué está sonando», un botón que graba unos segundos con el micrófono y dice qué obra suena, para abrir su ficha o pedirla. Los servicios como AudD (300 consultas gratis y después desde 5 $ al mes por 1.000) reconocen una grabación comercial concreta, no la obra tocada en directo. AcoustID no sirve, porque necesita el archivo entero. Primer paso: probar unas 30 grabaciones de clásica con las consultas gratis de AudD. Habría que explicar el uso del micrófono en Privacidad.
 
 ## Por decidir
 
