@@ -20,4 +20,4 @@ La spec de [proveedores de IA](../../specs/proveedores-ia.md) pide no pasarse nu
 - Sin dependencias nuevas: los proveedores se llaman con `fetch`.
 - Dos peticiones a la vez pueden pasar la comprobación las dos y rozar el límite. Si el proveedor responde 429, se respeta su espera y se pasa al otro.
 - Con varias instancias, el bloqueo tras un 429 no se comparte: cada instancia lo aprende con su propio 429.
-- La cola (`ai_jobs`), las prioridades entre quien espera, la cola y las tareas programadas, y el límite por persona se hacen con F-03, cuando haya fichas que generar.
+- La cola (`ai_jobs`), las prioridades entre quien espera, la cola y las tareas programadas, y el límite por persona se hacen con F-03, cuando haya fichas que generar. El [ADR 0010](0010-fichas-en-local.md) cambia esto: las fichas ya no pasan por la IA externa, y la cola y el límite por persona se hacen con la primera funcionalidad que los use.
