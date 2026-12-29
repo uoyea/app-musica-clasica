@@ -2,7 +2,7 @@
 
 Nota de traspaso entre sesiones. Se actualiza al cerrar cada bloque de trabajo.
 
-**Última actualización:** 2026-12-28
+**Última actualización:** 2026-12-29
 
 ## Hecho
 
@@ -15,8 +15,19 @@ Nota de traspaso entre sesiones. Se actualiza al cerrar cada bloque de trabajo.
 - [Precarga del catálogo](../specs/precarga-catalogo.md), unida a main el 2026-12-28 (PR 5): `pnpm catalog:match-composers`, `pnpm catalog:refresh` y `pnpm catalog:import`, con la lista revisada, la lista propia y la copia en [data/catalog](../data/catalog). La copia del 2026-12-28 tiene 250 compositores, 25.685 obras (1.286 destacadas, 5.467 enlazadas con Wikidata) y 236 retratos. Títulos: las reglas, después Wikidata y al final el original. El vocabulario de las reglas está revisado con el autor (2026-12-28) y ampliado con la plantilla («for…») y 14 formas: traducen 6.191 obras, Wikidata 1.326 y 18.168 se quedan con el título original, casi todas con nombre propio.
 - [F-02](../specs/F-02.md), parte 1, unida a main el 2026-12-28 (PR 6): búsqueda en el catálogo, sin IA, con sugerencias en la cabecera y página de resultados, y páginas básicas de obra y compositor con código corto, redirección del slug, retratos servidos por la API y obras por género. `pnpm catalog:import` también rellena los nombres de búsqueda. Los E2E cargan un catálogo de muestra (`apps/api/test/e2e/catalog-sample.ts`).
 - Retratos revisados el 2026-12-28 en `data/catalog/portraits.json`: de los 99 de dominio público pendientes, se aprueban 16 cuyo autor murió en 1945 o antes (o con plantilla de Commons de más de 80 años) y se cambian 32 por otra imagen de Commons con licencia CC o de dominio público con el autor muerto hace más de 80 años. Tienen retrato 185 de los 250 compositores. Los otros 51 pendientes siguen con sus iniciales: no se encontró en Commons un retrato válido sin revisión legal.
-- [Proveedores de IA](../specs/proveedores-ia.md), parte 1, en la rama `proveedores-ia` (2026-12-28): contrato `LlmProvider` con tipo de trabajo, imágenes, modelo y tokens; Groq y Cloudflare con `fetch`; validación con 2 reintentos; cuota por minuto y por día contada en `ai_usage`, que se borra a los 90 días; cambio de proveedor, respeto de los 429 y arranque sin claves con la IA desactivada. Reparto y estimación de tokens en el [ADR 0009](adr/0009-reparto-de-la-ia.md). Claves y `pnpm ai:check` en la [guía](guias/proveedores-ia.md). La cola (`ai_jobs`) y el límite de 2 fichas al día por persona se hacen con F-03 (decidido con el autor el 2026-12-28). Probado con las claves reales del autor el 2026-12-28 (`pnpm ai:check`): los cuatro modelos de texto de Groq y Cloudflare responden con el JSON pedido. `gpt-oss-120b` en Cloudflare tardó 27 s la primera vez (arranque en frío) y 3 s la segunda; Groq, menos de medio segundo. Los modelos `gpt-oss-20b` dieron una vez un año equivocado: no se usan para afirmar datos sin fuente. Los modelos de `VISION` no se han probado todavía: se prueban con F-02 parte 2. La cuenta de Cloudflare es la del autor, en Workers Free: no se pasa a Workers Paid sin mover antes esta app a una cuenta propia.
-- Specs aprobadas, sin implementar: [F-02](../specs/F-02.md) parte 2 (buscar fuera, con foto y añadir obras), [F-03](../specs/F-03.md) (ficha de la obra), [F-04](../specs/F-04.md) (mapa de contexto), [F-05](../specs/F-05.md) (guía de escucha), [F-06](../specs/F-06.md) (destacados), [F-07](../specs/F-07.md) (versiones e intérpretes), [F-08](../specs/F-08.md) (comparador), [F-09](../specs/F-09.md) (enlaces para escuchar), [F-10](../specs/F-10.md) (diario de escucha), [F-11](../specs/F-11.md) (sugerencias), [F-12](../specs/F-12.md) (cuestionario), [F-14](../specs/F-14.md) (glosario), [F-15](../specs/F-15.md) (estadísticas y perfil), [F-16](../specs/F-16.md) (portada), [F-17](../specs/F-17.md) (revisión de contenido), [F-19](../specs/F-19.md) (idiomas), [F-22](../specs/F-22.md) (lotes con IA local), [F-23](../specs/F-23.md) (ficha del compositor), [RAG](../specs/rag.md) y la parte 2 de [proveedores de IA](../specs/proveedores-ia.md) (cola y límite por persona, con F-03).
+- [Proveedores de IA](../specs/proveedores-ia.md), parte 1, unida a main el 2026-12-28 (PR 9 y 10): contrato `LlmProvider` con tipo de trabajo, imágenes, modelo y tokens; Groq y Cloudflare con `fetch`; validación con 2 reintentos; cuota por minuto y por día contada en `ai_usage`, que se borra a los 90 días; cambio de proveedor, respeto de los 429 y arranque sin claves con la IA desactivada. Reparto y estimación de tokens en el [ADR 0009](adr/0009-reparto-de-la-ia.md). Claves y `pnpm ai:check` en la [guía](guias/proveedores-ia.md). Quedan para la parte 2 la cola (`ai_jobs`) y el tope de 10 usos al día por persona, que se hacen con la primera funcionalidad que los use. Probado con las claves reales del autor el 2026-12-28 (`pnpm ai:check`): los cuatro modelos de texto de Groq y Cloudflare responden con el JSON pedido. `gpt-oss-120b` en Cloudflare tardó 27 s la primera vez (arranque en frío) y 3 s la segunda; Groq, menos de medio segundo. Los modelos `gpt-oss-20b` dieron una vez un año equivocado: no se usan para afirmar datos sin fuente. Los modelos de `VISION` no se han probado todavía: se prueban con F-02 parte 2. La cuenta de Cloudflare es la del autor, en Workers Free: no se pasa a Workers Paid sin mover antes esta app a una cuenta propia.
+- Specs aprobadas, sin implementar: [F-02](../specs/F-02.md) parte 2 (buscar fuera, con foto y añadir obras), [F-03](../specs/F-03.md) (ficha de la obra), [F-04](../specs/F-04.md) (mapa de contexto), [F-05](../specs/F-05.md) (guía de escucha), [F-06](../specs/F-06.md) (destacados), [F-07](../specs/F-07.md) (versiones e intérpretes), [F-08](../specs/F-08.md) (comparador), [F-09](../specs/F-09.md) (enlaces para escuchar), [F-10](../specs/F-10.md) (diario de escucha), [F-11](../specs/F-11.md) (sugerencias), [F-12](../specs/F-12.md) (cuestionario), [F-14](../specs/F-14.md) (glosario), [F-15](../specs/F-15.md) (estadísticas y perfil), [F-16](../specs/F-16.md) (portada), [F-17](../specs/F-17.md) (revisión de contenido), [F-19](../specs/F-19.md) (idiomas), [F-22](../specs/F-22.md) (lotes con IA local), [F-23](../specs/F-23.md) (ficha del compositor), [RAG](../specs/rag.md) (ampliado el 2026-12-29 con la Wikipedia en alemán, un manual, libros de dominio público y datos de conciertos) y la parte 2 de [proveedores de IA](../specs/proveedores-ia.md) (cola y tope de usos por persona).
+
+## Cambio del 2026-12-29: fichas solo en local
+
+Decidido con el autor ([ADR 0010](adr/0010-fichas-en-local.md)). Los detalles están en las specs, aprobadas el 2026-12-29:
+
+- Los usuarios piden la ficha y queda «Pendiente». La genera el PC del SuperAdmin con la IA local (F-03, F-22 y F-23).
+- La IA externa queda para lo corto y a petición, solo con cuenta y con un tope único de 10 usos al día por persona ([proveedores de IA](../specs/proveedores-ia.md)).
+
+Lo ya programado sigue valiendo. Al implementar F-03 hay que cambiar un texto de la invitación a crear cuenta, en castellano y catalán (`invitation.benefits.analyse`: dice «Prepara la ficha», y ahora se pide).
+
+De las pantallas diseñadas hay que rehacer «Obra sin ficha» y «Preparando la ficha», que pasa a ser «Pendiente», y añadir las peticiones a la de lotes. Cambian textos en «Buscar fuera», «Mis notas (visitante)», «Mapa» (el contador es de usos de IA) y «Revisión: sección».
 
 ## Siguiente
 
@@ -24,7 +35,7 @@ Todas las specs del MVP están aprobadas.
 
 1. El siguiente bloque, por decidir con el autor. La parte 2 de F-02 (buscar fuera, con foto y añadir obras) espera a F-23 y F-07.
 
-Antes de publicar la web: el autor revisa los textos de Privacidad y Condiciones, y se añaden a Privacidad el alojamiento y cuánto se guardan los registros. Privacidad tiene que nombrar a Groq y Cloudflare y decir que los datos pueden procesarse fuera de la UE, y en la cuenta de Groq se activa Zero Data Retention (spec de proveedores de IA).
+Antes de publicar la web: el autor revisa los textos de Privacidad y Condiciones, y se añaden a Privacidad el alojamiento y cuánto se guardan los registros. Privacidad tiene que nombrar a Groq y Cloudflare y decir que los datos pueden procesarse fuera de la UE, y en la cuenta de Groq está ya activado Zero Data Retention (confirmado por el autor el 2026-12-28).
 
 Pendientes que deja F-02 parte 1:
 
@@ -32,13 +43,13 @@ Pendientes que deja F-02 parte 1:
 - Un futuro editor de títulos en el panel tendrá que regenerar los nombres de búsqueda de la obra (`search_names`), como hace la carga del catálogo.
 - En desarrollo, al cambiar de idioma React avisa de un `<script>` dentro de un componente: es el script del tema del layout y ya pasaba antes de F-02.
 
-Para concretar al llegar a F-22 y F-17 (idea del autor, 2026-12-28):
+Para concretar al llegar a F-22 y F-17 (idea del autor, 2026-12-28). Con el cambio del 2026-12-29 ya no hay fichas de la IA externa: solo tendría sentido para sus textos cortos, como las explicaciones del mapa.
 
 - Un lote nuevo en F-22, «repasar fichas sin revisar de la IA externa»: el PC del SuperAdmin vuelve a comparar cada afirmación de esas fichas con el fragmento que cita, con el modelo de repaso de Ollama, y el resultado se ve en la zona de revisión de F-17. Queda por decidir si una afirmación que el repaso local rechaza se quita sola o solo se marca para que decida el SuperAdmin, y cómo se distinguen en F-17 las fichas ya repasadas en local.
 
 ## Para fases posteriores al MVP
 
-- F-13, previa de concierto: preparar un concierto a partir del texto o la foto de su programa. Sacada del MVP el 2026-12-24. No tiene spec. Quedó sin decidir si las obras del programa sin ficha cuentan en el límite de 2 al día.
+- F-13, previa de concierto: preparar un concierto a partir del texto o la foto de su programa. Sacada del MVP el 2026-12-24. No tiene spec. Quedó sin decidir cómo se piden las fichas de las obras del programa que no la tienen.
 - F-20, pregunta a la obra: chat que responde solo con la ficha y sus fuentes. Descartada para el MVP porque gastaría la cuota gratuita de IA en cada pregunta. No tiene spec.
 - F-21, rutas de escucha: itinerarios de 5 a 8 obras. No tiene spec.
 - Ampliar las estadísticas y el perfil de oyente (F-15): qué otras cifras y tendencias se pueden ofrecer. Por concretar con el autor.
