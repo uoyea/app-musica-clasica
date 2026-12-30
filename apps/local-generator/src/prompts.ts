@@ -15,14 +15,19 @@ import { z } from "zod";
  * van en `system`; la obra y los fragmentos, que vienen de fuentes, van siempre en `prompt` como
  * datos. Cambiar una instrucción es cambiar `PROMPT_VERSION`: se guarda con cada ficha.
  */
-export const PROMPT_VERSION = "2026-12-30.3";
+export const PROMPT_VERSION = "2026-12-30.4";
 
 const L = SHEET_CONTENT_LIMITS;
 
 /** Los fragmentos se citan por una referencia corta: un modelo pequeño copia mal un UUID. */
 const RefSchema = z.string().regex(/^F\d{1,3}$/);
 const ClaimIdSchema = z.string().regex(/^C\d{1,3}$/);
-const FactIdSchema = z.string().regex(/^D\d{1,2}$/);
+/**
+ * En los datos y en la traducción, el id se lee sin exigir su forma: un modelo pequeño a veces junta
+ * dos («F1, F7») o rellena lo que no encuentra («No disponible»). El código descarta ese elemento
+ * sin perder el resto de la respuesta.
+ */
+const LooseIdSchema = z.string().trim().min(1).max(40);
 
 const WrittenClaimSchema = z.strictObject({
   text: z.string().trim().min(1).max(L.claimLength),
@@ -52,7 +57,7 @@ export const FoundFactsSchema = z.strictObject({
       z.strictObject({
         kind: z.enum(FACT_KINDS),
         value: z.string().trim().min(1).max(L.aiFactValueLength),
-        source: RefSchema,
+        source: LooseIdSchema,
         quote: z.string().trim().min(1).max(L.quoteLength),
       }),
     )
@@ -67,12 +72,12 @@ export const ReviewSchema = z.strictObject({
 /** La traducción de cada texto, con el mismo id. */
 export const TranslationSchema = z.strictObject({
   claims: z
-    .array(z.strictObject({ id: ClaimIdSchema, text: z.string().trim().min(1).max(L.claimLength) }))
+    .array(z.strictObject({ id: LooseIdSchema, text: z.string().trim().min(1).max(L.claimLength) }))
     .max(200),
   facts: z
     .array(
       z.strictObject({
-        id: FactIdSchema,
+        id: LooseIdSchema,
         value: z.string().trim().min(1).max(L.aiFactValueLength),
       }),
     )

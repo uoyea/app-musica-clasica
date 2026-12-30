@@ -339,6 +339,63 @@ describe("cadena de una ficha (F-03, F-22 y fichas extensas)", () => {
     expect(unreviewed.result).toEqual({ outcome: "FAILED", reason: "REVIEWER_INVALID_RESPONSE" });
   });
 
+  it("un dato o una traducción con un id mal escrito se quita solo; el resto de la respuesta vale", async () => {
+    // Como lo que hizo gemma4:12b en la evaluación del 2026-12-30: juntar dos referencias o
+    // rellenar con «No disponible» lo que no encuentra.
+    const facts = {
+      facts: [
+        { kind: "KEY", value: "do menor", source: "F1, F2", quote: "Se estrenó el 22" },
+        { kind: "INSTRUMENTS", value: "orquesta", source: "No disponible", quote: "No disponible" },
+        FACTS.facts[0]!,
+      ],
+    };
+    const { result, job } = await generate({
+      writer: [ORIGIN, PREMIERE_PART, OVERVIEW, facts],
+      reviewer: [verdicts(true, true, true), verdicts(true), verdicts(true)],
+      translator: [
+        {
+          claims: [
+            { id: "C1", text: "Es va estrenar a Viena el 1808." },
+            { id: "C2", text: "Va ser un gran èxit." },
+            { id: "C3", text: "Beethoven vivia a Viena." },
+            { id: "C4, C5", text: "Text repetit." },
+            { id: "C4", text: "L'estrena va ser al desembre." },
+            { id: "C5", text: "Té quatre moviments." },
+          ],
+          facts: [{ id: "D1", value: "uns 33 minuts" }],
+        },
+      ],
+    });
+    expect(job.stats.invalidResponses).toBe(0);
+    expect(result).toMatchObject({
+      outcome: "DONE",
+      es: { facts: [{ kind: "DURATION", value: "unos 33 minutos" }] },
+      ca: { facts: [{ kind: "DURATION", value: "uns 33 minuts" }] },
+    });
+  });
+
+  it("si la búsqueda de los datos que faltan no sale, la ficha se entrega sin ellos", async () => {
+    const invalid = { otra: "cosa" };
+    const { result, job } = await generate({
+      writer: [ORIGIN, PREMIERE_PART, OVERVIEW, invalid, invalid, invalid],
+      reviewer: [verdicts(true, true, true), verdicts(true), verdicts(true)],
+      translator: [
+        {
+          claims: [
+            { id: "C1", text: "Es va estrenar a Viena el 1808." },
+            { id: "C2", text: "Va ser un gran èxit." },
+            { id: "C3", text: "Beethoven vivia a Viena." },
+            { id: "C4", text: "L'estrena va ser al desembre." },
+            { id: "C5", text: "Té quatre moviments." },
+          ],
+          facts: [],
+        },
+      ],
+    });
+    expect(job.stats.invalidResponses).toBe(3);
+    expect(result).toMatchObject({ outcome: "DONE", es: { facts: [] }, ca: { facts: [] } });
+  });
+
   it("sin veredicto cuenta como sin respaldo; si no queda nada, la ficha ha fallado", async () => {
     const { result } = await generate({
       writer: [...WRITTEN, ORIGIN, PREMIERE_PART, OVERVIEW],

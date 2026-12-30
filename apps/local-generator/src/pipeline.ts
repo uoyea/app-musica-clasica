@@ -260,8 +260,12 @@ export async function writeStage(jobs: readonly SheetJob[], llms: Llms): Promise
       ok = await writeBlock(llms.writer, job, key);
       if (!ok) break;
     }
-    if (ok) ok = await findFacts(llms.writer, job);
-    if (!ok) job.failure = "WRITER_INVALID_RESPONSE";
+    if (!ok) {
+      job.failure = "WRITER_INVALID_RESPONSE";
+      continue;
+    }
+    // Los datos que faltan son un complemento: si no salen, la ficha sigue sin ellos.
+    if (!(await findFacts(llms.writer, job))) job.facts = [];
   }
 }
 
