@@ -22,6 +22,7 @@ test.describe("panel del SuperAdmin", () => {
       "/es/administracion",
       "/es/administracion/usuarios",
       "/es/administracion/logs",
+      "/es/administracion/peticiones",
     ]) {
       await page.goto(path);
       await expect(page.getByRole("heading", { name: "No encontramos esta página" })).toBeVisible();

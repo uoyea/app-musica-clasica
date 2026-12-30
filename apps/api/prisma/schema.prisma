@@ -39,8 +39,10 @@ model User {
 
   sessions        Session[]
   /// Cambios de rol de esta persona y los que ha hecho ella (F-18).
-  roleChanges     RoleChange[] @relation("RoleChangeUser")
-  roleChangesMade RoleChange[] @relation("RoleChangeAuthor")
+  roleChanges     RoleChange[]   @relation("RoleChangeUser")
+  roleChangesMade RoleChange[]   @relation("RoleChangeAuthor")
+  sheetRequests   SheetRequest[]
+  notices         Notice[]
 
   @@map("users")
 }
@@ -231,6 +233,7 @@ model Work {
   searchNames     SearchName[]
   sourceDocuments SourceDocument[]
   facets          WorkFacet[]
+  notices         Notice[]
 
   @@index([composerId])
   @@index([isFeatured])
@@ -383,4 +386,83 @@ model SourceFragment {
 
   @@unique([documentId, position])
   @@map("source_fragments")
+}
+
+// Cola de fichas de F-22 y peticiones y avisos de F-03 (parte 1: solo peticiones de los usuarios).
+
+enum SubjectType {
+  WORK
+  COMPOSER
+  TERM
+}
+
+enum GenerationOrigin {
+  BATCH
+  REQUEST
+  REGENERATION
+}
+
+enum GenerationStatus {
+  PENDING
+  RESERVED
+  DONE
+  SKIPPED
+  FAILED
+  DISCARDED
+}
+
+/// Un trabajo de la cola. Una obra está una sola vez en la cola mientras no termina: lo asegura un
+/// índice parcial de la migración. Los lotes y las reservas llegan con sus partes (F-22).
+model GenerationItem {
+  id            String           @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  origin        GenerationOrigin
+  subjectType   SubjectType      @map("subject_type")
+  /// El id de la obra, el compositor o el término. Sin clave ajena porque puede ser de tres tablas.
+  subjectId     String           @map("subject_id") @db.Uuid
+  status        GenerationStatus @default(PENDING)
+  failureReason String?          @map("failure_reason") @db.VarChar(500)
+  createdAt     DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  finishedAt    DateTime?        @map("finished_at") @db.Timestamptz(3)
+
+  requests SheetRequest[]
+
+  @@index([subjectType, subjectId])
+  @@index([status])
+  @@map("generation_items")
+}
+
+/// Quién ha pedido cada trabajo. Nunca se enseña: ni al público ni en el panel (F-03 y F-22).
+model SheetRequest {
+  itemId    String   @map("item_id") @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  item GenerationItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  user User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([itemId, userId])
+  @@index([userId])
+  @@map("sheet_requests")
+}
+
+enum NoticeType {
+  SHEET_READY
+  SHEET_DISCARDED
+}
+
+/// Avisos dentro de la app. Se borran con la cuenta y a los 90 días (F-03).
+model Notice {
+  id        String     @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  userId    String     @map("user_id") @db.Uuid
+  type      NoticeType
+  workId    String     @map("work_id") @db.Uuid
+  createdAt DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  readAt    DateTime?  @map("read_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  work Work @relation(fields: [workId], references: [id], onDelete: Restrict)
+
+  @@index([userId, readAt])
+  @@index([createdAt])
+  @@map("notices")
 }

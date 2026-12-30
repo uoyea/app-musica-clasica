@@ -18,6 +18,8 @@ export const ERROR_CODES = [
   "WORK_NOT_FOUND",
   "COMPOSER_NOT_FOUND",
   "PORTRAIT_NOT_FOUND",
+  "REQUEST_LIST_FULL",
+  "REQUEST_NOT_FOUND",
 ] as const;
 
 export const ErrorCodeSchema = z.enum(ERROR_CODES);

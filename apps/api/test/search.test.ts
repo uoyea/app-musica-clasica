@@ -434,6 +434,7 @@ describe("páginas básicas de obra y compositor", () => {
       genre: "VOCAL",
       isFeatured: true,
       hasSheet: false,
+      sheetStatus: "NONE",
     });
   });
 

@@ -4,7 +4,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import NextLink from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { cache } from "react";
-import { SheetTag } from "@/components/sheet-tag";
+import { SheetRequest } from "@/components/sheet-request";
 import { getWork } from "@/lib/catalog";
 
 type Props = PageProps<"/[locale]/work/[slug]">;
@@ -58,10 +58,7 @@ export default async function WorkPage({ params }: Props) {
           composer: work.composer.name,
         })}
       </p>
-      <div className="flex flex-wrap items-center gap-3">
-        <SheetTag hasSheet={work.hasSheet} />
-        {!work.hasSheet && <p className="text-soft text-sm">{t("noSheet")}</p>}
-      </div>
+      <SheetRequest code={work.code} status={work.sheetStatus} />
     </main>
   );
 }
