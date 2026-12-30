@@ -435,6 +435,10 @@ describe("páginas básicas de obra y compositor", () => {
       isFeatured: true,
       hasSheet: false,
       sheetStatus: "NONE",
+      facts: [],
+      movements: [],
+      sources: [],
+      sheet: null,
     });
   });
 

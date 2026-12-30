@@ -14,6 +14,10 @@ describe("esquemas de las peticiones de fichas", () => {
       hasSheet: false,
       slugs: { es: "sinfonia-5", ca: "simfonia-5" },
       subtitle: null,
+      facts: [],
+      movements: [],
+      sources: [],
+      sheet: null,
     };
     expect(WorkDetailSchema.safeParse({ ...work, sheetStatus: "PENDING" }).success).toBe(true);
     expect(WorkDetailSchema.safeParse({ ...work, sheetStatus: "FAILED" }).success).toBe(false);
