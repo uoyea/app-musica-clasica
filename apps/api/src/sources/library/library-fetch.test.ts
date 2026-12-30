@@ -69,17 +69,13 @@ class FakeHttp implements LibraryHttp {
 
   async getJson(url: URL): Promise<unknown> {
     this.requested.push(url.toString());
-    const title = url.searchParams.get("titles");
-    if (this.wikisourceMissing) return { query: { pages: [{ title, missing: true }] } };
+    if (this.wikisourceMissing) {
+      return { error: { code: "missingtitle", info: "The page you specified doesn't exist." } };
+    }
     return {
-      query: {
-        pages: [
-          {
-            title,
-            extract:
-              "MOZART, Wolfgang Amadeus, was born at Salzburg.\nHe died in Vienna.\n\n\n== Works ==\nHis works are many.",
-          },
-        ],
+      parse: {
+        title: url.searchParams.get("page"),
+        text: `<div class="mw-parser-output"><div class="prp-pages-output"><p><span class="pagenum" data-page-quality="4"></span>MOZART, Wolfgang Amadeus, was born at Salzburg.</p><p>He died in Vienna.</p></div></div>`,
       },
     };
   }
@@ -104,20 +100,20 @@ describe("descarga del manual y los libros", () => {
       {
         path: "texts/grove-1900/mozart.txt",
         status: "NEW",
-        text: "MOZART, Wolfgang Amadeus, was born at Salzburg.\n\nHe died in Vienna.\n\n== Works ==\n\nHis works are many.",
+        text: "MOZART, Wolfgang Amadeus, was born at Salzburg.\n\nHe died in Vienna.",
       },
     ]);
   });
 
-  it("el Grove se lee en texto con TextExtracts, por la API de Wikisource", async () => {
+  it("el Grove se lee con el HTML de la API de Wikisource", async () => {
     const http = new FakeHttp();
     await fetchLibrary(index, http, new Map());
     const api = new URL(http.requested.find((url) => url.includes("wikisource"))!);
     expect(api.hostname).toBe("en.wikisource.org");
     expect(api.pathname).toBe("/w/api.php");
-    expect(api.searchParams.get("prop")).toBe("extracts");
-    expect(api.searchParams.get("explaintext")).toBe("1");
-    expect(api.searchParams.get("titles")).toBe(
+    expect(api.searchParams.get("action")).toBe("parse");
+    expect(api.searchParams.get("prop")).toBe("text");
+    expect(api.searchParams.get("page")).toBe(
       "A Dictionary of Music and Musicians/Mozart, Wolfgang Amadeus",
     );
   });

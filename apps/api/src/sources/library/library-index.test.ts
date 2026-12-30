@@ -169,18 +169,33 @@ describe("índice del manual y los libros", () => {
       expect(parts).toEqual([]);
     });
 
-    it("un principio que no está, que está dos veces o que va fuera de orden se rechaza", () => {
+    it("un principio que no está después del de la parte anterior se rechaza", () => {
       const missing = book();
       missing.files[0]!.parts[0]!.start = "MOZART";
       expect(check([missing]).problems.map((p) => p.code)).toEqual(["PART_START_NOT_FOUND"]);
 
-      const repeated = book();
-      repeated.files[0]!.parts[0]!.start = "Beethoven";
-      expect(check([repeated]).problems.map((p) => p.code)).toContain("PART_START_REPEATED");
-
+      // Fuera de orden: el índice ya no está después de la parte anterior.
       const unordered = book();
       unordered.files[0]!.parts.reverse();
-      expect(check([unordered]).problems.map((p) => p.code)).toContain("PART_OUT_OF_ORDER");
+      expect(check([unordered]).problems.map((p) => p.code)).toContain("PART_START_NOT_FOUND");
+    });
+
+    it("un principio repetido es el primero después de la parte anterior, y vale el título completo", () => {
+      const title = book();
+      title.files[0]!.parts[1]!.start = "=== SYMPHONY IN C MINOR";
+      title.files[0]!.parts[2]!.start = "== INDEX ==";
+      const first = check([title]);
+      expect(first.problems).toEqual([]);
+      expect(first.parts.map((p) => p.text)).toEqual([BEETHOVEN, FIFTH]);
+
+      // «Beethoven» empieza un párrafo de la primera parte y otro del índice del libro: tras el
+      // principio de la sinfonía, el primero que coincide es el del índice.
+      const repeated = book();
+      repeated.files[0]!.parts[2]!.start = "Beethoven";
+      repeated.files[0]!.parts[1]!.sha256 = hash(`${FIFTH}\n\n== INDEX ==`);
+      const second = check([repeated]);
+      expect(second.problems).toEqual([]);
+      expect(second.parts[1]!.text).toBe(`${FIFTH}\n\n== INDEX ==`);
     });
 
     it("un párrafo que se salta y no está en la parte se rechaza", () => {
@@ -209,6 +224,19 @@ describe("índice del manual y los libros", () => {
         code: "DUPLICATE_ID",
         at: "gilman-stories/book/beethoven",
       });
+    });
+
+    it("dos partes asignadas con el mismo título de documento se rechazan", () => {
+      // La base de datos no distingue dos documentos con el mismo tipo, idioma, título y revisión.
+      const title = book();
+      title.files[0]!.parts[1]!.title = "Beethoven";
+      expect(check([title]).problems).toEqual([
+        {
+          code: "DUPLICATE_TITLE",
+          at: "gilman-stories/book/fifth",
+          detail: "Stories of Symphonic Music — Beethoven",
+        },
+      ]);
     });
 
     it("un título de documento de más de 300 caracteres se rechaza", () => {

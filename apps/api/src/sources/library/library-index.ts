@@ -95,13 +95,12 @@ export type LibraryIndex = z.infer<typeof LibraryIndexSchema>;
 /** Por qué se rechaza el índice. El comando lo explica en castellano. */
 export type LibraryProblemCode =
   | "DUPLICATE_ID"
+  | "DUPLICATE_TITLE"
   | "LICENSE_NOT_ALLOWED"
   | "MISSING_DEATH_YEAR"
   | "NOT_PUBLIC_DOMAIN"
   | "MISSING_FILE"
   | "PART_START_NOT_FOUND"
-  | "PART_START_REPEATED"
-  | "PART_OUT_OF_ORDER"
   | "PART_SKIP_NOT_FOUND"
   | "HASH_MISMATCH"
   | "TITLE_TOO_LONG"
@@ -149,9 +148,13 @@ const blocksOf = (text: string) =>
 /** El texto de un bloque sin las marcas de título (`== Título ==`). */
 const plain = (block: string) => block.replace(/^=+\s*(.*?)\s*=+$/, "$1");
 
+/** Si el bloque empieza por `start`: su texto, o el título completo con sus marcas. */
+const startsWith = (block: string, start: string) =>
+  plain(block).startsWith(start) || block.startsWith(start);
+
 /** Las posiciones de los bloques que empiezan por `start`. */
 const matches = (blocks: readonly string[], start: string) =>
-  blocks.flatMap((block, index) => (plain(block).startsWith(start) ? [index] : []));
+  blocks.flatMap((block, index) => (startsWith(block, start) ? [index] : []));
 
 /** Quien no cumple los 80 años completos, o no tiene año de muerte. */
 function publicDomainProblems(people: readonly Person[], at: string, year: number) {
@@ -177,6 +180,7 @@ export function checkLibrary(
   const parts: PreparedPart[] = [];
   let unassigned = 0;
   const titleIds = new Set<string>();
+  const documentTitles = new Set<string>();
 
   for (const title of index.titles) {
     if (titleIds.has(title.id)) problems.push({ code: "DUPLICATE_ID", at: title.id });
@@ -213,21 +217,19 @@ export function checkLibrary(
       }
       const blocks = blocksOf(text);
 
-      // Dónde empieza cada parte. Con un principio que falla, el archivo no se parte.
+      // Cada parte empieza en el primer bloque que coincide después del principio de la anterior.
+      // Con un principio que no está, el archivo no se parte.
       const starts: number[] = [];
       for (const part of file.parts) {
-        const found = matches(blocks, part.start);
-        const at = `${fileAt}/${part.id}`;
-        if (found.length === 0) problems.push({ code: "PART_START_NOT_FOUND", at });
-        else if (found.length > 1) problems.push({ code: "PART_START_REPEATED", at });
-        starts.push(found.length === 1 ? found[0]! : -1);
+        const from = (starts.at(-1) ?? -1) + 1;
+        const found = blocks.findIndex((block, i) => i >= from && startsWith(block, part.start));
+        if (found === -1) {
+          problems.push({ code: "PART_START_NOT_FOUND", at: `${fileAt}/${part.id}` });
+          break;
+        }
+        starts.push(found);
       }
-      if (starts.includes(-1)) continue;
-      const ordered = starts.every((start, i) => i === 0 || start > starts[i - 1]!);
-      if (!ordered) {
-        problems.push({ code: "PART_OUT_OF_ORDER", at: fileAt });
-        continue;
-      }
+      if (starts.length < file.parts.length) continue;
 
       file.parts.forEach((part, i) => {
         const at = `${fileAt}/${part.id}`;
@@ -237,7 +239,7 @@ export function checkLibrary(
           problems.push({ code: "PART_SKIP_NOT_FOUND", at, detail: skip });
         }
         const partText = own
-          .filter((block) => !part.skip.some((skip) => plain(block).startsWith(skip)))
+          .filter((block) => !part.skip.some((skip) => startsWith(block, skip)))
           .join("\n\n");
         // Una parte sin asignar no se carga: solo marca dónde acaba la anterior.
         if (part.assignedTo === null) {
@@ -251,6 +253,10 @@ export function checkLibrary(
         if (documentTitle.length > MAX_DOCUMENT_TEXT || author.length > MAX_DOCUMENT_TEXT) {
           problems.push({ code: "TITLE_TOO_LONG", at });
         }
+        if (documentTitles.has(documentTitle)) {
+          problems.push({ code: "DUPLICATE_TITLE", at, detail: documentTitle });
+        }
+        documentTitles.add(documentTitle);
         parts.push({ title, file, part, documentTitle, author, text: partText });
       });
     }

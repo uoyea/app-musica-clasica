@@ -290,3 +290,105 @@ export function libretextsText(html: string): string {
   walk(container);
   return blocks.join("\n\n");
 }
+
+// ---------------------------------------------------------------------------------------------
+// Wikisource (el Grove de 1900)
+
+/** El texto de las páginas escaneadas que forman el artículo. */
+const PAGES_OUTPUT = "prp-pages-output";
+/** Calidad de ProofreadPage: 3 es «corregida» y 4, «validada». Por debajo es texto sin revisar. */
+const MIN_PAGE_QUALITY = 3;
+
+/** Lo que no es texto del artículo: números de página, llamadas y lista de notas, y tablas. */
+function wikisourceSkip(element: T.Element): boolean {
+  const names = classes(element);
+  return (
+    ["style", "script", "table", "img", "figure"].includes(element.tagName) ||
+    names.includes("pagenum") ||
+    names.includes("reference") ||
+    names.includes("references") ||
+    names.includes("reflist") ||
+    names.includes("ws-noexport")
+  );
+}
+
+/**
+ * Un artículo del Grove en Wikisource, a partir del HTML de su API (action=parse). Solo entra si
+ * todas sus páginas están al menos corregidas (specs/rag-parte-2.md, «Selección»).
+ */
+export function wikisourceText(html: string): string {
+  const document = parse(html);
+  const output = find(document, (e) => classes(e).includes(PAGES_OUTPUT));
+  if (output === null) throw new Error("El artículo no tiene texto transcrito del libro");
+
+  const pages: T.Element[] = [];
+  const collect = (node: Node) => {
+    for (const child of children(node)) {
+      if (!isElement(child)) continue;
+      if (classes(child).includes("pagenum")) pages.push(child);
+      else collect(child);
+    }
+  };
+  collect(output);
+  const unchecked = pages.filter(
+    (page) => !(Number(attr(page, "data-page-quality")) >= MIN_PAGE_QUALITY),
+  );
+  if (pages.length === 0 || unchecked.length > 0) {
+    throw new Error("El artículo tiene páginas sin corregir en Wikisource");
+  }
+
+  const blocks: string[] = [];
+  const clean = (text: string) =>
+    text
+      .replace(/\u200b/g, "")
+      .replace(/\s+/g, " ")
+      .trim();
+  const walk = (node: Node) => {
+    // Un artículo de un solo párrafo llega sin <p>: su texto va suelto, mezclado con elementos
+    // en línea. Se junta hasta el siguiente bloque.
+    let loose: string[] = [];
+    const flush = () => {
+      const text = clean(loose.join(""));
+      if (hasLetters(text)) blocks.push(text);
+      loose = [];
+    };
+    for (const child of children(node)) {
+      if (child.nodeName === "#text") {
+        loose.push((child as T.TextNode).value);
+        continue;
+      }
+      if (!isElement(child) || wikisourceSkip(child)) continue;
+      if (INLINE.has(child.tagName)) {
+        loose.push(textOf(child, wikisourceSkip));
+        continue;
+      }
+      flush();
+      if (child.tagName in HEADINGS || child.tagName === "p") {
+        const text = clean(textOf(child, wikisourceSkip));
+        if (hasLetters(text)) {
+          blocks.push(child.tagName === "p" ? text : heading(child.tagName, text));
+        }
+      } else walk(child);
+    }
+    flush();
+  };
+  walk(output);
+  return blocks.join("\n\n");
+}
+
+/** Elementos en línea: su texto sigue el párrafo suelto en el que están. */
+const INLINE = new Set([
+  "a",
+  "abbr",
+  "b",
+  "big",
+  "cite",
+  "em",
+  "i",
+  "small",
+  "span",
+  "strong",
+  "sub",
+  "sup",
+  "u",
+]);

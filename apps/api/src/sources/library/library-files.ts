@@ -45,13 +45,12 @@ export async function readLibraryTexts(
 
 const MESSAGES: Record<LibraryProblemCode, string> = {
   DUPLICATE_ID: "id repetido",
+  DUPLICATE_TITLE: "otra parte asignada tiene el mismo título de documento",
   LICENSE_NOT_ALLOWED: "licencia no permitida",
   MISSING_DEATH_YEAR: "sin año de muerte",
   NOT_PUBLIC_DOMAIN: "no han pasado 80 años completos desde su muerte",
   MISSING_FILE: "falta el texto: lanza pnpm sources:fetch",
-  PART_START_NOT_FOUND: "el principio de la parte no está en el texto",
-  PART_START_REPEATED: "el principio de la parte está más de una vez",
-  PART_OUT_OF_ORDER: "las partes no van en el orden del texto",
+  PART_START_NOT_FOUND: "el principio de la parte no está después del de la anterior",
   PART_SKIP_NOT_FOUND: "un párrafo que se salta no está en la parte",
   HASH_MISMATCH: "la huella no coincide; la del texto es",
   TITLE_TOO_LONG: "el título o el autor pasan de 300 caracteres",

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { gutenbergText, libretextsText } from "./library-html.js";
+import { gutenbergText, libretextsText, wikisourceText } from "./library-html.js";
 
 /** Como el HTML de Project Gutenberg (pg57063-images.html), recortado. */
 const GUTENBERG = `<!DOCTYPE html><html><head><title>Stories</title><style>p { margin: 0 }</style></head><body>
@@ -80,7 +80,55 @@ const LIBRETEXTS = `<!DOCTYPE html><html><body>
 <div class="autoattribution"><p>This page titled 5.4 is shared under a CC BY-SA 4.0 license.</p></div>
 </body></html>`;
 
+/** Como el HTML de la API de Wikisource (action=parse) de un artículo del Grove, recortado. */
+const page = (n: number, quality: number) =>
+  `<span><span class="pagenum ws-pagenum" id="${n}" data-page-number="${n}" data-page-quality="${quality}"><span class="pagenum-inner ws-noexport">&#8203;</span></span></span>`;
+const wikisource = (quality = 3) => `<div class="mw-content-ltr mw-parser-output" lang="en">
+<div class="ws-header wst-header ws-noexport"><div class="header-section-text">Haydn, Michael <span class="contributor-text">by Carl Ferdinand Pohl</span></div></div>
+<p><br /></p>
+<div class="prp-pages-output" lang="en">
+<p><style>.mw-parser-output .x{}</style>${page(700, 3)}HAYDN, <span class="smallcaps">Johann Michael</span>, born at Rohrau, Sept. 14, 1737; as soon as&#32;${page(701, quality)}Joseph's voice began to change Michael took all the principal parts. He copied<sup id="cite_ref-1" class="reference"><a href="#cite_note-1">[1]</a></sup> Fux entire.</p>
+<p>In 1757 he was Capellmeister at Grosswardein.</p>
+<table><tr><td>Mass in D</td><td>1754</td></tr></table>
+<div class="wst-right"><p>[ C. F. P. ]</p></div>
+<div class="reflist"><ol class="references"><li id="cite_note-1"><span class="reference-text">A footnote.</span></li></ol></div>
+</div>
+</div>`;
+
 describe("limpieza del HTML de los libros y el manual", () => {
+  describe("Wikisource", () => {
+    it("guarda el texto del artículo, sin cabecera, números de página, notas ni tablas", () => {
+      expect(wikisourceText(wikisource())).toBe(
+        [
+          "HAYDN, Johann Michael, born at Rohrau, Sept. 14, 1737; as soon as Joseph's voice began to change Michael took all the principal parts. He copied Fux entire.",
+          "In 1757 he was Capellmeister at Grosswardein.",
+          "[ C. F. P. ]",
+        ].join("\n\n"),
+      );
+    });
+
+    it("un artículo de un solo párrafo, con el texto suelto y sin <p>, también se guarda", () => {
+      // Como «Albinoni, Tomasso»: Wikisource no envuelve en <p> el único párrafo del artículo.
+      const html = `<div class="mw-parser-output"><div class="prp-pages-output" lang="en">
+<style>.x{}</style>${page(50, 3)}ALBINONI, <span class="smallcaps">Tomasso</span>, dramatic composer.
+Born at Venice. <style>.y{}</style><div class="wst-right">
+<p>[ <a href="/wiki/Author:Edward_H._Donkin">E. H. D.</a> ]</p>
+</div>&#32;
+</div></div>`;
+      expect(wikisourceText(html)).toBe(
+        "ALBINONI, Tomasso, dramatic composer. Born at Venice.\n\n[ E. H. D. ]",
+      );
+    });
+
+    it("un artículo con alguna página sin corregir no entra", () => {
+      expect(() => wikisourceText(wikisource(1))).toThrow("sin corregir");
+    });
+
+    it("sin el texto del libro escaneado, no devuelve nada", () => {
+      expect(() => wikisourceText("<div><p>Otra página.</p></div>")).toThrow("transcrito");
+    });
+  });
+
   describe("Gutenberg", () => {
     const text = gutenbergText(GUTENBERG);
 

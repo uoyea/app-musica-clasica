@@ -36,7 +36,7 @@ La app nunca descarga estos textos mientras funciona: solo los lee `pnpm sources
 
 - Los años de muerte de la tabla salen de las fichas de Project Gutenberg. Se vuelven a comprobar al preparar el índice, igual que el año de cada edición.
 - **Manual:** se usa la copia de LibreTexts (decidido con el autor el 2026-12-30), que tiene licencia CC BY-SA 4.0 en cada página y una página HTML por sección. Se cita a los cuatro autores, LibreTexts y la licencia.
-- **Grove:** solo entran los compositores del catálogo cuyo artículo está transcrito en Wikisource y firmado por un autor identificado que cumple los 80 años. Wikisource está incompleta: lo que no está transcrito no entra. El texto se lee con TextExtracts, como el de Wikipedia.
+- **Grove:** solo entran los compositores del catálogo cuyo artículo está transcrito en Wikisource y firmado por un autor identificado que cumple los 80 años. Wikisource está incompleta: lo que no está transcrito no entra, y un artículo entra solo si todas sus páginas están al menos corregidas (calidad 3 o 4 de Wikisource). El texto se lee del HTML de la API de Wikisource (`action=parse`), porque TextExtracts devuelve vacíos los artículos hechos con páginas escaneadas. Se quitan la cabecera, los números de página, las notas y las tablas.
 - Cada página o libro descargado es un archivo de texto. Sus partes son trozos seguidos de ese archivo: un capítulo, el comentario de una obra o una biografía.
 
 ### Descarga (`pnpm sources:fetch`)
@@ -53,7 +53,7 @@ La app nunca descarga estos textos mientras funciona: solo los lee `pnpm sources
 - De cada título: id, tipo, título, autores con su año de muerte, traductor con su año de muerte si lo hay, año de la edición, licencia, dirección de origen e idioma (`en`).
 - De cada archivo: id, dirección y formato (Gutenberg, LibreTexts o Wikisource).
 - De cada parte: id, título, el principio del párrafo o del título con el que empieza, los párrafos que se saltan si los hay (por ejemplo, una cita larga de otro autor), la huella (SHA-256) de su texto, que es su `revision_id`, a quién se asigna y, si es dudosa, una nota. En el Grove, también el autor de cada artículo.
-- Una parte va desde su principio hasta el principio de la siguiente parte del mismo archivo, o hasta el final. Las partes van en el orden del archivo, y lo que hay antes de la primera no se carga.
+- Una parte va desde su principio hasta el principio de la siguiente parte del mismo archivo, o hasta el final. Las partes van en el orden del archivo, y lo que hay antes de la primera no se carga. El principio de cada parte es el primer bloque, después del principio de la anterior, que empieza por ese texto; puede ser el título completo con sus marcas (`== BEETHOVEN ==`). Así un título repetido, como los del apéndice de un libro, no se confunde.
 - Una parte se asigna a una obra **o** a un compositor, nunca a los dos. La obra se identifica por su id de Open Opus o, si no lo tiene, por su id de Wikidata, que no cambian al reimportar el catálogo. El compositor, por su id de Wikidata.
 - **Asignación:** en el manual, el comentario y la guía de escucha de cada obra van a esa obra, y el resto de la sección, al compositor (decidido con el autor el 2026-12-30). En los libros, cada capítulo sobre una obra va a esa obra, y los capítulos sobre un compositor, a él.
 - Claude propone la asignación mirando el texto y el catálogo, y marca las dudosas. El autor la revisa antes de subirla. Lo que no tiene obra ni compositor claro se queda sin asignar.
@@ -63,8 +63,8 @@ La app nunca descarga estos textos mientras funciona: solo los lee `pnpm sources
 - Valida todo el índice antes de guardar nada. Rechaza con su motivo:
   - un libro cuyo autor o traductor no cumple los 80 años completos, o sin año de muerte;
   - una licencia NC o ND, o una que no sea CC BY-SA 4.0 ni dominio público;
-  - una parte cuya huella no coincide con su texto, o cuyo principio no está en el archivo, está dos veces o va fuera de orden;
-  - un id repetido;
+  - una parte cuya huella no coincide con su texto, o cuyo principio no está después del de la parte anterior;
+  - un id repetido, o dos partes asignadas con el mismo título «libro — parte»;
   - una obra o un compositor que no están en el catálogo.
 - Las partes sin asignar no se cargan, y el comando dice cuántas son.
 - Cada parte asignada es un documento (`source_documents`) con el título «libro — parte», el autor, el año de la edición, la licencia (`CC BY-SA 4.0` o `PUBLIC_DOMAIN`) y la dirección. Sus fragmentos se hacen como los de Wikipedia, sin pasar de 512 tokens y sin cortar frases. La sección de cada fragmento es el título de su parte, o el título interior si lo tiene.
@@ -88,6 +88,7 @@ No cambia ninguna tabla. Se usan `source_documents` y `source_fragments` con los
 
 - **Dado** un texto de Gutenberg con su cabecera y su pie, **cuando** se limpia, **entonces** no queda nada de ellos.
 - **Dada** una sección del manual con una imagen, un enlace de audio y una guía de escucha con minutos y letra, **cuando** se limpia, **entonces** no quedan la imagen ni su pie, ni el audio ni sus intérpretes, ni los minutos ni la letra, y sí la descripción de la guía.
+- **Dado** un artículo del Grove con alguna página sin corregir, **cuando** se descarga, **entonces** no entra.
 - **Dado** un libro de Gutenberg con números de página y notas al pie, **cuando** se limpia, **entonces** no quedan, y sus capítulos salen como títulos.
 - **Dada** una respuesta de más de 5 MB, **cuando** llega, **entonces** se corta y se trata como un fallo.
 

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { gutenbergText, libretextsText } from "./library-html.js";
+import { gutenbergText, libretextsText, wikisourceText } from "./library-html.js";
 import { type LibraryFile, type LibraryIndex, textPath } from "./library-index.js";
 
 /** Lo que la descarga necesita de la red: así los tests usan una versión falsa. */
@@ -16,19 +16,10 @@ export interface FetchedText {
 
 const WIKISOURCE_API = "https://en.wikisource.org/w/api.php";
 
-const ExtractSchema = z.object({
-  query: z.object({
-    pages: z
-      .array(
-        z.object({
-          title: z.string(),
-          missing: z.boolean().optional(),
-          extract: z.string().optional(),
-        }),
-      )
-      .length(1),
-  }),
-});
+const ParseSchema = z.union([
+  z.object({ parse: z.object({ title: z.string(), text: z.string() }) }),
+  z.object({ error: z.object({ code: z.string() }) }),
+]);
 
 /** El título de una página de Wikisource a partir de su dirección: «/wiki/A_B/C» es «A B/C». */
 function wikisourceTitle(url: URL): string {
@@ -37,31 +28,26 @@ function wikisourceTitle(url: URL): string {
 }
 
 /**
- * Un artículo del Grove en Wikisource, en texto plano con TextExtracts, como Wikipedia. Cada
- * línea es un párrafo o un título.
+ * Un artículo del Grove en Wikisource. TextExtracts devuelve vacíos los artículos hechos con
+ * páginas escaneadas, así que se lee el HTML de su API (action=parse) y se limpia.
  */
-async function wikisourceText(file: LibraryFile, http: LibraryHttp): Promise<string> {
+async function wikisourcePage(file: LibraryFile, http: LibraryHttp): Promise<string> {
   const api = new URL(WIKISOURCE_API);
   api.search = new URLSearchParams({
-    action: "query",
-    prop: "extracts",
-    explaintext: "1",
-    exsectionformat: "wiki",
-    titles: wikisourceTitle(new URL(file.url)),
+    action: "parse",
+    prop: "text",
+    page: wikisourceTitle(new URL(file.url)),
     format: "json",
     formatversion: "2",
   }).toString();
-  const parsed = ExtractSchema.safeParse(await http.getJson(api));
+  const parsed = ParseSchema.safeParse(await http.getJson(api));
   if (!parsed.success) throw new Error(`Respuesta inesperada de Wikisource para ${file.url}`);
-  const page = parsed.data.query.pages[0]!;
-  if (page.missing === true || page.extract === undefined || page.extract.trim() === "") {
-    throw new Error(`La página no está en Wikisource: ${file.url}`);
+  if ("error" in parsed.data) throw new Error(`La página no está en Wikisource: ${file.url}`);
+  try {
+    return wikisourceText(parsed.data.parse.text);
+  } catch (error) {
+    throw new Error(`${file.url}: ${error instanceof Error ? error.message : String(error)}`);
   }
-  return page.extract
-    .split("\n")
-    .map((line) => line.replace(/\s+/g, " ").trim())
-    .filter((line) => line !== "")
-    .join("\n\n");
 }
 
 async function download(file: LibraryFile, http: LibraryHttp): Promise<string> {
@@ -71,7 +57,7 @@ async function download(file: LibraryFile, http: LibraryHttp): Promise<string> {
     case "LIBRETEXTS":
       return libretextsText(await http.getText(new URL(file.url)));
     case "WIKISOURCE":
-      return wikisourceText(file, http);
+      return wikisourcePage(file, http);
   }
 }
 
