@@ -39,11 +39,10 @@ Aprobado por el autor ([spec](../specs/analisis-completo.md)). El análisis movi
 ## Specs nuevas, pendientes de aprobar (2026-12-30)
 
 - [F-24](../specs/F-24.md) viaje en el tiempo, [F-25](../specs/F-25.md) tal día como hoy y [F-26](../specs/F-26.md) obra de la semana: para después del MVP, aunque se pueden adelantar.
-- [F-27](../specs/F-27.md) modo concierto: por decidir si entra antes.
 
 ## Siguiente
 
-Todas las specs del MVP están aprobadas. La última, la de [fechas del catálogo](../specs/fechas-catalogo.md) (2026-12-30), sin implementar: la necesita «Tal día como hoy» de F-16.
+Todas las specs del MVP están aprobadas. La última, la de [fechas del catálogo](../specs/fechas-catalogo.md) (2026-12-30), sin implementar: la necesita «Tal día como hoy» de F-16. El [modo concierto](../specs/F-27.md) (F-27) entra en el MVP (2026-12-30), justo después de las fichas y la guía de escucha.
 
 1. F-03 parte 2: generar y ver la ficha, con la conexión del generador local de F-22. Después, la parte 3 de F-03 y la parte 2 del RAG (manual, libros y conciertos). La parte 2 de F-02 (buscar fuera, con foto y añadir obras) espera a F-23 y F-07.
 
