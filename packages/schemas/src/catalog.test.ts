@@ -18,6 +18,8 @@ describe("búsqueda del catálogo", () => {
       q: "K 626",
       locale: "es",
       offset: 0,
+      scoring: [],
+      asText: [],
     });
     expect(SearchQuerySchema.safeParse({ q: " a ", locale: "es" }).success).toBe(false);
     expect(SearchQuerySchema.safeParse({ q: "x".repeat(201), locale: "es" }).success).toBe(false);
