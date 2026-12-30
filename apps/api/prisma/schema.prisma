@@ -230,6 +230,7 @@ model Work {
   composer        Composer         @relation(fields: [composerId], references: [id], onDelete: Restrict)
   searchNames     SearchName[]
   sourceDocuments SourceDocument[]
+  facets          WorkFacet[]
 
   @@index([composerId])
   @@index([isFeatured])
@@ -291,6 +292,38 @@ model AiUsage {
 
   @@index([provider, createdAt])
   @@map("ai_usage")
+}
+
+// Facetas del catálogo (specs/facetas.md).
+
+enum FacetKind {
+  SCORING
+  FORM
+}
+
+/// De dónde sale una faceta. MANUAL es una corrección de un Admin: la carga la respeta.
+enum FacetSource {
+  RULES
+  WIKIDATA
+  SHEET
+  MANUAL
+}
+
+/// Una faceta de una obra: un instrumento, voz o conjunto de su plantilla, o su forma. La época y
+/// el género siguen en compositores y obras.
+model WorkFacet {
+  id     String      @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  workId String      @map("work_id") @db.Uuid
+  kind   FacetKind
+  /// El código de @music/schemas (SCORINGS o FORMS).
+  value  String      @db.VarChar(40)
+  source FacetSource
+
+  work Work @relation(fields: [workId], references: [id], onDelete: Cascade)
+
+  @@unique([workId, kind, value])
+  @@index([kind, value])
+  @@map("work_facets")
 }
 
 // RAG (specs/rag.md): los textos fiables de cada obra y compositor, partidos en fragmentos.

@@ -46,6 +46,8 @@ export interface WorkInfo {
   labelEs: string | null;
   labelCa: string | null;
   codes: Map<CatalogKey, Set<string>>;
+  /** Instrumentación (P870), tal cual: se traduce a la plantilla al cargar (specs/facetas.md). */
+  instrumentation: string[];
 }
 
 const COMPOSERS_PER_QUERY = 100;
@@ -95,6 +97,15 @@ export function workOpusQuery(composerIds: string[]): string {
 }`;
 }
 
+/** La instrumentación de las obras (specs/facetas.md, «De dónde sale cada faceta»). */
+export function workInstrumentationQuery(composerIds: string[]): string {
+  return `SELECT DISTINCT ?item ?instrument WHERE {
+  VALUES ?composer { ${values(composerIds)} }
+  ${workFilter}
+  ?item wdt:P870 ?instrument.
+}`;
+}
+
 /** El primer valor de cada idioma: Wikidata da uno por idioma, pero las filas se repiten. */
 export function parseComposerInfo(rows: SparqlRow[]): Map<string, ComposerInfo> {
   const result = new Map<string, ComposerInfo>();
@@ -131,6 +142,7 @@ export function parseWorks(
   labelRows: SparqlRow[],
   codeRows: SparqlRow[],
   opusRows: SparqlRow[],
+  instrumentRows: SparqlRow[],
 ): Map<string, WorkInfo[]> {
   const works = new Map<string, WorkInfo>();
   const byComposer = new Map<string, WorkInfo[]>();
@@ -149,6 +161,7 @@ export function parseWorks(
         labelEs: null,
         labelCa: null,
         codes: new Map(),
+        instrumentation: [],
       };
       works.set(`${composer}/${id}`, work);
       byComposer.set(composer, [...(byComposer.get(composer) ?? []), work]);
@@ -178,6 +191,14 @@ export function parseWorks(
     if (id === null || row.opus === undefined) continue;
     addCode(id, "OPUS", normalizeNumber(row.opus));
   }
+  for (const row of instrumentRows) {
+    const id = row.item === undefined ? null : entityId(row.item);
+    const instrument = row.instrument === undefined ? null : entityId(row.instrument);
+    if (id === null || instrument === null) continue;
+    for (const work of byId.get(id) ?? []) {
+      if (!work.instrumentation.includes(instrument)) work.instrumentation.push(instrument);
+    }
+  }
   return byComposer;
 }
 
@@ -204,7 +225,10 @@ export async function fetchWorks(
     const labels = await wikimedia.sparql(workLabelsQuery(group));
     const codes = await wikimedia.sparql(workCodesQuery(group));
     const opus = await wikimedia.sparql(workOpusQuery(group));
-    for (const [composer, works] of parseWorks(labels, codes, opus)) result.set(composer, works);
+    const instruments = await wikimedia.sparql(workInstrumentationQuery(group));
+    for (const [composer, works] of parseWorks(labels, codes, opus, instruments)) {
+      result.set(composer, works);
+    }
     onProgress(Math.min(i + group.length, composerIds.length), composerIds.length);
   }
   return result;

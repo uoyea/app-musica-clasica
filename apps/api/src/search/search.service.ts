@@ -1,6 +1,7 @@
 import { Injectable } from "@nestjs/common";
 import {
   type ComposerSummary,
+  type Facet,
   type Locale,
   SEARCH_LIMITS,
   type SearchQuery,
@@ -10,13 +11,17 @@ import {
   workSlug,
 } from "@music/schemas";
 import { Prisma } from "../generated/prisma/client.js";
+import { recognizeFacets } from "../facets/facet-words.js";
 import { PrismaService } from "../prisma/prisma.service.js";
-import { type ParsedQuery, parseQuery } from "./search-text.js";
+import { type ParsedQuery, onlyStopWords, parseQuery } from "./search-text.js";
 
 /**
  * Búsqueda en el catálogo (F-02, parte 1). No usa la IA. El orden: número de catálogo exacto,
  * todas las palabras en el título o el compositor, y palabras parecidas (erratas). A igualdad,
  * primero las destacadas. El texto buscado nunca se registra.
+ *
+ * Las facetas (specs/facetas.md) son filtros que se cumplen siempre: las que se eligen a mano y
+ * las que se reconocen en el texto, que ya no cuentan como texto.
  */
 
 /** Las palabras más cortas no se comparan por parecido: «op» y «la» se parecen a demasiadas. */
@@ -26,6 +31,38 @@ const FUZZY_THRESHOLD = 0.5;
 
 interface RankedId {
   id: string;
+}
+
+/** La condición de una faceta sobre la obra `w`. */
+function facetCondition(facet: Facet): Prisma.Sql {
+  switch (facet.kind) {
+    case "scoring":
+      return Prisma.sql`EXISTS (SELECT 1 FROM work_facets f
+        WHERE f.work_id = w.id AND f.kind = 'SCORING' AND f.value = ${facet.value})`;
+    case "form":
+      return Prisma.sql`EXISTS (SELECT 1 FROM work_facets f
+        WHERE f.work_id = w.id AND f.kind = 'FORM' AND f.value = ${facet.value})`;
+    case "epoch":
+      return Prisma.sql`EXISTS (SELECT 1 FROM composers x
+        WHERE x.id = w.composer_id AND x.epoch = ${facet.value}::"Epoch")`;
+    case "genre":
+      return Prisma.sql`w.genre = ${facet.value}::"Genre"`;
+  }
+}
+
+const allOf = (facets: readonly Facet[]): Prisma.Sql =>
+  facets.length === 0 ? Prisma.sql`TRUE` : Prisma.join(facets.map(facetCondition), " AND ");
+
+const sameFacet = (a: Facet, b: Facet) => a.kind === b.kind && a.value === b.value;
+
+/** Los filtros elegidos a mano, como facetas. */
+function chosenFacets(query: SearchQuery): Facet[] {
+  return [
+    ...query.scoring.map((value) => ({ kind: "scoring", value }) as const),
+    ...(query.form === undefined ? [] : [{ kind: "form", value: query.form } as const]),
+    ...(query.epoch === undefined ? [] : [{ kind: "epoch", value: query.epoch } as const]),
+    ...(query.genre === undefined ? [] : [{ kind: "genre", value: query.genre } as const]),
+  ];
 }
 
 const wordPattern = (word: string) => Prisma.sql`('\\m' || ${word} || '\\M')`;
@@ -66,27 +103,62 @@ export class SearchService {
   constructor(private readonly prisma: PrismaService) {}
 
   async search(query: SearchQuery): Promise<SearchResult> {
-    const parsed = parseQuery(query.q);
+    const recognized = recognizeFacets(query.q, query.asText);
+    const chosen = chosenFacets(query);
+    const filters = [...recognized.facets];
+    for (const facet of chosen)
+      if (!filters.some((known) => sameFacet(known, facet))) filters.push(facet);
+    // Con facetas, lo que queda puede ser solo relleno («para y del»): entonces no se busca texto.
+    const text =
+      recognized.facets.length > 0 && onlyStopWords(recognized.text) ? "" : recognized.text;
+    const parsed = parseQuery(text);
     const size = SEARCH_LIMITS.pageSize;
     const wantWorks = query.type !== "composers";
     const wantComposers = query.type !== "works";
     const [workIds, composerIds] = await Promise.all([
-      wantWorks ? this.#workIds(parsed, query.offset, size + 1) : [],
+      wantWorks ? this.#workIds(parsed, filters, query.offset, size + 1) : [],
       wantComposers ? this.#composerIds(parsed, query.offset, size + 1) : [],
     ]);
-    const [works, composers] = await Promise.all([
+    const [works, composers, blockedBy] = await Promise.all([
       this.#workSummaries(workIds.slice(0, size), query.locale),
       this.#composerSummaries(composerIds.slice(0, size), query.locale),
+      wantWorks && workIds.length === 0 && query.offset === 0
+        ? this.#blockingFacet(parsed, filters)
+        : null,
     ]);
     return {
       works: { items: works, hasMore: workIds.length > size },
       composers: { items: composers, hasMore: composerIds.length > size },
+      recognized: recognized.facets,
+      blockedBy,
     };
   }
 
-  async #workIds(parsed: ParsedQuery, offset: number, limit: number): Promise<string[]> {
+  /** Sin obras: el primer filtro que, quitado, daría alguna (specs/facetas.md). */
+  async #blockingFacet(parsed: ParsedQuery, filters: readonly Facet[]): Promise<Facet | null> {
+    for (const facet of filters) {
+      const others = filters.filter((other) => other !== facet);
+      if ((await this.#workIds(parsed, others, 0, 1)).length > 0) return facet;
+    }
+    return null;
+  }
+
+  async #workIds(
+    parsed: ParsedQuery,
+    filters: readonly Facet[],
+    offset: number,
+    limit: number,
+  ): Promise<string[]> {
     const words = parsed.required;
-    if (words.length === 0 && parsed.catalogNumbers.length === 0) return [];
+    if (words.length === 0 && parsed.catalogNumbers.length === 0) {
+      if (filters.length === 0) return [];
+      // Solo filtros: todas las obras que los cumplen, primero las destacadas.
+      const rows = await this.prisma.$queryRaw<RankedId[]>`
+        SELECT w.id FROM works w WHERE ${allOf(filters)}
+        ORDER BY w.is_featured DESC, w.title, w.id
+        OFFSET ${offset} LIMIT ${limit}`;
+      return rows.map((row) => row.id);
+    }
     const ctes = words.map(worksWithWord);
     const joined =
       words.length === 0
@@ -135,6 +207,7 @@ export class SearchService {
         ) AS t GROUP BY id
       ) AS c
       JOIN works w ON w.id = c.id
+      WHERE ${allOf(filters)}
       ORDER BY c.tier, w.is_featured DESC, c.score DESC, ${optional}
         similarity(${parsed.normalized}, lower(unaccent(w.title))) DESC, w.title, w.id
       OFFSET ${offset} LIMIT ${limit}`;

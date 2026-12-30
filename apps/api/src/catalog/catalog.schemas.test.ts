@@ -214,6 +214,20 @@ describe("esquemas de la precarga del catálogo", () => {
       expect(CopyWorkSchema.safeParse(fromWikidata).success).toBe(true);
     });
 
+    it("una copia anterior, sin instrumentación, se lee con la lista vacía", () => {
+      expect(CopyWorkSchema.parse(work).instrumentation).toEqual([]);
+      expect(CopyWorkSchema.parse({ ...work, instrumentation: ["Q5994"] }).instrumentation).toEqual(
+        ["Q5994"],
+      );
+    });
+
+    it("rechaza una instrumentación con ids que no son de Wikidata o demasiado larga", () => {
+      expect(CopyWorkSchema.safeParse({ ...work, instrumentation: ["piano"] }).success).toBe(false);
+      expect(
+        CopyWorkSchema.safeParse({ ...work, instrumentation: Array(51).fill("Q5994") }).success,
+      ).toBe(false);
+    });
+
     it("rechaza una obra sin ningún id", () => {
       expect(
         CopyWorkSchema.safeParse({ ...work, openOpusId: null, wikidataId: null }).success,

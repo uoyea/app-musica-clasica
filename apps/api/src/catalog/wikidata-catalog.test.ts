@@ -4,6 +4,7 @@ import {
   fetchWorks,
   parseComposerInfo,
   parseWorks,
+  workInstrumentationQuery,
   workLabelsQuery,
 } from "./wikidata-catalog.js";
 
@@ -39,6 +40,12 @@ describe("datos de Wikidata para la copia", () => {
     expect(query).toContain("VALUES ?composer { wd:Q1339 }");
   });
 
+  it("pide la instrumentación (P870) de las obras de los compositores", () => {
+    const query = workInstrumentationQuery(["Q1339"]);
+    expect(query).toContain("VALUES ?composer { wd:Q1339 }");
+    expect(query).toContain("wdt:P870 ?instrument");
+  });
+
   it("junta nombres, catálogos conocidos y opus de cada obra, por compositor", () => {
     const works = parseWorks(
       [
@@ -57,6 +64,12 @@ describe("datos de Wikidata para la copia", () => {
         { item: e("Q161778"), code: "999", catalog: e("Q999999") },
       ],
       [{ item: e("Q5"), opus: "27, No. 2" }],
+      [
+        { item: e("Q161778"), instrument: e("Q8355") },
+        { item: e("Q161778"), instrument: e("Q8355") },
+        { item: e("Q161778"), instrument: e("Q1090674") },
+        { item: e("Q5"), instrument: e("Q5994") },
+      ],
     );
     const bach = works.get("Q1339")!;
     expect(bach.map((work) => work.wikidataId)).toEqual(["Q161778", "Q5"]);
@@ -70,6 +83,9 @@ describe("datos de Wikidata para la copia", () => {
     // Una obra con dos compositores está en los dos, con sus códigos.
     expect(bach[1]!.codes).toEqual(new Map([["OPUS", new Set(["27/2"])]]));
     expect(works.get("Q254")![0]!.codes).toEqual(new Map([["OPUS", new Set(["27/2"])]]));
+    // La instrumentación (P870), tal cual viene y sin repetir, también en los dos compositores.
+    expect(bach[0]!.instrumentation).toEqual(["Q8355", "Q1090674"]);
+    expect(works.get("Q254")![0]!.instrumentation).toEqual(["Q5994"]);
   });
 
   it("pide las obras por grupos y avisa del avance", async () => {
@@ -77,8 +93,8 @@ describe("datos de Wikidata para la copia", () => {
     const progress = vi.fn();
     const ids = Array.from({ length: 10 }, (_, i) => `Q${i + 1}`);
     await fetchWorks({ sparql }, ids, progress);
-    // 2 grupos (8 + 2) × 3 consultas: nombres, catálogos y opus.
-    expect(sparql).toHaveBeenCalledTimes(6);
+    // 2 grupos (8 + 2) × 4 consultas: nombres, catálogos, opus e instrumentación.
+    expect(sparql).toHaveBeenCalledTimes(8);
     expect(progress.mock.calls).toEqual([
       [8, 10],
       [10, 10],

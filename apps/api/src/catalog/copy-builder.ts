@@ -262,6 +262,7 @@ export function buildCopy(inputs: CopyInputs): CopyResult {
           titleCaSource: ca.source,
           genre: null,
           isFeatured: false,
+          instrumentation: work.instrumentation,
         },
         label,
       );
@@ -299,6 +300,7 @@ function openOpusWork(
     titleCaSource: ca.source,
     genre: OPEN_OPUS_GENRES[work.genre] ?? null,
     isFeatured: work.popular || work.recommended,
+    instrumentation: wikidata?.instrumentation ?? [],
   };
 }
 

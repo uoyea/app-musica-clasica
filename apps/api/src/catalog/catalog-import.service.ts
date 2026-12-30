@@ -17,6 +17,7 @@ import {
   type SearchNameData,
   workSearchNames,
 } from "../search/search-names.js";
+import { syncWorkFacets } from "../facets/work-facets.js";
 import { portraitUsable } from "./portraits.js";
 import type { Rejected } from "./sources.js";
 
@@ -242,6 +243,19 @@ export class CatalogImportService {
         report.notInCopy.works = existingWorks
           .notMatched()
           .map((row) => `${row.title} (${describeIds(row)})`);
+
+        // Las facetas (specs/facetas.md), de todas las obras de la copia.
+        const savedWorks = new ExistingRows(
+          await tx.work.findMany({ select: { id: true, openOpusId: true, wikidataId: true } }),
+        );
+        await syncWorkFacets(
+          tx,
+          works.map((work) => ({
+            id: savedWorks.find(work)!.id,
+            title: work.title,
+            instrumentation: work.instrumentation,
+          })),
+        );
 
         // Los nombres de la búsqueda (F-02): de lo que ha cambiado y de lo que aún no los tiene.
         await rebuildSearchNames(

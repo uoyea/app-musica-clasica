@@ -1,4 +1,5 @@
 import {
+  FacetListSchema,
   ComposerDetailSchema,
   ComposerWorksSchema,
   SearchResultSchema,
@@ -49,6 +50,7 @@ const work = (
   titleCaSource: "RULES",
   genre: "ORCHESTRAL",
   isFeatured: false,
+  instrumentation: [],
   ...changes,
 });
 
@@ -73,6 +75,7 @@ const copy: CatalogCopy = {
         needsReview: false,
       },
     }),
+    composer("7", "Compositor Clásico", { epoch: "CLASSICAL" }),
     composer("6", "Maurice Ravel", {
       portrait: {
         file: "Q1178.jpg",
@@ -155,6 +158,23 @@ const copy: CatalogCopy = {
       }),
     ),
     work("5", "Wikidata only", "Solo de Wikidata", "Només de Wikidata", { genre: null }),
+    // Para las facetas (specs/facetas.md).
+    work(
+      "7",
+      "Concertino for piano and wind band",
+      "Concertino para piano y banda",
+      "Concertino per a piano i banda",
+    ),
+    work("7", "Partita for wind band", "Partita para banda", "Partita per a banda"),
+    work(
+      "7",
+      "Sonata for piano in F major",
+      "Sonata para piano en fa mayor",
+      "Sonata per a piano en fa major",
+      {
+        genre: "KEYBOARD",
+      },
+    ),
   ],
 };
 
@@ -242,11 +262,96 @@ describe("búsqueda en el catálogo", () => {
     expect(new Set(all).size).toBe(25);
   });
 
+  describe("facetas (specs/facetas.md)", () => {
+    const parsed = async (query: Record<string, string | string[]>) => {
+      const { body } = await search(query as Record<string, string>).expect(200);
+      return SearchResultSchema.parse(body);
+    };
+
+    it("«obra para piano y banda del clasicismo»: reconoce las tres y solo salen las que las tienen", async () => {
+      const result = await parsed({ q: "obra para piano y banda del clasicismo" });
+      expect(result.recognized).toEqual([
+        { kind: "scoring", value: "PIANO" },
+        { kind: "scoring", value: "WIND_BAND" },
+        { kind: "epoch", value: "CLASSICAL" },
+      ]);
+      expect(result.works.items.map((item) => item.title)).toEqual([
+        "Concertino para piano y banda",
+      ]);
+      expect(result.blockedBy).toBeNull();
+    });
+
+    it("«quartets de corda romàntics» se reconoce igual que en castellano", async () => {
+      const result = await parsed({ q: "quartets de corda romàntics", locale: "ca" });
+      expect(result.recognized).toEqual([
+        { kind: "scoring", value: "STRING_QUARTET" },
+        { kind: "epoch", value: "ROMANTIC" },
+      ]);
+    });
+
+    it("con filtros y sin texto, salen las obras que los cumplen y ningún compositor", async () => {
+      const result = await parsed({ scoring: "WIND_BAND", epoch: "CLASSICAL" });
+      expect(result.works.items.map((item) => item.title).sort()).toEqual([
+        "Concertino para piano y banda",
+        "Partita para banda",
+      ]);
+      expect(result.composers.items).toEqual([]);
+      expect(result.recognized).toEqual([]);
+    });
+
+    it("«sonatas de Beethoven»: la forma y el compositor", async () => {
+      const result = await parsed({ q: "sonatas de Beethoven" });
+      expect(result.recognized).toEqual([{ kind: "form", value: "SONATA" }]);
+      expect(result.works.items.map((item) => item.title)).toEqual([
+        "Sonata para piano n.º 5 en do menor, op. 10 n.º 1",
+      ]);
+    });
+
+    it("sin resultados, dice qué filtro lo impide, y quitado cuenta otra vez como texto", async () => {
+      const blocked = await parsed({ q: "lied mahler" });
+      expect(blocked.recognized).toEqual([{ kind: "form", value: "SONG" }]);
+      expect(blocked.works.items).toEqual([]);
+      expect(blocked.blockedBy).toEqual({ kind: "form", value: "SONG" });
+
+      const asText = await parsed({ q: "lied mahler", asText: "form:SONG" });
+      expect(asText.recognized).toEqual([]);
+      expect(asText.works.items.map((item) => item.title)).toEqual(["La canción de la tierra"]);
+    });
+
+    it("un código de faceta inventado, o sin texto ni filtros, da VALIDATION_ERROR", async () => {
+      const queries: Array<Record<string, string>> = [
+        { scoring: "KAZOO" },
+        { q: "bach", asText: "mood:CALM" },
+        {},
+      ];
+      for (const query of queries) {
+        const { body } = await search(query).expect(400);
+        expect(body.code).toBe("VALIDATION_ERROR");
+      }
+    });
+
+    it("la lista de facetas da cuántas obras tienen cada valor, sin los que no tiene ninguna", async () => {
+      const { body } = await http().get("/api/facets").set("X-Forwarded-For", newIp()).expect(200);
+      const list = FacetListSchema.parse(body);
+      expect(list.scoring).toEqual(
+        expect.arrayContaining([
+          { value: "WIND_BAND", count: 2 },
+          { value: "PIANO", count: 4 },
+        ]),
+      );
+      expect(list.form).toEqual(expect.arrayContaining([{ value: "REQUIEM", count: 2 }]));
+      expect(list.epoch).toEqual(expect.arrayContaining([{ value: "CLASSICAL", count: 3 }]));
+      expect(list.scoring.every((entry) => entry.count > 0)).toBe(true);
+    });
+  });
+
   it("sin resultados devuelve las listas vacías", async () => {
     const { body } = await search({ q: "zzzzqqq" }).expect(200);
     expect(body).toEqual({
       works: { items: [], hasMore: false },
       composers: { items: [], hasMore: false },
+      recognized: [],
+      blockedBy: null,
     });
   });
 

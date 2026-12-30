@@ -33,14 +33,7 @@ export const SEARCH_LIMITS = { minLength: 2, maxLength: 200, pageSize: 20, maxOf
 /** 60 búsquedas por minuto e IP (F-02). */
 export const SEARCH_RATE_LIMIT = { limit: 60, ttlMs: 60_000 };
 
-export const SearchQuerySchema = z.strictObject({
-  q: z.string().trim().min(SEARCH_LIMITS.minLength).max(SEARCH_LIMITS.maxLength),
-  locale: LocaleSchema,
-  /** Para pedir más de una sola lista. Sin él llegan las dos primeras páginas. */
-  type: z.enum(["works", "composers"]).optional(),
-  offset: z.coerce.number().int().min(0).max(SEARCH_LIMITS.maxOffset).default(0),
-});
-export type SearchQuery = z.infer<typeof SearchQuerySchema>;
+/** La consulta y el resultado de la búsqueda están en search.ts, con las facetas. */
 
 const ComposerRefSchema = z.object({
   code: ShortCodeSchema,
@@ -71,14 +64,8 @@ export const ComposerSummarySchema = ComposerRefSchema.extend({
 });
 export type ComposerSummary = z.infer<typeof ComposerSummarySchema>;
 
-const list = <T extends z.ZodType>(item: T) =>
+export const list = <T extends z.ZodType>(item: T) =>
   z.object({ items: z.array(item), hasMore: z.boolean() });
-
-export const SearchResultSchema = z.object({
-  works: list(WorkSummarySchema),
-  composers: list(ComposerSummarySchema),
-});
-export type SearchResult = z.infer<typeof SearchResultSchema>;
 
 export const CodeParamSchema = z.strictObject({ code: ShortCodeSchema });
 export type CodeParam = z.infer<typeof CodeParamSchema>;
