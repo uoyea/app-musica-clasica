@@ -32,6 +32,7 @@ const work = (composerId: string, es: string, ca: string, changes: Partial<CopyW
     titleCaSource: "RULES",
     genre: "ORCHESTRAL",
     isFeatured: false,
+    instrumentation: [],
     ...changes,
   }) satisfies CopyWork;
 

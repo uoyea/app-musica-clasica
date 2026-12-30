@@ -269,6 +269,8 @@ export const CopyWorkSchema = z
     titleCaSource: CopyTitleSourceSchema,
     genre: z.enum(GENRES).nullable(),
     isFeatured: z.boolean(),
+    /** Instrumentación de Wikidata (P870). Las copias anteriores no la traen. */
+    instrumentation: z.array(WikidataIdSchema).max(50).default([]),
   })
   .refine((work) => work.openOpusId !== null || work.wikidataId !== null, {
     message: "Falta el id de Open Opus o el de Wikidata",

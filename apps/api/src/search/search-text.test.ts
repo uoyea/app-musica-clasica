@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { catalogNumbers, normalizeSearchText, parseQuery } from "./search-text.js";
+import { catalogNumbers, normalizeSearchText, onlyStopWords, parseQuery } from "./search-text.js";
 
 describe("normalización del texto de búsqueda", () => {
   it.each([
@@ -63,5 +63,11 @@ describe("lo que se busca", () => {
   it("lee los números de catálogo y no pasa de 10 palabras", () => {
     expect(parseQuery("K 626").catalogNumbers).toEqual(["k 626"]);
     expect(parseQuery("a b c d e f g h i j k l m n").required.length).toBeLessThanOrEqual(10);
+  });
+
+  it("sabe si un texto solo tiene palabras que no cuentan", () => {
+    expect(onlyStopWords("para y del")).toBe(true);
+    expect(onlyStopWords("")).toBe(true);
+    expect(onlyStopWords("de Beethoven")).toBe(false);
   });
 });

@@ -75,6 +75,7 @@ const wdWork = (
   labelEs: null,
   labelCa: null,
   codes: new Map(codes.map(([catalog, code]) => [catalog, new Set([code])])),
+  instrumentation: [],
   ...changes,
 });
 
@@ -179,6 +180,18 @@ describe("armado de la copia", () => {
         titleCa: 'Simfonia núm. 6 en fa major, BWV.1046, "Pastoral"',
         titleCaSource: "RULES",
       });
+    });
+
+    it("una obra enlazada lleva su instrumentación de Wikidata; sin enlazar, ninguna", () => {
+      expect(
+        linked("Brandenburg Concerto no. 1, BWV.1046", { instrumentation: ["Q8355"] }),
+      ).toMatchObject({
+        instrumentation: ["Q8355"],
+      });
+      const { copy } = buildCopy(
+        inputs({ openOpusWorks: new Map([["87", [ooWork("9411", "Sonata")]]]) }),
+      );
+      expect(copy.works[0]).toMatchObject({ wikidataId: null, instrumentation: [] });
     });
 
     it("obra enlazada que las reglas no entienden, con nombre en castellano y no en catalán: Wikidata y el original", () => {
@@ -357,6 +370,7 @@ describe("armado de la copia", () => {
                 wdWork("Q1", "Q7294", {
                   labelEn: "Piano Trio in G minor",
                   labelCa: "Trio en sol menor",
+                  instrumentation: ["Q5994", "Q8355", "Q8371"],
                 }),
                 wdWork("Q2", "Q7294"),
               ],
@@ -387,6 +401,7 @@ describe("armado de la copia", () => {
           titleCaSource: "RULES",
           genre: null,
           isFeatured: false,
+          instrumentation: ["Q5994", "Q8355", "Q8371"],
         },
       ]);
     });

@@ -67,6 +67,7 @@ function work(id: number, changes: Partial<CopyWork> = {}): CopyWork {
     titleCaSource: "RULES",
     genre: "ORCHESTRAL",
     isFeatured: false,
+    instrumentation: [],
     ...changes,
   };
 }
@@ -106,7 +107,7 @@ describe("carga del catálogo", () => {
   });
   afterAll(() => api?.close());
   beforeEach(async () => {
-    await api.prisma.$executeRaw`TRUNCATE search_names, works, composers`;
+    await api.prisma.$executeRaw`TRUNCATE work_facets, search_names, works, composers`;
   });
 
   it("con la base de datos vacía guarda los compositores y las obras, y da sus cifras", async () => {
@@ -407,6 +408,99 @@ describe("carga del catálogo", () => {
       "dos filas distintas",
     );
     expect(await api.prisma.work.findMany({ orderBy: { id: "asc" } })).toEqual(before);
+  });
+
+  describe("facetas (specs/facetas.md)", () => {
+    const facetsOf = async (openOpusId: string) =>
+      (
+        await api.prisma.workFacet.findMany({
+          where: { work: { openOpusId } },
+          select: { kind: true, value: true, source: true },
+          orderBy: [{ kind: "asc" }, { value: "asc" }],
+        })
+      ).map((f) => `${f.kind}:${f.value}:${f.source}`);
+
+    it("cada obra recibe la forma y la plantilla de su título, y la que implica su forma", async () => {
+      await load(
+        copyOf(
+          [bach],
+          [
+            work(1, { title: "Sonata for violin and piano in A major" }),
+            work(2, { title: "Symphony no. 5 in C minor" }),
+            work(3, { title: "Brandenburg Concerto no. 1" }),
+          ],
+        ),
+      );
+      expect(await facetsOf("1")).toEqual([
+        "SCORING:PIANO:RULES",
+        "SCORING:VIOLIN:RULES",
+        "FORM:SONATA:RULES",
+      ]);
+      expect(await facetsOf("2")).toEqual(["SCORING:ORCHESTRA:RULES", "FORM:SYMPHONY:RULES"]);
+      expect(await facetsOf("3")).toEqual([]);
+    });
+
+    it("suma la plantilla del título y la de Wikidata, una vez cada valor y con su fuente", async () => {
+      await load(
+        copyOf(
+          [bach],
+          [
+            work(1, {
+              wikidataId: "Q1",
+              title: "Concerto for violin in A minor",
+              // violín, orquesta de cuerda, continuo y una mandolina que no está en la lista.
+              instrumentation: ["Q8355", "Q1090674", "Q114237252", "Q302497"],
+            }),
+          ],
+        ),
+      );
+      expect(await facetsOf("1")).toEqual([
+        "SCORING:CONTINUO:WIKIDATA",
+        "SCORING:STRING_ORCHESTRA:WIKIDATA",
+        "SCORING:VIOLIN:RULES",
+        "FORM:CONCERTO:RULES",
+      ]);
+    });
+
+    it("repetida con la misma copia, no toca las facetas", async () => {
+      const copy = copyOf([bach], [work(1, { title: "Sonata for violin and piano in A major" })]);
+      await load(copy);
+      const before = await api.prisma.workFacet.findMany({ orderBy: { id: "asc" } });
+      await load(copy);
+      expect(await api.prisma.workFacet.findMany({ orderBy: { id: "asc" } })).toEqual(before);
+    });
+
+    it("con un título cambiado, rehace sus facetas", async () => {
+      await load(copyOf([bach], [work(1, { title: "Sonata for violin and piano in A major" })]));
+      await load(copyOf([bach], [work(1, { title: "Sonata for cello and piano in A major" })]));
+      expect(await facetsOf("1")).toEqual([
+        "SCORING:CELLO:RULES",
+        "SCORING:PIANO:RULES",
+        "FORM:SONATA:RULES",
+      ]);
+    });
+
+    it("respeta la plantilla y la forma corregidas por un Admin, y las de la ficha", async () => {
+      const copy = copyOf([bach], [work(1, { title: "Sonata for violin and piano in A major" })]);
+      await load(copy);
+      const { id } = await api.prisma.work.findUniqueOrThrow({ where: { openOpusId: "1" } });
+      await api.prisma.workFacet.deleteMany({ where: { workId: id } });
+      await api.prisma.workFacet.createMany({
+        data: [
+          { workId: id, kind: "SCORING", value: "FLUTE", source: "MANUAL" },
+          { workId: id, kind: "FORM", value: "SONATINA", source: "MANUAL" },
+        ],
+      });
+      await load(copy);
+      expect(await facetsOf("1")).toEqual(["SCORING:FLUTE:MANUAL", "FORM:SONATINA:MANUAL"]);
+
+      await api.prisma.workFacet.deleteMany({ where: { workId: id } });
+      await api.prisma.workFacet.create({
+        data: { workId: id, kind: "SCORING", value: "HARP", source: "SHEET" },
+      });
+      await load(copy);
+      expect(await facetsOf("1")).toContain("SCORING:HARP:SHEET");
+    });
   });
 
   describe("retratos", () => {

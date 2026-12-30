@@ -119,6 +119,14 @@ export interface ParsedQuery {
 /** Hasta 10 palabras: más no ayudan a encontrar y alargan la consulta. */
 const MAX_WORDS = 10;
 
+/** Si el texto solo tiene palabras que no cuentan («para y del»), o nada. */
+export function onlyStopWords(query: string): boolean {
+  return normalizeSearchText(query)
+    .split(" ")
+    .filter(Boolean)
+    .every((word) => STOP_WORDS.has(word));
+}
+
 export function parseQuery(query: string): ParsedQuery {
   const normalized = normalizeSearchText(query);
   const words = [...new Set(normalized.split(" ").filter(Boolean))].slice(0, MAX_WORDS);
