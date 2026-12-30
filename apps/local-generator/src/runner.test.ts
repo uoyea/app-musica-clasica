@@ -39,7 +39,7 @@ const context = (n: number): GeneratorContext => ({
   movements: [],
   sourcesStatus: "OWN_ARTICLE",
   fragments: {
-    about: [
+    origin: [
       {
         id: FRAGMENT,
         type: "TEXTBOOK",
@@ -56,6 +56,8 @@ const context = (n: number): GeneratorContext => ({
         },
       },
     ],
+    premiere: [],
+    legacy: [],
     form: [],
   },
 });

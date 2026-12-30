@@ -53,8 +53,11 @@ function context(changes: Partial<GeneratorContext> = {}): GeneratorContext {
     ],
     movements: [],
     sourcesStatus: "OWN_ARTICLE",
+    // El estreno sale en tres búsquedas; «Legado» no encuentra nada.
     fragments: {
-      about: [premiere, fragment(LIFE, "Beethoven vivía en Viena.", { owner: "COMPOSER" })],
+      origin: [premiere, fragment(LIFE, "Beethoven vivía en Viena.", { owner: "COMPOSER" })],
+      premiere: [premiere],
+      legacy: [],
       form: [premiere, fragment(FORM, "Tiene cuatro movimientos.", { type: "TEXTBOOK" })],
     },
     ...changes,
@@ -67,7 +70,8 @@ const verdicts = (...supported: boolean[]) => ({
   verdicts: supported.map((value, index) => ({ claim: `C${index + 1}`, supported: value })),
 });
 
-const ABOUT = {
+// Referencias: F1 es el estreno (en tres búsquedas), F2 la vida del compositor y F3 la forma.
+const ORIGIN = {
   paragraphs: [
     {
       claims: [
@@ -79,7 +83,14 @@ const ABOUT = {
   ],
   deeper: [],
 };
-const OVERVIEW = { paragraph: { claims: [claim("Tiene cuatro movimientos.", ["F3"])] } };
+const PREMIERE_PART = {
+  paragraphs: [{ claims: [claim("El estreno fue en diciembre.", ["F1"])] }],
+  deeper: [],
+};
+const OVERVIEW = {
+  paragraphs: [{ claims: [claim("Tiene cuatro movimientos.", ["F3"])] }],
+  deeper: [],
+};
 const FACTS = {
   facts: [
     { kind: "DURATION", value: "unos 33 minutos", source: "F1", quote: "Dura unos 33 minutos." },
@@ -89,6 +100,8 @@ const FACTS = {
     { kind: "INSTRUMENTS", value: "No disponible", source: "F1", quote: "Dura unos 33 minutos." },
   ],
 };
+/** Lo que redacta el modelo para una ficha, en orden: dos apartados, «Cómo es» y los datos. */
+const WRITTEN = [ORIGIN, PREMIERE_PART, OVERVIEW, FACTS];
 
 function llms(replies: { writer: unknown[]; reviewer: unknown[]; translator: unknown[] }) {
   const writer = new FakeLlmProvider(replies.writer, { models: models("gemma4:12b") });
@@ -104,6 +117,8 @@ async function generate(replies: Parameters<typeof llms>[0], ctx = context()) {
   return { result: resultOf(job, fakes), fakes, job };
 }
 
+const text = (value: string, fragmentId: string) => ({ text: value, fragmentIds: [fragmentId] });
+
 describe("referencias escritas en el texto", () => {
   it("se quitan: el lector no sabe qué es F1", () => {
     expect(withoutRefs("Se estrenó en 1808 (F1). Gustó poco (F1, F2).")).toBe(
@@ -113,18 +128,19 @@ describe("referencias escritas en el texto", () => {
   });
 });
 
-describe("cadena de una ficha (F-03 y F-22)", () => {
-  it("redacta, repasa, traduce y entrega con los ids de los fragmentos y sus modelos", async () => {
+describe("cadena de una ficha (F-03, F-22 y fichas extensas)", () => {
+  it("redacta cada apartado con sus fragmentos, repasa, traduce y entrega", async () => {
     const { result, fakes } = await generate({
-      writer: [ABOUT, OVERVIEW, FACTS],
-      // «La obra»: la afirmación con una referencia inventada ya no llega al repaso.
-      reviewer: [verdicts(true, false, true), verdicts(true)],
+      writer: WRITTEN,
+      // «Origen y composición»: la afirmación con una referencia inventada ya no llega al repaso.
+      reviewer: [verdicts(true, false, true), verdicts(true), verdicts(true)],
       translator: [
         {
           claims: [
             { id: "C1", text: "Es va estrenar a Viena el 1808." },
             { id: "C2", text: "Beethoven vivia a Viena." },
-            { id: "C3", text: "Té quatre moviments." },
+            { id: "C3", text: "L'estrena va ser al desembre." },
+            { id: "C4", text: "Té quatre moviments." },
           ],
           facts: [{ id: "D1", value: "uns 33 minuts" }],
         },
@@ -136,14 +152,25 @@ describe("cadena de una ficha (F-03 y F-22)", () => {
       promptVersion: PROMPT_VERSION,
       es: {
         about: {
-          paragraphs: [
-            { claims: [{ text: "Se estrenó en Viena en 1808.", fragmentIds: [PREMIERE] }] },
-            { claims: [{ text: "Beethoven vivía en Viena.", fragmentIds: [LIFE] }] },
+          parts: [
+            {
+              part: "ORIGIN",
+              paragraphs: [
+                { claims: [text("Se estrenó en Viena en 1808.", PREMIERE)] },
+                { claims: [text("Beethoven vivía en Viena.", LIFE)] },
+              ],
+              deeper: [],
+            },
+            {
+              part: "PREMIERE",
+              paragraphs: [{ claims: [text("El estreno fue en diciembre.", PREMIERE)] }],
+              deeper: [],
+            },
           ],
-          deeper: [],
         },
         overview: {
-          paragraph: { claims: [{ text: "Tiene cuatro movimientos.", fragmentIds: [FORM] }] },
+          paragraphs: [{ claims: [text("Tiene cuatro movimientos.", FORM)] }],
+          deeper: [],
         },
         analysis: null,
         facts: [
@@ -157,43 +184,74 @@ describe("cadena de una ficha (F-03 y F-22)", () => {
       },
       ca: {
         about: {
-          paragraphs: [
-            { claims: [{ text: "Es va estrenar a Viena el 1808.", fragmentIds: [PREMIERE] }] },
-            { claims: [{ text: "Beethoven vivia a Viena.", fragmentIds: [LIFE] }] },
+          parts: [
+            {
+              part: "ORIGIN",
+              paragraphs: [
+                { claims: [text("Es va estrenar a Viena el 1808.", PREMIERE)] },
+                { claims: [text("Beethoven vivia a Viena.", LIFE)] },
+              ],
+              deeper: [],
+            },
+            {
+              part: "PREMIERE",
+              paragraphs: [{ claims: [text("L'estrena va ser al desembre.", PREMIERE)] }],
+              deeper: [],
+            },
           ],
-          deeper: [],
         },
         overview: {
-          paragraph: { claims: [{ text: "Té quatre moviments.", fragmentIds: [FORM] }] },
+          paragraphs: [{ claims: [text("Té quatre moviments.", FORM)] }],
+          deeper: [],
         },
         analysis: null,
         facts: [{ kind: "DURATION", value: "uns 33 minuts" }],
       },
     });
+    // «Legado» no tiene fragmentos: no se le pide nada al modelo.
+    expect(fakes.writer.requests).toHaveLength(4);
+    // Cada llamada lleva solo los fragmentos de su búsqueda, y el estreno es F1 en todas.
+    const [origin, premiere, overview] = fakes.writer.requests;
+    expect(origin!.prompt).toContain("Beethoven vivía en Viena.");
+    expect(premiere!.prompt).not.toContain("Beethoven vivía en Viena.");
+    expect(premiere!.prompt).toContain('"F1"');
+    expect(overview!.prompt).toContain('"F3"');
     // Las fuentes van como datos, nunca en las instrucciones.
-    const write = fakes.writer.requests[0]!;
-    expect(write.system).not.toContain("22 de diciembre");
-    expect(write.prompt).toContain("Se estrenó el 22 de diciembre de 1808");
+    expect(origin!.system).not.toContain("22 de diciembre");
+    expect(origin!.prompt).toContain("Se estrenó el 22 de diciembre de 1808");
     // El repaso recibe cada afirmación con el texto de lo que cita.
     expect(fakes.reviewer.requests[0]!.prompt).toContain("Beethoven vivía en Viena.");
   });
 
-  it("si el repaso quita más de la mitad, la redacta otra vez, una sola vez", async () => {
-    const { result, fakes, job } = await generate({
-      writer: [
-        ABOUT,
-        OVERVIEW,
-        { facts: [] },
-        { paragraphs: ABOUT.paragraphs.slice(0, 1).concat(ABOUT.paragraphs[0]!), deeper: [] },
+  it("si el repaso le quita más de la mitad a un apartado, se redacta otra vez solo ese", async () => {
+    const rewritten = {
+      paragraphs: [
+        ORIGIN.paragraphs[0]!,
+        { claims: [claim("Se estrenó en 1808.", ["F1"]), claim("Gustó.", ["F2"])] },
       ],
-      reviewer: [verdicts(false, false, true), verdicts(true), verdicts(true, true, false, false)],
+      deeper: [],
+    };
+    const { result, fakes, job } = await generate({
+      writer: [...WRITTEN, rewritten],
+      reviewer: [
+        verdicts(false, false, true),
+        verdicts(true),
+        verdicts(true),
+        verdicts(true, true, false, false),
+      ],
       translator: [{ claims: [], facts: [] }],
     });
-    expect(fakes.writer.requests).toHaveLength(4);
-    expect(fakes.reviewer.requests).toHaveLength(3);
-    // Para la evaluación (F-22): 3 de «La obra» (la de F9 ya no llega), 1 de «Cómo es» y 4 de la
-    // nueva «La obra»; el repaso quita 2 y 2.
-    expect(job.stats).toEqual({ reviewed: 8, removed: 4, invalidResponses: 0, rewritten: 1 });
+    expect(fakes.writer.requests).toHaveLength(5);
+    expect(fakes.writer.requests[4]!.system).toBe(fakes.writer.requests[0]!.system);
+    expect(fakes.reviewer.requests).toHaveLength(4);
+    // 3 de «Origen», 1 de «Estreno», 1 de «Cómo es» y 4 del nuevo «Origen»; el repaso quita 2 y 2.
+    expect(job.stats).toEqual({
+      reviewed: 9,
+      removed: 4,
+      copied: 0,
+      invalidResponses: 0,
+      rewritten: 1,
+    });
     expect(result).toMatchObject({
       outcome: "DONE",
       // La traducción no trae todos los textos: se entrega sin catalán.
@@ -201,9 +259,54 @@ describe("cadena de una ficha (F-03 y F-22)", () => {
       models: { translator: null },
       es: {
         about: {
-          paragraphs: [
+          parts: [
             {
-              claims: [{ text: "Se estrenó en Viena en 1808." }, { text: "Fue un éxito enorme." }],
+              part: "ORIGIN",
+              paragraphs: [
+                {
+                  claims: [
+                    { text: "Se estrenó en Viena en 1808." },
+                    { text: "Fue un éxito enorme." },
+                  ],
+                },
+              ],
+            },
+            { part: "PREMIERE" },
+          ],
+        },
+      },
+    });
+  });
+
+  it("una afirmación que copia 8 palabras de su fragmento se quita antes del repaso", async () => {
+    const copy = claim("Se estrenó el 22 de diciembre de 1808 en Viena.", ["F1"]);
+    const { result, fakes, job } = await generate({
+      writer: [
+        {
+          paragraphs: [{ claims: [copy, claim("Beethoven vivía en Viena.", ["F2"])] }],
+          deeper: [],
+        },
+        // Solo copia: el apartado se queda vacío sin repasarlo y se redacta otra vez.
+        { paragraphs: [{ claims: [copy] }], deeper: [] },
+        OVERVIEW,
+        FACTS,
+        PREMIERE_PART,
+      ],
+      reviewer: [verdicts(true), verdicts(true), verdicts(true)],
+      translator: [{ claims: [], facts: [] }],
+    });
+    expect(fakes.reviewer.requests).toHaveLength(3);
+    expect(fakes.reviewer.requests[0]!.prompt).not.toContain("22 de diciembre");
+    expect(job.stats).toMatchObject({ copied: 2, reviewed: 5, removed: 0, rewritten: 1 });
+    expect(result).toMatchObject({
+      outcome: "DONE",
+      es: {
+        about: {
+          parts: [
+            { part: "ORIGIN", paragraphs: [{ claims: [{ text: "Beethoven vivía en Viena." }] }] },
+            {
+              part: "PREMIERE",
+              paragraphs: [{ claims: [{ text: "El estreno fue en diciembre." }] }],
             },
           ],
         },
@@ -214,8 +317,8 @@ describe("cadena de una ficha (F-03 y F-22)", () => {
   it("una respuesta que no cumple el esquema se pide hasta 3 veces; después la ficha falla", async () => {
     const invalid = { otra: "cosa" };
     const recovered = await generate({
-      writer: [invalid, invalid, ABOUT, OVERVIEW, { facts: [] }],
-      reviewer: [verdicts(true, true, true), verdicts(true)],
+      writer: [invalid, invalid, ...WRITTEN],
+      reviewer: [verdicts(true, true, true), verdicts(true), verdicts(true)],
       translator: [invalid, invalid, invalid],
     });
     expect(recovered.result).toMatchObject({ outcome: "DONE", ca: null });
@@ -229,7 +332,7 @@ describe("cadena de una ficha (F-03 y F-22)", () => {
     expect(failed.result).toEqual({ outcome: "FAILED", reason: "WRITER_INVALID_RESPONSE" });
 
     const unreviewed = await generate({
-      writer: [ABOUT, OVERVIEW, { facts: [] }],
+      writer: WRITTEN,
       reviewer: [invalid, invalid, invalid],
       translator: [],
     });
@@ -238,8 +341,15 @@ describe("cadena de una ficha (F-03 y F-22)", () => {
 
   it("sin veredicto cuenta como sin respaldo; si no queda nada, la ficha ha fallado", async () => {
     const { result } = await generate({
-      writer: [ABOUT, OVERVIEW, { facts: [] }, ABOUT, OVERVIEW],
-      reviewer: [{ verdicts: [] }, verdicts(false), { verdicts: [] }, { verdicts: [] }],
+      writer: [...WRITTEN, ORIGIN, PREMIERE_PART, OVERVIEW],
+      reviewer: [
+        { verdicts: [] },
+        { verdicts: [] },
+        verdicts(false),
+        { verdicts: [] },
+        { verdicts: [] },
+        { verdicts: [] },
+      ],
       translator: [],
     });
     expect(result).toEqual({ outcome: "FAILED", reason: "NO_SUPPORTED_CLAIMS" });
@@ -248,11 +358,13 @@ describe("cadena de una ficha (F-03 y F-22)", () => {
   it("con varias fichas, cada modelo las hace todas antes de pasar al siguiente", async () => {
     const order: string[] = [];
     const fakes = llms({
-      writer: [ABOUT, OVERVIEW, { facts: [] }, ABOUT, OVERVIEW, { facts: [] }],
+      writer: [...WRITTEN, ...WRITTEN],
       reviewer: [
         verdicts(true, true, true),
         verdicts(true),
+        verdicts(true),
         verdicts(true, true, true),
+        verdicts(true),
         verdicts(true),
       ],
       translator: [new LlmUnavailableError("NETWORK"), new LlmUnavailableError("NETWORK")],
@@ -268,7 +380,7 @@ describe("cadena de una ficha (F-03 y F-22)", () => {
     // Ollama caído no se trata como una ficha fallida: se para la sesión.
     await expect(runPipeline(jobs, fakes)).rejects.toBeInstanceOf(LlmUnavailableError);
     expect(order.join(" ")).toBe(
-      "writer writer writer writer writer writer reviewer reviewer reviewer reviewer translator",
+      [...Array(8).fill("writer"), ...Array(6).fill("reviewer"), "translator"].join(" "),
     );
   });
 

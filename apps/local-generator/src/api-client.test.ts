@@ -87,7 +87,7 @@ describe("cliente de la API del generador (F-22)", () => {
       facts: [],
       movements: [],
       sourcesStatus: "OWN_ARTICLE",
-      fragments: { about: [], form: [] },
+      fragments: { origin: [], premiere: [], legacy: [], form: [] },
     };
     const { client, calls } = api(json(context), json({ code: "WORK_NOT_FOUND" }, 404));
     expect(await client.evaluationContext("Q12016")).toEqual(context);

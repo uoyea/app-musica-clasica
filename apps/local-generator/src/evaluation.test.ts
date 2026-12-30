@@ -15,8 +15,8 @@ import {
   FIND_FACTS_SYSTEM,
   REVIEW_SYSTEM,
   TRANSLATE_SYSTEM,
-  WRITE_ABOUT_SYSTEM,
   WRITE_OVERVIEW_SYSTEM,
+  writePartSystem,
 } from "./prompts.js";
 import { saveReport } from "./report.js";
 
@@ -49,7 +49,7 @@ const context = (title: string): EvaluationContext => ({
   facts: [],
   movements: [],
   sourcesStatus: "OWN_ARTICLE",
-  fragments: { about: [FRAGMENT], form: [FRAGMENT] },
+  fragments: { origin: [FRAGMENT], premiere: [], legacy: [], form: [FRAGMENT] },
 });
 
 /** Un modelo falso que responde según las instrucciones que recibe. */
@@ -70,7 +70,7 @@ class ScriptedLlm implements LlmProvider {
 
   #reply(request: LlmRequest<unknown>): unknown {
     const claim = (text: string) => ({ text, sources: ["F1"] });
-    if (request.system === WRITE_ABOUT_SYSTEM) {
+    if (request.system === writePartSystem("ORIGIN")) {
       return {
         paragraphs: [
           { claims: [claim("Se publicaron en 1725.")] },
@@ -80,7 +80,7 @@ class ScriptedLlm implements LlmProvider {
       };
     }
     if (request.system === WRITE_OVERVIEW_SYSTEM) {
-      return { paragraph: { claims: [claim("Son cuatro conciertos.")] } };
+      return { paragraphs: [{ claims: [claim("Son cuatro conciertos.")] }], deeper: [] };
     }
     if (request.system.startsWith(FIND_FACTS_SYSTEM)) return { facts: [] };
     const prompt = JSON.parse(request.prompt) as Record<string, { id: string; texto: string }[]>;
@@ -214,13 +214,14 @@ describe("evaluación de los modelos (F-22)", () => {
     expect(first!.sheets[0]!.job.stats).toEqual({
       reviewed: 3,
       removed: 1,
+      copied: 0,
       invalidResponses: 0,
       rewritten: 0,
     });
     expect(first!.ms).toBe(30_000);
     // Cada modelo hizo las dos obras antes de pasar al siguiente (F-22).
     expect(providers.get("gemma4:12b")!.systems.slice(0, 2)).toEqual([
-      WRITE_ABOUT_SYSTEM,
+      writePartSystem("ORIGIN"),
       WRITE_OVERVIEW_SYSTEM,
     ]);
   });
@@ -255,7 +256,9 @@ describe("evaluación de los modelos (F-22)", () => {
     );
     expect(sheet).toContain("# Las cuatro estaciones");
     expect(sheet).toContain("## Castellano");
+    expect(sheet).toContain("#### Origen y composición");
     expect(sheet).toContain("Se publicaron en 1725. [1]");
+    expect(sheet).toContain("### Cómo es");
     // Lo que quitó el repaso no aparece.
     expect(sheet).not.toContain("éxito enorme");
     expect(sheet).toContain("## Català");
@@ -266,7 +269,7 @@ describe("evaluación de los modelos (F-22)", () => {
 
     const summary = await readFile(join(saved, "resumen.md"), "utf8");
     expect(summary).toContain(
-      "| gemma4:12b | ministral-3:14b | 2 | 0 | 15 s | 6 | 2 (33 %) | 0 | 0 | 2 |",
+      "| gemma4:12b | ministral-3:14b | 2 | 0 | 15 s | 6 | 2 (33 %) | 0 (0 %) | 0 | 0 | 2 |",
     );
     expect(summary).toContain("Variaciones Goldberg (Q213728)");
     expect(summary).toContain("WORK_NOT_FOUND");
