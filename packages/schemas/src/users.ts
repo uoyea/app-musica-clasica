@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { LocaleSchema } from "./locale.js";
+import { GenerationStatusSchema, NoticeTypeSchema } from "./sheets.js";
 
 export const LEVELS = ["BEGINNER", "INTERMEDIATE", "EXPERT"] as const;
 export const LevelSchema = z.enum(LEVELS);
@@ -70,6 +71,23 @@ export const AccountExportSchema = z.object({
       lastUsedAt: z.iso.datetime(),
       expiresAt: z.iso.datetime(),
       closedAt: z.iso.datetime().nullable(),
+    }),
+  ),
+  /** Las fichas que ha pedido (F-03 y F-22). */
+  sheetRequests: z.array(
+    z.object({
+      workCode: z.string(),
+      workTitle: z.string(),
+      requestedAt: z.iso.datetime(),
+      status: GenerationStatusSchema,
+    }),
+  ),
+  notices: z.array(
+    z.object({
+      type: NoticeTypeSchema,
+      workCode: z.string(),
+      createdAt: z.iso.datetime(),
+      readAt: z.iso.datetime().nullable(),
     }),
   ),
 });

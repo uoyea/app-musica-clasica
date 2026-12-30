@@ -11,6 +11,7 @@ import { RolesService } from "../auth/roles.service.js";
 import { AppException } from "../common/app-exception.js";
 import type { Session } from "../generated/prisma/client.js";
 import { PrismaService } from "../prisma/prisma.service.js";
+import { workTitle } from "../search/search.service.js";
 
 /** La cuenta de quien hace la petición. `userId` siempre es el de su sesión. */
 @Injectable()
@@ -54,8 +55,17 @@ export class UsersService {
   async exportData(userId: string): Promise<AccountExport> {
     const user = await this.prisma.user.findUniqueOrThrow({
       where: { id: userId },
-      include: { sessions: { orderBy: { createdAt: "asc" } } },
+      include: {
+        sessions: { orderBy: { createdAt: "asc" } },
+        sheetRequests: { include: { item: true }, orderBy: { createdAt: "asc" } },
+        notices: { include: { work: true }, orderBy: { createdAt: "asc" } },
+      },
     });
+    const locale = LocaleSchema.parse(user.locale);
+    const requested = await this.prisma.work.findMany({
+      where: { id: { in: user.sheetRequests.map((request) => request.item.subjectId) } },
+    });
+    const works = new Map(requested.map((work) => [work.id, work]));
     return {
       exportedAt: new Date().toISOString(),
       account: {
@@ -65,7 +75,7 @@ export class UsersService {
         displayName: user.displayName,
         avatarUrl: user.avatarUrl,
         role: user.role,
-        locale: LocaleSchema.parse(user.locale),
+        locale,
         level: user.level,
         legalAcceptedAt: user.legalAcceptedAt?.toISOString() ?? null,
         legalVersion: user.legalVersion,
@@ -73,15 +83,50 @@ export class UsersService {
         lastLoginAt: user.lastLoginAt.toISOString(),
       },
       sessions: exportSessions(user.sessions),
+      sheetRequests: user.sheetRequests.flatMap((request) => {
+        const work = works.get(request.item.subjectId);
+        return work === undefined
+          ? []
+          : [
+              {
+                workCode: work.shortCode,
+                workTitle: workTitle(work, locale),
+                requestedAt: request.createdAt.toISOString(),
+                status: request.item.status,
+              },
+            ];
+      }),
+      notices: user.notices.map((notice) => ({
+        type: notice.type,
+        workCode: notice.work.shortCode,
+        createdAt: notice.createdAt.toISOString(),
+        readAt: notice.readAt?.toISOString() ?? null,
+      })),
     };
   }
 
   /** Borra la cuenta y, en cascada, todo lo suyo. */
   async deleteAccount(userId: string, email: string): Promise<void> {
-    const { count } = await this.prisma.user.deleteMany({
-      where: { id: userId, email: email.toLowerCase() },
+    await this.prisma.$transaction(async (tx) => {
+      const requested = await tx.sheetRequest.findMany({
+        where: { userId },
+        select: { itemId: true },
+      });
+      const { count } = await tx.user.deleteMany({
+        where: { id: userId, email: email.toLowerCase() },
+      });
+      if (count === 0) throw new AppException("ACCOUNT_EMAIL_MISMATCH", HttpStatus.BAD_REQUEST);
+      // Sus peticiones se borran en cascada. La ficha que ya nadie quiere sale de la cola (F-22);
+      // la que se está generando sigue.
+      await tx.generationItem.deleteMany({
+        where: {
+          id: { in: requested.map((request) => request.itemId) },
+          origin: "REQUEST",
+          status: { in: ["PENDING", "FAILED"] },
+          requests: { none: {} },
+        },
+      });
     });
-    if (count === 0) throw new AppException("ACCOUNT_EMAIL_MISMATCH", HttpStatus.BAD_REQUEST);
     this.#logger.log({ event: "ACCOUNT_DELETED", userId }, "Cuenta borrada");
   }
 }
