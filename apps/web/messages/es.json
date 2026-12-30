@@ -16,7 +16,7 @@
     "adminUsers": "Usuarios",
     "adminLogs": "Logs técnicos",
     "search": "Buscar",
-    "adminRequests": "Peticiones de fichas"
+    "adminBatches": "Lotes"
   },
   "Languages": {
     "label": "Idioma",
@@ -171,7 +171,9 @@
     "COMPOSER_NOT_FOUND": "Ese compositor no está en el catálogo.",
     "PORTRAIT_NOT_FOUND": "Ese retrato no está disponible.",
     "REQUEST_LIST_FULL": "Ya tienes el máximo de fichas pendientes. Podrás pedir otra cuando alguna deje de estar pendiente.",
-    "REQUEST_NOT_FOUND": "Esa petición ya no está pendiente. Recarga la lista."
+    "REQUEST_NOT_FOUND": "Esa petición ya no está pendiente. Recarga la lista.",
+    "RESERVATION_EXPIRED": "La reserva ha caducado.",
+    "SOURCES_UNAVAILABLE": "Las fuentes no responden. Prueba más tarde."
   },
   "Legal": {
     "eyebrow": "Textos legales",
@@ -393,7 +395,7 @@
       "users": "Usuarios",
       "logs": "Logs técnicos",
       "back": "Volver a la app",
-      "requests": "Peticiones"
+      "batches": "Lotes"
     },
     "loading": "Cargando…",
     "retry": "Reintentar",
@@ -507,6 +509,7 @@
       }
     },
     "requests": {
+      "title": "Peticiones",
       "intro": "Las fichas que piden los usuarios, primero las que quiere más gente. No se ve quién las pide.",
       "count": "{count, plural, one {# petición} other {# peticiones}}",
       "empty": "No hay peticiones pendientes.",
@@ -521,7 +524,33 @@
       "cancel": "Cancelar",
       "confirmTitle": "¿Descartar la petición?",
       "confirmText": "{count, plural, one {# persona la pidió: recibirá un aviso y podrá volver a pedirla.} other {# personas la pidieron: recibirán un aviso y podrán volver a pedirla.}}",
-      "discarded": "Petición descartada: «{title}». Se ha avisado a quienes la pidieron."
+      "discarded": "Petición descartada: «{title}». Se ha avisado a quienes la pidieron.",
+      "retry": "Reintentar",
+      "retried": "La petición vuelve a la cola: «{title}»."
+    },
+    "batches": {
+      "intro": "El generador del PC redacta las fichas. Aquí están su token y las fichas que piden los usuarios."
+    },
+    "generator": {
+      "title": "Generador",
+      "intro": "El programa del PC se identifica con este token. Solo sirve para generar fichas y caduca a los 90 días.",
+      "none": "No hay ningún token activo.",
+      "active": "Token activo. Caduca el {expires}. Último uso: {used}.",
+      "create": "Crear token",
+      "replace": "Crear otro",
+      "revoke": "Revocar",
+      "cancel": "Cancelar",
+      "createTitle": "¿Crear el token?",
+      "createText": "Se verá una sola vez. Cópialo y guárdalo en el archivo .env del PC, que nunca se sube al repositorio.",
+      "replaceTitle": "¿Crear otro token?",
+      "replaceText": "El token actual dejará de valer al momento. El nuevo se verá una sola vez.",
+      "revokeTitle": "¿Revocar el token?",
+      "revokeText": "El generador dejará de funcionar al momento, hasta que crees otro.",
+      "createdLabel": "Token nuevo",
+      "createdHint": "Cópialo ahora: no se volverá a ver. Guárdalo en el archivo .env del PC.",
+      "copy": "Copiar",
+      "copied": "Copiado",
+      "revoked": "Token revocado."
     }
   },
   "Scorings": {

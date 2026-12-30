@@ -62,7 +62,7 @@ test("pide la ficha, el SuperAdmin la descarta y le llega el aviso", async ({
   await setOwnIp(adminContext);
   const admin = await adminContext.newPage();
   await signUp(admin, newPerson({ email: SUPERADMIN_EMAIL, name: "Jefa del panel" }));
-  await admin.goto("/es/administracion/peticiones");
+  await admin.goto("/es/administracion/lotes");
   const line = admin.getByRole("listitem").filter({ hasText: title });
   await expect(line).toContainText("1 persona");
   await expect(line).not.toContainText(/@example\.test/);
