@@ -9,6 +9,7 @@ const VALID = {
   GOOGLE_CALLBACK_URL: "http://localhost:3000/api/auth/google/callback",
   JWT_ACCESS_SECRET: "a".repeat(32),
   COOKIE_SECRET: "b".repeat(32),
+  EXTERNAL_API_CONTACT: "https://github.com/uoyea/app-musica-clasica",
 };
 
 describe("validateEnv", () => {
@@ -87,6 +88,8 @@ describe("validateEnv", () => {
     ["GOOGLE_TOKEN_URL", "https://malo.example/token"],
     ["TRUST_PROXY", "true"],
     ["LOG_LEVEL", "verbose"],
+    ["EXTERNAL_API_CONTACT", "http://inseguro.example"],
+    ["EXTERNAL_API_CONTACT", "ni-correo-ni-url"],
   ])("rechaza %s=%s", (name, value) => {
     expect(() => validateEnv({ ...VALID, [name]: value })).toThrow(name);
   });

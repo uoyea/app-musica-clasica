@@ -1,5 +1,7 @@
+export * from "./embedding-provider.js";
 export * from "./errors.js";
 export * from "./estimate.js";
+export * from "./fake-embedding-provider.js";
 export * from "./fake-llm-provider.js";
 export * from "./llm-provider.js";
 export * from "./openai-compatible.js";

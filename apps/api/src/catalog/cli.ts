@@ -16,16 +16,16 @@ export function loadRootEnv(root: string = findRepoRoot()): void {
   if (existsSync(path)) process.loadEnvFile(path);
 }
 
-/** Los comandos que consultan Wikidata y Commons no arrancan sin CATALOG_CONTACT (spec, «Fuentes»). */
+/** Los comandos que consultan Wikidata y Commons no arrancan sin EXTERNAL_API_CONTACT (spec, «Fuentes»). */
 export function networkContact(env: NodeJS.ProcessEnv = process.env): string {
   const result = CatalogNetworkEnvSchema.safeParse(env);
   if (!result.success) {
     throw new Error(
-      `Falta CATALOG_CONTACT en .env, o no es válida: ${z.prettifyError(result.error)}\n` +
+      `Falta EXTERNAL_API_CONTACT en .env, o no es válida: ${z.prettifyError(result.error)}\n` +
         "Pon una dirección https o un correo de contacto, como pide Wikimedia.",
     );
   }
-  return result.data.CATALOG_CONTACT;
+  return result.data.EXTERNAL_API_CONTACT;
 }
 
 /** Lee y valida un archivo JSON del catálogo. Si no existe, devuelve `missing`. */

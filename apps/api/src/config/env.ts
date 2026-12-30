@@ -54,6 +54,20 @@ const EnvSchema = z
     GOOGLE_AUTHORIZATION_URL: localUrl,
     GOOGLE_TOKEN_URL: localUrl,
     GOOGLE_USERINFO_URL: localUrl,
+    /**
+     * Contacto que piden Wikipedia, Wikidata, Commons y MusicBrainz en el User-Agent: una dirección
+     * https o un correo (specs/rag.md, «Seguridad»).
+     */
+    EXTERNAL_API_CONTACT: z
+      .string()
+      .trim()
+      .max(200)
+      .refine(
+        (value) =>
+          z.email().safeParse(value).success ||
+          z.url({ protocol: /^https$/ }).safeParse(value).success,
+        "Debe ser un correo o una dirección https",
+      ),
     /** Proveedores de IA. El que no tiene clave no se usa; sin ninguna, la IA queda desactivada. */
     GROQ_API_KEY: optionalText,
     CLOUDFLARE_ACCOUNT_ID: z.preprocess(

@@ -11,15 +11,19 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run --project unit",
     "test:integration": "vitest run --project integration",
-    "test:cov": "vitest run --coverage",
+    "test:cov": "vitest run --project unit --project integration --coverage",
     "prisma:generate": "prisma generate",
     "prisma:migrate": "prisma migrate deploy",
     "catalog:match-composers": "nest build && node dist/catalog/match-composers.cli.js",
     "catalog:refresh": "nest build && node dist/catalog/refresh.cli.js",
     "catalog:import": "nest build && node dist/catalog/import.cli.js",
-    "ai:check": "nest build && node dist/ai/check.cli.js"
+    "ai:check": "nest build && node dist/ai/check.cli.js",
+    "models:fetch": "nest build && node dist/embeddings/models-fetch.cli.js",
+    "catalog:embed": "nest build && node dist/sources/catalog-embed.cli.js",
+    "test:embeddings": "vitest run --project embeddings"
   },
   "dependencies": {
+    "@huggingface/transformers": "^4.3.2",
     "@music/ai": "workspace:*",
     "@music/schemas": "workspace:*",
     "@nestjs/common": "^12.7.3",
