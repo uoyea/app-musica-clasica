@@ -1,6 +1,6 @@
 # Instalar Ollama en Windows
 
-Ollama ejecuta modelos de IA en tu propio PC. El generador local de fichas ([F-22](../specs/F-22.md)) lo usa para redactar, repasar y traducir sin gastar la cuota de la IA externa. Esta guía cubre la instalación y los modelos. Cómo usar el generador se añadirá al implementar F-22.
+Ollama ejecuta modelos de IA en tu propio PC. El generador local de fichas ([F-22](../specs/F-22.md)) lo usa para redactar, repasar y traducir sin gastar la cuota de la IA externa. Esta guía cubre la instalación, los modelos y cómo poner en marcha el generador.
 
 Todo lo que dice esta guía está sacado de la [documentación oficial de Ollama](https://docs.ollama.com/windows). Si algo no coincide con lo que ves, manda la documentación oficial: avisa para corregir la guía.
 
@@ -75,8 +75,26 @@ Dos cosas que pueden despistar con `gemma4:12b`:
 
 Comprobado el 2026-12-26 con una RTX 5070 de 12 GB y Ollama 0.40.26: los dos modelos se ejecutan en la tarjeta, `gemma4:12b` a unos 120 tokens por segundo y `ministral-3:14b` a unos 67.
 
+## 6. Poner en marcha el generador
+
+1. Con la API en marcha, entra en el panel como SuperAdmin, abre «Lotes» y crea el token del generador. Se ve una sola vez: cópialo.
+2. En el archivo `.env` de la raíz del proyecto, rellena:
+   - `GENERATOR_TOKEN`: el token que acabas de copiar.
+   - `GENERATOR_WRITER_MODEL`: el modelo que redacta, por ejemplo `gemma4:12b`.
+   - `GENERATOR_REVIEWER_MODEL`: el que repasa. Tiene que ser otro, por ejemplo `ministral-3:14b`.
+   - `GENERATOR_TRANSLATOR_MODEL`: el que traduce al catalán. Si lo dejas vacío, traduce el que redacta.
+   - `API_URL`: ya viene para la API en tu PC. Para la del servidor, su dirección con `https`.
+3. Abre una terminal en la carpeta del proyecto y escribe `pnpm generator:start`.
+
+Al arrancar, comprueba que Ollama responde y que tiene los modelos. Si falta alguno, dice cómo descargarlo. Después reserva hasta 10 obras de la cola, genera sus fichas y las entrega, y vuelve a empezar. Cada ficha tarda alrededor de un minuto. Cuando no hay nada pendiente, mira la cola cada minuto.
+
+Para pararlo, pulsa Ctrl+C: libera las obras que tenía reservadas, que vuelven a la cola. Si cierras la terminal sin más, vuelven solas a los 10 minutos.
+
+El generador pide a Ollama una ventana de contexto de 16.384 tokens y le pide que no razone antes de responder ([ADR 0014](adr/0014-programa-del-generador.md)). Con esa ventana, `ministral-3:14b` no cabe entero en una tarjeta de 12 GB (`ollama ps` muestra algo como `15%/85% CPU/GPU`): funciona, pero algo más lento.
+
 ## Seguridad
 
+- El token del generador va solo en `.env`, que no se sube al repositorio. Si se filtra, revócalo en «Lotes» y crea otro.
 - Ollama solo escucha en tu propio PC (`127.0.0.1`, puerto `11434`). Así lo pide la app: el generador solo se conecta a Ollama en `localhost`. **No cambies** la variable `OLLAMA_HOST`, o cualquiera de tu red podría usar tus modelos.
 - El generador encontrará Ollama en `http://localhost:11434`, que es el valor de `OLLAMA_URL` en `.env.example`.
 
