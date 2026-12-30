@@ -29,7 +29,8 @@
     "ai:check": "pnpm --filter api ai:check",
     "models:fetch": "pnpm --filter api models:fetch",
     "catalog:embed": "pnpm --filter api catalog:embed",
-    "test:embeddings": "pnpm --filter api test:embeddings"
+    "test:embeddings": "pnpm --filter api test:embeddings",
+    "generator:start": "pnpm --filter local-generator... build && pnpm --filter local-generator start"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",
