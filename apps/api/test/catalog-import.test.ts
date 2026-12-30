@@ -108,7 +108,7 @@ describe("carga del catálogo", () => {
   afterAll(() => api?.close());
   beforeEach(async () => {
     await api.prisma
-      .$executeRaw`TRUNCATE work_facets, source_fragments, source_documents, search_names, works, composers`;
+      .$executeRaw`TRUNCATE notices, work_facets, source_fragments, source_documents, search_names, works, composers`;
   });
 
   it("con la base de datos vacía guarda los compositores y las obras, y da sus cifras", async () => {

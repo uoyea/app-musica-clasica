@@ -16,6 +16,7 @@ import { AppException } from "../common/app-exception.js";
 import type { Genre } from "../generated/prisma/client.js";
 import { PrismaService } from "../prisma/prisma.service.js";
 import { composerName, toWorkSummary, workTitle } from "../search/search.service.js";
+import { workSheetStatus } from "../sheets/sheet-status.js";
 import { catalogPaths } from "./catalog-files.js";
 import { PORTRAITS_DIR } from "./copy-store.js";
 
@@ -49,6 +50,7 @@ export class CatalogService {
         ca: workSlug(composerName(work.composer, "ca"), workTitle(work, "ca")),
       },
       subtitle: work.subtitle,
+      sheetStatus: await workSheetStatus(this.prisma, work.id),
     };
   }
 
