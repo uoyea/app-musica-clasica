@@ -4,6 +4,8 @@ import {
   type ComposerWorks,
   ComposerWorksSchema,
   ErrorResponseSchema,
+  type FacetList,
+  FacetListSchema,
   type Locale,
   type SearchResult,
   SearchResultSchema,
@@ -11,6 +13,7 @@ import {
   WorkDetailSchema,
   type WorkGroup,
 } from "@music/schemas";
+import { type SearchFilters, searchParamsFor } from "./search-filters";
 import { ApiError } from "./session";
 
 /** Lo único que se usa de un esquema de @music/schemas. */
@@ -34,13 +37,25 @@ export interface SearchRequest {
   locale: Locale;
   type?: "works" | "composers";
   offset?: number;
+  /** Los filtros de la página de resultados (specs/facetas.md). */
+  filters?: Omit<SearchFilters, "q">;
 }
 
 export function searchCatalog(request: SearchRequest, signal?: AbortSignal): Promise<SearchResult> {
-  const params = new URLSearchParams({ q: request.q, locale: request.locale });
+  const params = searchParamsFor({
+    q: request.q,
+    chosen: request.filters?.chosen ?? [],
+    asText: request.filters?.asText ?? [],
+  });
+  params.set("locale", request.locale);
   if (request.type) params.set("type", request.type);
   if (request.offset) params.set("offset", String(request.offset));
   return getPublic(`/api/search?${params}`, SearchResultSchema, { signal });
+}
+
+/** Los valores de cada faceta con cuántas obras los tienen, para los filtros. */
+export function loadFacets(signal?: AbortSignal): Promise<FacetList> {
+  return getPublic("/api/facets", FacetListSchema, { signal });
 }
 
 export function loadComposerWorks(
