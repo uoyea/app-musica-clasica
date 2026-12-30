@@ -1,15 +1,17 @@
 import { LlmInvalidResponseError, type LlmProvider, type LlmRequest } from "@music/ai";
 import {
-  type AboutSection,
+  ABOUT_PARTS,
+  type AboutPart,
+  type AboutPartName,
   type AiFact,
   type Claim,
   type ContextFragment,
-  FACT_KINDS,
   type EvaluationContext,
-  type FormOverviewSection,
+  FACT_KINDS,
   type Paragraph,
   type SheetResult,
   type SheetTranslation,
+  isCopied,
   isEmptyFactValue,
 } from "@music/schemas";
 import {
@@ -21,19 +23,21 @@ import {
   ReviewSchema,
   TRANSLATE_SYSTEM,
   TranslationSchema,
-  WRITE_ABOUT_SYSTEM,
   WRITE_OVERVIEW_SYSTEM,
-  WrittenAboutSchema,
-  type WrittenParagraph,
   WrittenOverviewSchema,
+  type WrittenParagraph,
+  WrittenPartSchema,
   factsToFind,
   fragmentData,
   workData,
+  writePartSystem,
 } from "./prompts.js";
 
 /** Una respuesta que no cumple su esquema se pide otra vez, hasta 2 veces más (F-22). */
 const ATTEMPTS = 3;
-const TOKENS = { write: 6000, facts: 2000, review: 3000, translate: 6000 } as const;
+const TOKENS = { write: 4000, facts: 2000, review: 3000, translate: 8000 } as const;
+/** Los fragmentos para buscar los datos básicos: con más, no caben en la ventana del modelo. */
+const FACT_FRAGMENTS = 12;
 
 /** Los modelos de cada papel. Redactar y repasar son siempre modelos distintos (F-22). */
 export interface Llms {
@@ -42,11 +46,26 @@ export interface Llms {
   translator: LlmProvider;
 }
 
-type SectionKey = "about" | "overview";
-interface Sections {
-  about: AboutSection | null;
-  overview: FormOverviewSection | null;
+/**
+ * Cada parte que se redacta, se repasa y se puede redactar otra vez por separado: los tres
+ * apartados de «La obra» y «Cómo es» (specs/fichas-extensas.md).
+ */
+export type BlockKey = AboutPartName | "OVERVIEW";
+export const BLOCK_KEYS: readonly BlockKey[] = [...ABOUT_PARTS, "OVERVIEW"];
+
+/** Un apartado o «Cómo es»: los dos tienen párrafos y Profundizar. */
+export interface Block {
+  paragraphs: Paragraph[];
+  deeper: Paragraph[];
 }
+
+/** Dónde busca los fragmentos cada parte. */
+const FRAGMENTS_OF: Record<BlockKey, keyof EvaluationContext["fragments"]> = {
+  ORIGIN: "origin",
+  PREMIERE: "premiere",
+  LEGACY: "legacy",
+  OVERVIEW: "form",
+};
 
 /** El motivo de un fallo, para el panel. Es un código, no un texto. */
 export type FailureReason =
@@ -57,13 +76,15 @@ export type FailureReason =
 
 /** Lo que pasó con una ficha, para el resumen de la evaluación (F-22). */
 export interface SheetStats {
-  /** Afirmaciones que vio el repaso, también las de una sección redactada otra vez. */
+  /** Afirmaciones que llegaron a comprobarse, también las de una parte redactada otra vez. */
   reviewed: number;
   /** Las que quitó el repaso. */
   removed: number;
+  /** Las que se quitaron por copiar su fragmento, antes del repaso (fichas extensas). */
+  copied: number;
   /** Respuestas que no cumplían el esquema, de cualquier modelo. */
   invalidResponses: number;
-  /** Secciones redactadas otra vez. */
+  /** Partes redactadas otra vez. */
   rewritten: number;
 }
 
@@ -71,12 +92,13 @@ export interface SheetStats {
 export interface SheetJob {
   reservationId: string;
   context: EvaluationContext;
-  /** Los fragmentos de cada sección, con su referencia corta. */
-  refs: { about: FragmentRef[]; overview: FragmentRef[]; byRef: Map<string, ContextFragment> };
-  sections: Sections;
+  /** Los fragmentos de cada parte, con su referencia corta, que es la misma en toda la ficha. */
+  refs: Record<BlockKey, FragmentRef[]>;
+  byRef: Map<string, ContextFragment>;
+  blocks: Record<BlockKey, Block | null>;
   facts: AiFact[];
-  /** Secciones que el repaso dejó a menos de la mitad: se redactan otra vez, una sola vez. */
-  rewrite: SectionKey[];
+  /** Partes que el repaso dejó a menos de la mitad: se redactan otra vez, una sola vez. */
+  rewrite: BlockKey[];
   translation: SheetTranslation | null;
   failure: FailureReason | null;
   stats: SheetStats;
@@ -96,21 +118,21 @@ export function newJob(reservationId: string, context: EvaluationContext): Sheet
       }
       return { ref, fragment };
     });
+  const refs = Object.fromEntries(
+    BLOCK_KEYS.map((key) => [key, toRefs(context.fragments[FRAGMENTS_OF[key]])]),
+  ) as Record<BlockKey, FragmentRef[]>;
   return {
     reservationId,
     context,
-    refs: {
-      about: toRefs(context.fragments.about),
-      overview: toRefs(context.fragments.form),
-      byRef,
-    },
-    sections: { about: null, overview: null },
+    refs,
+    byRef,
+    blocks: { ORIGIN: null, PREMIERE: null, LEGACY: null, OVERVIEW: null },
     facts: [],
     rewrite: [],
     translation: null,
     // El análisis completo llega con los lotes de F-22: hasta entonces, solo fichas normales.
     failure: context.depth === "FULL" ? "FULL_ANALYSIS_NOT_SUPPORTED" : null,
-    stats: { reviewed: 0, removed: 0, invalidResponses: 0, rewritten: 0 },
+    stats: { reviewed: 0, removed: 0, copied: 0, invalidResponses: 0, rewritten: 0 },
   };
 }
 
@@ -139,7 +161,10 @@ const INLINE_REFS = /\s*\(F\d+(?:\s*,\s*F\d+)*\)/g;
 /** Quita del texto las referencias: el lector no sabe qué es F1 y las fuentes ya van aparte. */
 export const withoutRefs = (text: string) => text.replace(INLINE_REFS, "").trim();
 
-/** De las referencias del modelo a los ids. Una afirmación con una referencia inventada se quita. */
+/**
+ * De las referencias del modelo a los ids. Una afirmación que cita una referencia que no es de
+ * los fragmentos de su parte se quita.
+ */
 function toParagraph(written: WrittenParagraph, refs: readonly FragmentRef[]): Paragraph | null {
   const known = new Map(refs.map(({ ref, fragment }) => [ref, fragment.id]));
   const claims = written.claims.flatMap((claim) => {
@@ -155,35 +180,33 @@ function toParagraph(written: WrittenParagraph, refs: readonly FragmentRef[]): P
 const toParagraphs = (written: readonly WrittenParagraph[], refs: readonly FragmentRef[]) =>
   written.flatMap((paragraph) => toParagraph(paragraph, refs) ?? []);
 
-async function writeSection(llm: LlmProvider, job: SheetJob, key: SectionKey): Promise<boolean> {
+/** Redacta una parte con sus fragmentos. Sin fragmentos no se pide nada: la parte no sale. */
+async function writeBlock(llm: LlmProvider, job: SheetJob, key: BlockKey): Promise<boolean> {
   const refs = job.refs[key];
   if (refs.length === 0) {
-    job.sections[key] = null;
+    job.blocks[key] = null;
     return true;
   }
-  const prompt = JSON.stringify({ ...workData(job.context), fragmentos: fragmentData(refs) });
-  if (key === "about") {
-    const written = await ask(llm, job, {
-      system: WRITE_ABOUT_SYSTEM,
-      prompt,
-      schema: WrittenAboutSchema,
-      maxOutputTokens: TOKENS.write,
-    });
-    if (written === null) return false;
-    const paragraphs = toParagraphs(written.paragraphs, refs);
-    job.sections.about =
-      paragraphs.length === 0 ? null : { paragraphs, deeper: toParagraphs(written.deeper, refs) };
-    return true;
-  }
-  const written = await ask(llm, job, {
-    system: WRITE_OVERVIEW_SYSTEM,
-    prompt,
-    schema: WrittenOverviewSchema,
+  const request = {
+    prompt: JSON.stringify({ ...workData(job.context), fragmentos: fragmentData(refs) }),
     maxOutputTokens: TOKENS.write,
-  });
+  };
+  const written =
+    key === "OVERVIEW"
+      ? await ask(llm, job, {
+          ...request,
+          system: WRITE_OVERVIEW_SYSTEM,
+          schema: WrittenOverviewSchema,
+        })
+      : await ask(llm, job, {
+          ...request,
+          system: writePartSystem(key),
+          schema: WrittenPartSchema,
+        });
   if (written === null) return false;
-  const paragraph = toParagraph(written.paragraph, refs);
-  job.sections.overview = paragraph === null ? null : { paragraph };
+  const paragraphs = toParagraphs(written.paragraphs, refs);
+  job.blocks[key] =
+    paragraphs.length === 0 ? null : { paragraphs, deeper: toParagraphs(written.deeper, refs) };
   return true;
 }
 
@@ -191,9 +214,16 @@ async function writeSection(llm: LlmProvider, job: SheetJob, key: SectionKey): P
 async function findFacts(llm: LlmProvider, job: SheetJob): Promise<boolean> {
   const known = new Set(job.context.facts.map((fact) => fact.value.kind));
   const missing = FACT_KINDS.filter((kind) => !known.has(kind));
-  const refs = [...job.refs.byRef]
-    .filter(([, fragment]) => fragment.type === "WIKIPEDIA" && fragment.owner === "WORK")
-    .map(([ref, fragment]) => ({ ref, fragment }));
+  // Primero los del estreno y el origen, donde suelen estar las fechas y los lugares.
+  const seenRefs = new Set<string>();
+  const refs = (["PREMIERE", "ORIGIN", "OVERVIEW", "LEGACY"] as const)
+    .flatMap((key) => job.refs[key])
+    .filter(({ ref, fragment }) => {
+      if (seenRefs.has(ref)) return false;
+      seenRefs.add(ref);
+      return fragment.type === "WIKIPEDIA" && fragment.owner === "WORK";
+    })
+    .slice(0, FACT_FRAGMENTS);
   if (missing.length === 0 || refs.length === 0) return true;
   const found = await ask(llm, job, {
     system: `${FIND_FACTS_SYSTEM}\n${factsToFind(missing)}`,
@@ -202,12 +232,14 @@ async function findFacts(llm: LlmProvider, job: SheetJob): Promise<boolean> {
     maxOutputTokens: TOKENS.facts,
   });
   if (found === null) return false;
+  const allowed = new Set(refs.map(({ ref }) => ref));
   const seen = new Set<string>();
   job.facts = found.facts.flatMap((fact) => {
-    const fragment = job.refs.byRef.get(fact.source);
+    const fragment = job.byRef.get(fact.source);
     if (
       !missing.includes(fact.kind) ||
       seen.has(fact.kind) ||
+      !allowed.has(fact.source) ||
       fragment?.type !== "WIKIPEDIA" ||
       // El modelo a veces rellena lo que no encuentra: «No disponible» no es un dato.
       isEmptyFactValue(fact.value)
@@ -220,79 +252,94 @@ async function findFacts(llm: LlmProvider, job: SheetJob): Promise<boolean> {
   return true;
 }
 
-/** Fase 1: el modelo de redactar escribe las secciones y busca los datos que faltan. */
+/** Fase 1: el modelo de redactar escribe cada parte y busca los datos que faltan. */
 export async function writeStage(jobs: readonly SheetJob[], llms: Llms): Promise<void> {
   for (const job of active(jobs)) {
-    const ok =
-      (await writeSection(llms.writer, job, "about")) &&
-      (await writeSection(llms.writer, job, "overview")) &&
-      (await findFacts(llms.writer, job));
+    let ok = true;
+    for (const key of BLOCK_KEYS) {
+      ok = await writeBlock(llms.writer, job, key);
+      if (!ok) break;
+    }
+    if (ok) ok = await findFacts(llms.writer, job);
     if (!ok) job.failure = "WRITER_INVALID_RESPONSE";
   }
 }
 
-/** Las afirmaciones de una sección, en orden. */
-function claimsOf(sections: Sections, key: SectionKey): Claim[] {
-  if (key === "about") {
-    const about = sections.about;
-    return about ? [...about.paragraphs, ...about.deeper].flatMap((p) => p.claims) : [];
-  }
-  return sections.overview?.paragraph.claims ?? [];
-}
+/** Las afirmaciones de una parte, en orden: primero los párrafos y después Profundizar. */
+const claimsOf = (block: Block | null): Claim[] =>
+  block ? [...block.paragraphs, ...block.deeper].flatMap((paragraph) => paragraph.claims) : [];
 
-/** Quita de una sección las afirmaciones que no pasan, y lo que se queda vacío. */
-function filterSection(sections: Sections, key: SectionKey, keep: (claim: Claim) => boolean) {
-  const paragraphs = (list: Paragraph[]) =>
+/** Quita de una parte las afirmaciones que no pasan, y lo que se queda vacío. */
+function filterBlock(block: Block, keep: (claim: Claim) => boolean): Block | null {
+  const filter = (list: Paragraph[]) =>
     list.flatMap((paragraph) => {
       const claims = paragraph.claims.filter(keep);
       return claims.length === 0 ? [] : [{ claims }];
     });
-  if (key === "about" && sections.about) {
-    const kept = paragraphs(sections.about.paragraphs);
-    sections.about =
-      kept.length === 0 ? null : { paragraphs: kept, deeper: paragraphs(sections.about.deeper) };
-  }
-  if (key === "overview" && sections.overview) {
-    const [kept] = paragraphs([sections.overview.paragraph]);
-    sections.overview = kept === undefined ? null : { paragraph: kept };
-  }
+  const paragraphs = filter(block.paragraphs);
+  return paragraphs.length === 0 ? null : { paragraphs, deeper: filter(block.deeper) };
 }
 
-/** Compara cada afirmación de una sección con los fragmentos que cita (una llamada por sección). */
-async function reviewSection(llm: LlmProvider, job: SheetJob, key: SectionKey) {
-  const claims = claimsOf(job.sections, key);
-  if (claims.length === 0) return { total: 0, kept: 0 };
-  const byId = new Map(
-    job.context.fragments.about.concat(job.context.fragments.form).map((f) => [f.id, f]),
+/** Los títulos de la obra y de sus movimientos: repetirlos no es copiar. */
+function titlesOf(context: EvaluationContext): string[] {
+  const { work } = context;
+  return [
+    work.title,
+    work.titleEs,
+    work.titleCa,
+    ...context.movements.flatMap((movement) => Object.values(movement.title)),
+  ].flatMap((title) => (title ? [title] : []));
+}
+
+/**
+ * Quita lo que copia su fragmento y compara el resto con los fragmentos que cita, en una llamada
+ * por parte. Devuelve cuántas afirmaciones tenía y cuántas quedan.
+ */
+async function reviewBlock(llm: LlmProvider, job: SheetJob, key: BlockKey) {
+  const block = job.blocks[key];
+  const claims = claimsOf(block);
+  if (block === null || claims.length === 0) return { total: 0, kept: 0 };
+  const fragments = new Map([...job.byRef.values()].map((fragment) => [fragment.id, fragment]));
+  const titles = titlesOf(job.context);
+  const original = claims.filter(
+    (claim) =>
+      !claim.fragmentIds.some((id) => isCopied(claim.text, fragments.get(id)?.text ?? "", titles)),
   );
-  const review = await ask(llm, job, {
-    system: REVIEW_SYSTEM,
-    prompt: JSON.stringify({
-      afirmaciones: claims.map((claim, index) => ({
-        id: `C${index + 1}`,
-        texto: claim.text,
-        fragmentos: claim.fragmentIds.map((id) => byId.get(id)?.text ?? ""),
-      })),
-    }),
-    schema: ReviewSchema,
-    maxOutputTokens: TOKENS.review,
-  });
-  if (review === null) return null;
-  // Sin veredicto, o con un veredicto contradictorio, cuenta como sin respaldo.
-  const verdicts = new Map<string, boolean>();
-  for (const { claim, supported } of review.verdicts) {
-    verdicts.set(claim, (verdicts.get(claim) ?? true) && supported);
+
+  const supported = new Set<Claim>();
+  if (original.length > 0) {
+    const review = await ask(llm, job, {
+      system: REVIEW_SYSTEM,
+      prompt: JSON.stringify({
+        afirmaciones: original.map((claim, index) => ({
+          id: `C${index + 1}`,
+          texto: claim.text,
+          fragmentos: claim.fragmentIds.map((id) => fragments.get(id)?.text ?? ""),
+        })),
+      }),
+      schema: ReviewSchema,
+      maxOutputTokens: TOKENS.review,
+    });
+    if (review === null) return null;
+    // Sin veredicto, o con un veredicto contradictorio, cuenta como sin respaldo.
+    const verdicts = new Map<string, boolean>();
+    for (const { claim, supported: value } of review.verdicts) {
+      verdicts.set(claim, (verdicts.get(claim) ?? true) && value);
+    }
+    original.forEach((claim, index) => {
+      if (verdicts.get(`C${index + 1}`) === true) supported.add(claim);
+    });
   }
-  const supported = new Set(claims.filter((_, index) => verdicts.get(`C${index + 1}`) === true));
-  filterSection(job.sections, key, (claim) => supported.has(claim));
+  job.blocks[key] = filterBlock(block, (claim) => supported.has(claim));
   job.stats.reviewed += claims.length;
-  job.stats.removed += claims.length - supported.size;
+  job.stats.copied += claims.length - original.length;
+  job.stats.removed += original.length - supported.size;
   return { total: claims.length, kept: supported.size };
 }
 
 /**
- * Fase 2: el modelo de repasar quita lo que no tiene respaldo. La primera vez, una sección que
- * pierde más de la mitad se marca para redactarla otra vez (F-03).
+ * Fase 2: se quita lo copiado y el modelo de repasar quita lo que no tiene respaldo. La primera
+ * vez, una parte que pierde más de la mitad se marca para redactarla otra vez (F-03).
  */
 export async function reviewStage(
   jobs: readonly SheetJob[],
@@ -300,9 +347,9 @@ export async function reviewStage(
   options: { firstPass: boolean },
 ): Promise<void> {
   for (const job of active(jobs)) {
-    const keys: SectionKey[] = options.firstPass ? ["about", "overview"] : job.rewrite;
+    const keys = options.firstPass ? BLOCK_KEYS : job.rewrite;
     for (const key of keys) {
-      const result = await reviewSection(llms.reviewer, job, key);
+      const result = await reviewBlock(llms.reviewer, job, key);
       if (result === null) {
         job.failure = "REVIEWER_INVALID_RESPONSE";
         break;
@@ -315,11 +362,11 @@ export async function reviewStage(
   }
 }
 
-/** Fase 3: el modelo de redactar escribe otra vez las secciones marcadas, una sola vez. */
+/** Fase 3: el modelo de redactar escribe otra vez las partes marcadas, una sola vez. */
 export async function rewriteStage(jobs: readonly SheetJob[], llms: Llms): Promise<void> {
   for (const job of active(jobs)) {
     for (const key of job.rewrite) {
-      if (!(await writeSection(llms.writer, job, key))) {
+      if (!(await writeBlock(llms.writer, job, key))) {
         job.failure = "WRITER_INVALID_RESPONSE";
         break;
       }
@@ -328,13 +375,16 @@ export async function rewriteStage(jobs: readonly SheetJob[], llms: Llms): Promi
   }
 }
 
+/** Todas las afirmaciones de la ficha, en orden. */
+const allClaims = (job: SheetJob) => BLOCK_KEYS.flatMap((key) => claimsOf(job.blocks[key]));
+
 /**
- * Fase 4: la traducción al catalán, texto a texto y con el mismo id, así que conserva las secciones
+ * Fase 4: la traducción al catalán, texto a texto y con el mismo id, así que conserva las partes
  * y las citas. Si falla, la ficha se entrega sin catalán (F-22).
  */
 export async function translateStage(jobs: readonly SheetJob[], llms: Llms): Promise<void> {
   for (const job of active(jobs)) {
-    const claims = [...claimsOf(job.sections, "about"), ...claimsOf(job.sections, "overview")];
+    const claims = allClaims(job);
     if (claims.length === 0) continue;
     const translated = await ask(llms.translator, job, {
       system: TRANSLATE_SYSTEM,
@@ -347,6 +397,15 @@ export async function translateStage(jobs: readonly SheetJob[], llms: Llms): Pro
     });
     job.translation = translated === null ? null : buildTranslation(job, claims, translated);
   }
+}
+
+/** «La obra» con los apartados que tienen algo, en su orden, y «Cómo es». */
+function sectionsOf(blocks: Record<BlockKey, Block | null>) {
+  const parts: AboutPart[] = ABOUT_PARTS.flatMap((part) => {
+    const block = blocks[part];
+    return block === null ? [] : [{ part, ...block }];
+  });
+  return { about: parts.length === 0 ? null : { parts }, overview: blocks.OVERVIEW };
 }
 
 function buildTranslation(
@@ -367,13 +426,16 @@ function buildTranslation(
   const paragraph = (source: Paragraph): Paragraph => ({
     claims: source.claims.map((claim) => ({ ...claim, text: textOf.get(claim)! })),
   });
-  const { about, overview } = job.sections;
+  const translate = (block: Block | null): Block | null =>
+    block && { paragraphs: block.paragraphs.map(paragraph), deeper: block.deeper.map(paragraph) };
+  const blocks = {
+    ORIGIN: translate(job.blocks.ORIGIN),
+    PREMIERE: translate(job.blocks.PREMIERE),
+    LEGACY: translate(job.blocks.LEGACY),
+    OVERVIEW: translate(job.blocks.OVERVIEW),
+  };
   return {
-    about: about && {
-      paragraphs: about.paragraphs.map(paragraph),
-      deeper: about.deeper.map(paragraph),
-    },
-    overview: overview && { paragraph: paragraph(overview.paragraph) },
+    ...sectionsOf(blocks),
     analysis: null,
     facts: facts as { kind: AiFact["kind"]; value: string }[],
   };
@@ -382,9 +444,10 @@ function buildTranslation(
 /** Lo que se entrega a la API. Una sección vacía no se envía; sin ninguna, la ficha ha fallado. */
 export function resultOf(job: SheetJob, llms: Llms): SheetResult {
   if (job.failure !== null) return { outcome: "FAILED", reason: job.failure };
-  const { about, overview } = job.sections;
-  if (about === null && overview === null)
+  const { about, overview } = sectionsOf(job.blocks);
+  if (about === null && overview === null) {
     return { outcome: "FAILED", reason: "NO_SUPPORTED_CLAIMS" };
+  }
   return {
     outcome: "DONE",
     models: {

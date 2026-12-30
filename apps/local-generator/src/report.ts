@@ -1,12 +1,19 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import type { Paragraph, SheetDraft, SheetTranslation } from "@music/schemas";
+import type { AboutPartName, Paragraph, SheetDraft, SheetTranslation } from "@music/schemas";
 import type {
   Combination,
   CombinationReport,
   EvaluatedSheet,
   EvaluationReport,
 } from "./evaluation.js";
+
+/** Los títulos de los apartados de «La obra» (specs/fichas-extensas.md). */
+const PART_TITLES: Record<AboutPartName, string> = {
+  ORIGIN: "Origen y composición",
+  PREMIERE: "Estreno y recepción",
+  LEGACY: "Legado",
+};
 
 /** El nombre de la carpeta de una combinación. Solo letras, cifras y guiones: nada de rutas. */
 export function combinationFolder({ writer, reviewer }: Combination): string {
@@ -68,17 +75,21 @@ export function sheetMarkdown(
       .join(" ");
   const section = (sheetText: SheetDraft | SheetTranslation) => {
     const out: string[] = [];
+    const block = (heading: string, paragraphs: Paragraph[], deeper: Paragraph[]) => {
+      out.push(heading, "", ...paragraphs.flatMap((p) => [cite(p), ""]));
+      if (deeper.length > 0) {
+        out.push("Para saber más:", "", ...deeper.flatMap((p) => [cite(p), ""]));
+      }
+    };
     if (sheetText.about) {
-      out.push("### La obra", "", ...sheetText.about.paragraphs.flatMap((p) => [cite(p), ""]));
-      if (sheetText.about.deeper.length > 0) {
-        out.push(
-          "#### Para saber más",
-          "",
-          ...sheetText.about.deeper.flatMap((p) => [cite(p), ""]),
-        );
+      out.push("### La obra", "");
+      for (const part of sheetText.about.parts) {
+        block(`#### ${PART_TITLES[part.part]}`, part.paragraphs, part.deeper);
       }
     }
-    if (sheetText.overview) out.push("### Cómo es", "", cite(sheetText.overview.paragraph), "");
+    if (sheetText.overview) {
+      block("### Cómo es", sheetText.overview.paragraphs, sheetText.overview.deeper);
+    }
     if (sheetText.facts.length > 0) {
       out.push(
         "### Datos encontrados",
@@ -96,7 +107,9 @@ export function sheetMarkdown(
   else lines.push(...section(sheet.result.ca));
 
   const fragments = new Map(
-    [...sheet.context.fragments.about, ...sheet.context.fragments.form].map((f) => [f.id, f]),
+    Object.values(sheet.context.fragments)
+      .flat()
+      .map((f) => [f.id, f]),
   );
   lines.push("## Fuentes", "");
   for (const [id, number] of numbers) {
@@ -129,6 +142,10 @@ function row({ combination, sheets, ms }: CombinationReport): string {
       sum((sheet) => sheet.job.stats.removed),
       reviewed,
     ),
+    percent(
+      sum((sheet) => sheet.job.stats.copied),
+      reviewed,
+    ),
     sum((sheet) => sheet.job.stats.invalidResponses),
     sum((sheet) => sheet.job.stats.rewritten),
     done.filter((sheet) => sheet.result.outcome === "DONE" && sheet.result.ca !== null).length,
@@ -143,8 +160,8 @@ export function summaryMarkdown(stamp: string, report: EvaluationReport): string
     "",
     `Fichas normales, instrucciones ${report.promptVersion}. No se han entregado ni han pasado las comprobaciones del servidor (las cifras, por ejemplo).`,
     "",
-    "| Redacta y traduce | Repasa | Hechas | Fallidas | Tiempo medio por ficha | Afirmaciones repasadas | Quitadas por el repaso | Respuestas no válidas | Redactadas otra vez | Con catalán |",
-    "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",
+    "| Redacta y traduce | Repasa | Hechas | Fallidas | Tiempo medio por ficha | Afirmaciones repasadas | Quitadas por el repaso | Quitadas por copia | Respuestas no válidas | Redactadas otra vez | Con catalán |",
+    "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",
     ...report.combinations.map(row),
     "",
   ];

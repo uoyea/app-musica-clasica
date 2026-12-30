@@ -135,8 +135,14 @@ export const GeneratorContextSchema = z.object({
   movements: z.array(VerifiedMovementSchema),
   /** Sin artículo propio, la ficha lleva el aviso de poca información (F-03). */
   sourcesStatus: z.enum(["OWN_ARTICLE", "NO_ARTICLE"]),
+  /**
+   * Los fragmentos de cada búsqueda: los tres apartados de «La obra» y «Cómo es», hasta 12 cada
+   * una (specs/fichas-extensas.md). Un fragmento puede estar en varias.
+   */
   fragments: z.object({
-    about: z.array(ContextFragmentSchema),
+    origin: z.array(ContextFragmentSchema),
+    premiere: z.array(ContextFragmentSchema),
+    legacy: z.array(ContextFragmentSchema),
     form: z.array(ContextFragmentSchema),
   }),
 });

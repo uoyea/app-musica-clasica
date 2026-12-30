@@ -25,6 +25,7 @@ const context: CheckContext = {
   fragments,
   verifiedNumbers: new Set(["5", "1770", "1827"]),
   verifiedKinds: new Set(["YEAR"]),
+  titles: ["Theater an der Wien"],
 };
 const claim = (text: string, ids = [WIKI]): Claim => ({ text, fragmentIds: ids });
 
@@ -46,6 +47,30 @@ describe("cifras de una afirmación (F-03)", () => {
     expect(claimIsBacked(claim("Dura unos 33 minutos.", [BOOK]), context)).toBe(false);
     expect(claimIsBacked(claim("Es una obra intensa.", [BOOK]), context)).toBe(true);
     expect(claimIsBacked(claim("Se estrenó en 1808.", [WIKI, OTHER]), context)).toBe(false);
+  });
+});
+
+describe("copia de la fuente (fichas extensas)", () => {
+  it("una afirmación que repite 8 palabras seguidas de su fragmento no vale", () => {
+    expect(claimIsBacked(claim("Se estrenó el 22 de diciembre de 1808 en Viena."), context)).toBe(
+      false,
+    );
+    expect(claimIsBacked(claim("Se estrenó en Viena el 22 de diciembre de 1808."), context)).toBe(
+      true,
+    );
+  });
+
+  it("repetir un título no es copia", () => {
+    // Son 9 palabras seguidas del fragmento, pero 4 son el nombre de la sala.
+    expect(
+      claimIsBacked(claim("Fue en diciembre de 1808 en el Theater an der Wien."), context),
+    ).toBe(true);
+    expect(
+      claimIsBacked(claim("Fue en diciembre de 1808 en el Theater an der Wien."), {
+        ...context,
+        titles: [],
+      }),
+    ).toBe(false);
   });
 });
 
@@ -82,13 +107,19 @@ describe("datos que encuentra la IA (F-03)", () => {
 
 const draft = (): SheetDraft => ({
   about: {
-    paragraphs: [
-      { claims: [claim("Se estrenó en 1808."), claim("Se estrenó en 1809.")] },
-      { claims: [claim("Dura unos 33 minutos.", [BOOK])] },
+    parts: [
+      {
+        part: "ORIGIN",
+        paragraphs: [
+          { claims: [claim("Se estrenó en 1808."), claim("Se estrenó en 1809.")] },
+          { claims: [claim("Dura unos 33 minutos.", [BOOK])] },
+        ],
+        deeper: [],
+      },
+      { part: "PREMIERE", paragraphs: [{ claims: [claim("Gustó en 1809.")] }], deeper: [] },
     ],
-    deeper: [],
   },
-  overview: { paragraph: { claims: [claim("Tiene 4 movimientos.")] } },
+  overview: { paragraphs: [{ claims: [claim("Tiene 4 movimientos.")] }], deeper: [] },
   analysis: {
     movements: [{ title: "Allegro", paragraph: { claims: [claim("Abre en 1808.")] } }],
     deeper: [],
@@ -105,13 +136,19 @@ const draft = (): SheetDraft => ({
 
 const translation = (): SheetTranslation => ({
   about: {
-    paragraphs: [
-      { claims: [claim("Es va estrenar el 1808."), claim("Es va estrenar el 1809.")] },
-      { claims: [claim("Dura uns 33 minuts.", [BOOK])] },
+    parts: [
+      {
+        part: "ORIGIN",
+        paragraphs: [
+          { claims: [claim("Es va estrenar el 1808."), claim("Es va estrenar el 1809.")] },
+          { claims: [claim("Dura uns 33 minuts.", [BOOK])] },
+        ],
+        deeper: [],
+      },
+      { part: "PREMIERE", paragraphs: [{ claims: [claim("Va agradar el 1809.")] }], deeper: [] },
     ],
-    deeper: [],
   },
-  overview: { paragraph: { claims: [claim("Té 4 moviments.")] } },
+  overview: { paragraphs: [{ claims: [claim("Té 4 moviments.")] }], deeper: [] },
   analysis: {
     movements: [{ title: "Allegro", paragraph: { claims: [claim("Obre el 1808.")] } }],
     deeper: [],
@@ -122,19 +159,29 @@ const translation = (): SheetTranslation => ({
 describe("comprobación de la ficha (F-03)", () => {
   it("quita las afirmaciones sin respaldo y lo que se queda vacío", () => {
     const checked = checkSheet(draft(), translation(), context);
+    // «Estreno y recepción» se queda sin nada y desaparece; «Origen y composición» sigue.
     expect(checked.about).toEqual({
-      paragraphs: [{ claims: [claim("Se estrenó en 1808.")] }],
-      deeper: [],
+      parts: [
+        { part: "ORIGIN", paragraphs: [{ claims: [claim("Se estrenó en 1808.")] }], deeper: [] },
+      ],
     });
     // El «4» no está en su fragmento: «Cómo es» se queda sin su único párrafo y no se publica.
     expect(checked.overview).toBeNull();
     expect(checked.analysis?.movements.map((movement) => movement.title)).toEqual(["Allegro"]);
-    expect(checked.discardedClaims).toBe(3);
+    expect(checked.discardedClaims).toBe(4);
     expect(checked.facts).toHaveLength(1);
     expect(checked.discardedFacts).toBe(0);
     expect([...checked.fragmentIds]).toEqual([WIKI]);
     expect(checked.translation).toEqual({
-      about: { paragraphs: [{ claims: [claim("Es va estrenar el 1808.")] }], deeper: [] },
+      about: {
+        parts: [
+          {
+            part: "ORIGIN",
+            paragraphs: [{ claims: [claim("Es va estrenar el 1808.")] }],
+            deeper: [],
+          },
+        ],
+      },
       overview: null,
       analysis: {
         movements: [{ title: "Allegro", paragraph: { claims: [claim("Obre el 1808.")] } }],
@@ -146,7 +193,7 @@ describe("comprobación de la ficha (F-03)", () => {
 
   it("«Forma y análisis» pierde los movimientos sin respaldo, y sin ninguno no se publica", () => {
     const sheet = draft();
-    sheet.overview = { paragraph: { claims: [claim("Es para orquesta.")] } };
+    sheet.overview = { paragraphs: [{ claims: [claim("Es para orquesta.")] }], deeper: [] };
     sheet.analysis!.movements.push({
       title: "Scherzo",
       paragraph: { claims: [claim("Dura 99.")] },
@@ -163,10 +210,10 @@ describe("comprobación de la ficha (F-03)", () => {
   it("descarta la traducción si cambia las cifras, las citas o la estructura", () => {
     expect(translationMatches(draft(), translation())).toBe(true);
     const numbers = translation();
-    numbers.about!.paragraphs[0]!.claims[0] = claim("Es va estrenar el 1810.");
+    numbers.about!.parts[0]!.paragraphs[0]!.claims[0] = claim("Es va estrenar el 1810.");
     expect(translationMatches(draft(), numbers)).toBe(false);
     const cites = translation();
-    cites.about!.paragraphs[0]!.claims[0] = claim("Es va estrenar el 1808.", [BOOK]);
+    cites.about!.parts[0]!.paragraphs[0]!.claims[0] = claim("Es va estrenar el 1808.", [BOOK]);
     expect(translationMatches(draft(), cites)).toBe(false);
     const missing = translation();
     missing.analysis!.movements.push(missing.analysis!.movements[0]!);
@@ -175,6 +222,9 @@ describe("comprobación de la ficha (F-03)", () => {
     facts.facts = [];
     expect(translationMatches(draft(), facts)).toBe(false);
     expect(translationMatches(draft(), { ...translation(), overview: null })).toBe(false);
+    const part = translation();
+    part.about!.parts.pop();
+    expect(translationMatches(draft(), part)).toBe(false);
     expect(checkSheet(draft(), numbers, context).translation).toBeNull();
   });
 

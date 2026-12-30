@@ -9,8 +9,13 @@ export const SHEET_CONTENT_LIMITS = {
   claimLength: 400,
   fragmentsPerClaim: 3,
   claimsPerParagraph: 6,
-  aboutParagraphs: { min: 2, max: 4 },
+  /** Cada apartado de «La obra» (fichas extensas). */
+  aboutPartParagraphs: 3,
+  aboutPartDeeper: 1,
+  overviewParagraphs: 3,
   deeperParagraphs: 2,
+  /** Palabras seguidas iguales a un fragmento que cuentan como copia (fichas extensas). */
+  copyWords: 8,
   movementParagraphs: 12,
   movementTitleLength: 200,
   aiFacts: 10,
@@ -35,18 +40,45 @@ export type Paragraph = z.infer<typeof ParagraphSchema>;
 
 const deeper = z.array(ParagraphSchema).max(L.deeperParagraphs);
 
+/** Los apartados de «La obra», en su orden (specs/fichas-extensas.md). */
+export const ABOUT_PARTS = ["ORIGIN", "PREMIERE", "LEGACY"] as const;
+export const AboutPartNameSchema = z.enum(ABOUT_PARTS);
+export type AboutPartName = z.infer<typeof AboutPartNameSchema>;
+
+/** Un apartado: de 1 a 3 párrafos y hasta 1 en Profundizar. */
+export const AboutPartSchema = z.strictObject({
+  part: AboutPartNameSchema,
+  paragraphs: z.array(ParagraphSchema).min(1).max(L.aboutPartParagraphs),
+  deeper: z.array(ParagraphSchema).max(L.aboutPartDeeper),
+});
+export type AboutPart = z.infer<typeof AboutPartSchema>;
+
 /**
- * «La obra»: por qué se escribió, qué momento vivía el compositor, estreno y recepción. De 2 a 4
- * párrafos al redactarla; guardada puede quedar con 1 si el servidor descarta afirmaciones.
+ * «La obra» (F-03): «Origen y composición», «Estreno y recepción» y «Legado», en ese orden. Un
+ * apartado sin nada respaldado no está.
  */
 export const AboutSectionSchema = z.strictObject({
-  paragraphs: z.array(ParagraphSchema).min(1).max(L.aboutParagraphs.max),
-  deeper,
+  parts: z
+    .array(AboutPartSchema)
+    .min(1)
+    .max(ABOUT_PARTS.length)
+    .refine(
+      (parts) =>
+        parts.every(
+          (part, index) =>
+            index === 0 ||
+            ABOUT_PARTS.indexOf(parts[index - 1]!.part) < ABOUT_PARTS.indexOf(part.part),
+        ),
+      { message: "Los apartados van en orden y sin repetir" },
+    ),
 });
 export type AboutSection = z.infer<typeof AboutSectionSchema>;
 
-/** «Cómo es» (F-03): un párrafo sobre su forma, sin Profundizar. La llevan todas las fichas. */
-export const FormOverviewSectionSchema = z.strictObject({ paragraph: ParagraphSchema });
+/** «Cómo es» (F-03): de 1 a 3 párrafos sobre su forma y hasta 2 en Profundizar. */
+export const FormOverviewSectionSchema = z.strictObject({
+  paragraphs: z.array(ParagraphSchema).min(1).max(L.overviewParagraphs),
+  deeper,
+});
 export type FormOverviewSection = z.infer<typeof FormOverviewSectionSchema>;
 
 /**
@@ -130,6 +162,56 @@ const EMPTY_FACT_VALUE = new RegExp(
     ].join("|") +
     ")$",
 );
+
+/** Las palabras de un texto, sin mayúsculas, acentos ni signos. */
+function wordsOf(text: string): string[] {
+  return text
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
+    .toLowerCase()
+    .split(/[^\p{L}\p{N}]+/u)
+    .filter((word) => word !== "");
+}
+
+/** Parte las palabras donde aparece un título: lo que hay a cada lado no se junta. */
+function withoutTitles(words: string[], titles: readonly string[][]): string[][] {
+  const runs: string[][] = [[]];
+  for (let index = 0; index < words.length;) {
+    const title = titles.find(
+      (candidate) =>
+        candidate.length > 0 && candidate.every((word, offset) => words[index + offset] === word),
+    );
+    if (title === undefined) {
+      runs[runs.length - 1]!.push(words[index]!);
+      index++;
+    } else {
+      runs.push([]);
+      index += title.length;
+    }
+  }
+  return runs;
+}
+
+/**
+ * Si una afirmación copia su fragmento: 8 palabras seguidas o más iguales, sin contar mayúsculas,
+ * acentos ni signos. Repetir el título de la obra o de un movimiento no cuenta (fichas extensas).
+ */
+export function isCopied(claim: string, fragment: string, titles: readonly string[]): boolean {
+  const n = L.copyWords;
+  const titleWords = titles.map(wordsOf).sort((a, b) => b.length - a.length);
+  const grams = new Set<string>();
+  for (const run of withoutTitles(wordsOf(fragment), titleWords)) {
+    for (let index = 0; index + n <= run.length; index++) {
+      grams.add(run.slice(index, index + n).join(" "));
+    }
+  }
+  return withoutTitles(wordsOf(claim), titleWords).some((run) => {
+    for (let index = 0; index + n <= run.length; index++) {
+      if (grams.has(run.slice(index, index + n).join(" "))) return true;
+    }
+    return false;
+  });
+}
 
 /** Si el valor de un dato de la IA no dice nada. Ese dato no se guarda (F-03). */
 export function isEmptyFactValue(value: string): boolean {

@@ -37,10 +37,15 @@ const sourcesUnavailable = () =>
 
 type WorkWithComposer = Work & { composer: Composer };
 
-/** Los temas con que se buscan los fragmentos de cada sección (specs/rag.md). */
-const topics = (title: string, composer: string) => ({
-  about: `${title}, de ${composer}: historia, composición, estreno y recepción`,
-  form: `${title}, de ${composer}: forma, estructura, movimientos y análisis musical`,
+/**
+ * Los temas con que se buscan los fragmentos: los tres apartados de «La obra» y «Cómo es»
+ * (specs/rag.md y specs/fichas-extensas.md).
+ */
+export const topics = (title: string, composer: string) => ({
+  origin: `${title}, de ${composer}: origen, encargo, contexto y composición de la obra`,
+  premiere: `${title}, de ${composer}: estreno, primeras interpretaciones, recepción, revisiones y publicación`,
+  legacy: `${title}, de ${composer}: legado, influencia, lugar en el repertorio e importancia actual`,
+  form: `${title}, de ${composer}: forma, estructura, movimientos, instrumentación y carácter`,
 });
 
 /**
@@ -176,10 +181,16 @@ export class GeneratorService {
     const topic = topics(work.title, work.composer.name);
     const sourcesStatus = await this.sources.ensureSources(work.id);
     await this.facts.ensure(work.id);
-    const [verified, about, form] = await Promise.all([
+    const find = (text: string) =>
+      this.sources
+        .findFragments(work.id, text, { target: "LOCAL" })
+        .then((found) => found.map(toContext));
+    const [verified, origin, premiere, legacy, form] = await Promise.all([
       this.facts.verified(work.id),
-      this.sources.findFragments(work.id, topic.about, { target: "LOCAL" }),
-      this.sources.findFragments(work.id, topic.form, { target: "LOCAL" }),
+      find(topic.origin),
+      find(topic.premiere),
+      find(topic.legacy),
+      find(topic.form),
     ]);
     return {
       depth: itemDepth(),
@@ -198,7 +209,7 @@ export class GeneratorService {
       facts: verified.facts,
       movements: verified.movements,
       sourcesStatus,
-      fragments: { about: about.map(toContext), form: form.map(toContext) },
+      fragments: { origin, premiere, legacy, form },
     };
   }
 
