@@ -5,8 +5,8 @@ import {
   type Claim,
   type ContextFragment,
   FACT_KINDS,
+  type EvaluationContext,
   type FormOverviewSection,
-  type GeneratorContext,
   type Paragraph,
   type SheetResult,
   type SheetTranslation,
@@ -54,10 +54,22 @@ export type FailureReason =
   | "REVIEWER_INVALID_RESPONSE"
   | "NO_SUPPORTED_CLAIMS";
 
+/** Lo que pasó con una ficha, para el resumen de la evaluación (F-22). */
+export interface SheetStats {
+  /** Afirmaciones que vio el repaso, también las de una sección redactada otra vez. */
+  reviewed: number;
+  /** Las que quitó el repaso. */
+  removed: number;
+  /** Respuestas que no cumplían el esquema, de cualquier modelo. */
+  invalidResponses: number;
+  /** Secciones redactadas otra vez. */
+  rewritten: number;
+}
+
 /** Una ficha en marcha. Las fases la van completando. */
 export interface SheetJob {
   reservationId: string;
-  context: GeneratorContext;
+  context: EvaluationContext;
   /** Los fragmentos de cada sección, con su referencia corta. */
   refs: { about: FragmentRef[]; overview: FragmentRef[]; byRef: Map<string, ContextFragment> };
   sections: Sections;
@@ -66,10 +78,11 @@ export interface SheetJob {
   rewrite: SectionKey[];
   translation: SheetTranslation | null;
   failure: FailureReason | null;
+  stats: SheetStats;
 }
 
 /** Prepara una ficha: asigna a cada fragmento su referencia corta (F1, F2…). */
-export function newJob(reservationId: string, context: GeneratorContext): SheetJob {
+export function newJob(reservationId: string, context: EvaluationContext): SheetJob {
   const byRef = new Map<string, ContextFragment>();
   const refOf = new Map<string, string>();
   const toRefs = (fragments: readonly ContextFragment[]) =>
@@ -96,30 +109,36 @@ export function newJob(reservationId: string, context: GeneratorContext): SheetJ
     translation: null,
     // El análisis completo llega con los lotes de F-22: hasta entonces, solo fichas normales.
     failure: context.depth === "FULL" ? "FULL_ANALYSIS_NOT_SUPPORTED" : null,
+    stats: { reviewed: 0, removed: 0, invalidResponses: 0, rewritten: 0 },
   };
 }
 
 const active = (jobs: readonly SheetJob[]) => jobs.filter((job) => job.failure === null);
 
 /** Pide al modelo y, si la respuesta no cumple el esquema, lo intenta otra vez. */
-async function ask<T>(llm: LlmProvider, request: Omit<LlmRequest<T>, "kind">): Promise<T | null> {
+async function ask<T>(
+  llm: LlmProvider,
+  job: SheetJob,
+  request: Omit<LlmRequest<T>, "kind">,
+): Promise<T | null> {
   for (let attempt = 1; attempt <= ATTEMPTS; attempt++) {
     try {
       return (await llm.generate({ kind: "WRITE", ...request })).data;
     } catch (error) {
       if (!(error instanceof LlmInvalidResponseError)) throw error;
+      job.stats.invalidResponses++;
     }
   }
   return null;
 }
 
-/** De las referencias del modelo a los ids. Una afirmación con una referencia inventada se quita. */
 /** Las referencias que el modelo escribe a veces dentro del texto, como «(F1)» o «(F1, F2)». */
 const INLINE_REFS = /\s*\(F\d+(?:\s*,\s*F\d+)*\)/g;
 
 /** Quita del texto las referencias: el lector no sabe qué es F1 y las fuentes ya van aparte. */
 export const withoutRefs = (text: string) => text.replace(INLINE_REFS, "").trim();
 
+/** De las referencias del modelo a los ids. Una afirmación con una referencia inventada se quita. */
 function toParagraph(written: WrittenParagraph, refs: readonly FragmentRef[]): Paragraph | null {
   const known = new Map(refs.map(({ ref, fragment }) => [ref, fragment.id]));
   const claims = written.claims.flatMap((claim) => {
@@ -143,7 +162,7 @@ async function writeSection(llm: LlmProvider, job: SheetJob, key: SectionKey): P
   }
   const prompt = JSON.stringify({ ...workData(job.context), fragmentos: fragmentData(refs) });
   if (key === "about") {
-    const written = await ask(llm, {
+    const written = await ask(llm, job, {
       system: WRITE_ABOUT_SYSTEM,
       prompt,
       schema: WrittenAboutSchema,
@@ -155,7 +174,7 @@ async function writeSection(llm: LlmProvider, job: SheetJob, key: SectionKey): P
       paragraphs.length === 0 ? null : { paragraphs, deeper: toParagraphs(written.deeper, refs) };
     return true;
   }
-  const written = await ask(llm, {
+  const written = await ask(llm, job, {
     system: WRITE_OVERVIEW_SYSTEM,
     prompt,
     schema: WrittenOverviewSchema,
@@ -175,7 +194,7 @@ async function findFacts(llm: LlmProvider, job: SheetJob): Promise<boolean> {
     .filter(([, fragment]) => fragment.type === "WIKIPEDIA" && fragment.owner === "WORK")
     .map(([ref, fragment]) => ({ ref, fragment }));
   if (missing.length === 0 || refs.length === 0) return true;
-  const found = await ask(llm, {
+  const found = await ask(llm, job, {
     system: `${FIND_FACTS_SYSTEM}\n${factsToFind(missing)}`,
     prompt: JSON.stringify({ ...workData(job.context), fragmentos: fragmentData(refs) }),
     schema: FoundFactsSchema,
@@ -239,7 +258,7 @@ async function reviewSection(llm: LlmProvider, job: SheetJob, key: SectionKey) {
   const byId = new Map(
     job.context.fragments.about.concat(job.context.fragments.form).map((f) => [f.id, f]),
   );
-  const review = await ask(llm, {
+  const review = await ask(llm, job, {
     system: REVIEW_SYSTEM,
     prompt: JSON.stringify({
       afirmaciones: claims.map((claim, index) => ({
@@ -259,6 +278,8 @@ async function reviewSection(llm: LlmProvider, job: SheetJob, key: SectionKey) {
   }
   const supported = new Set(claims.filter((_, index) => verdicts.get(`C${index + 1}`) === true));
   filterSection(job.sections, key, (claim) => supported.has(claim));
+  job.stats.reviewed += claims.length;
+  job.stats.removed += claims.length - supported.size;
   return { total: claims.length, kept: supported.size };
 }
 
@@ -295,6 +316,7 @@ export async function rewriteStage(jobs: readonly SheetJob[], llms: Llms): Promi
         job.failure = "WRITER_INVALID_RESPONSE";
         break;
       }
+      job.stats.rewritten++;
     }
   }
 }
@@ -307,7 +329,7 @@ export async function translateStage(jobs: readonly SheetJob[], llms: Llms): Pro
   for (const job of active(jobs)) {
     const claims = [...claimsOf(job.sections, "about"), ...claimsOf(job.sections, "overview")];
     if (claims.length === 0) continue;
-    const translated = await ask(llms.translator, {
+    const translated = await ask(llms.translator, job, {
       system: TRANSLATE_SYSTEM,
       prompt: JSON.stringify({
         textos: claims.map((claim, index) => ({ id: `C${index + 1}`, texto: claim.text })),

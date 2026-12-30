@@ -99,7 +99,7 @@ async function generate(replies: Parameters<typeof llms>[0], ctx = context()) {
   const fakes = llms(replies);
   const job = newJob(ctx.reservationId, ctx);
   await runPipeline([job], fakes);
-  return { result: resultOf(job, fakes), fakes };
+  return { result: resultOf(job, fakes), fakes, job };
 }
 
 describe("referencias escritas en el texto", () => {
@@ -177,7 +177,7 @@ describe("cadena de una ficha (F-03 y F-22)", () => {
   });
 
   it("si el repaso quita más de la mitad, la redacta otra vez, una sola vez", async () => {
-    const { result, fakes } = await generate({
+    const { result, fakes, job } = await generate({
       writer: [
         ABOUT,
         OVERVIEW,
@@ -189,6 +189,9 @@ describe("cadena de una ficha (F-03 y F-22)", () => {
     });
     expect(fakes.writer.requests).toHaveLength(4);
     expect(fakes.reviewer.requests).toHaveLength(3);
+    // Para la evaluación (F-22): 3 de «La obra» (la de F9 ya no llega), 1 de «Cómo es» y 4 de la
+    // nueva «La obra»; el repaso quita 2 y 2.
+    expect(job.stats).toEqual({ reviewed: 8, removed: 4, invalidResponses: 0, rewritten: 1 });
     expect(result).toMatchObject({
       outcome: "DONE",
       // La traducción no trae todos los textos: se entrega sin catalán.
@@ -214,6 +217,7 @@ describe("cadena de una ficha (F-03 y F-22)", () => {
       translator: [invalid, invalid, invalid],
     });
     expect(recovered.result).toMatchObject({ outcome: "DONE", ca: null });
+    expect(recovered.job.stats.invalidResponses).toBe(5);
 
     const failed = await generate({
       writer: [invalid, invalid, invalid],

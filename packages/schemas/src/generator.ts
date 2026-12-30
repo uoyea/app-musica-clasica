@@ -32,6 +32,11 @@ export const ReservationListSchema = z.object({
 export type ReservationList = z.infer<typeof ReservationListSchema>;
 
 export const ReservationParamSchema = z.strictObject({ id: z.uuid() });
+
+/** Un id de Wikidata de obra (Q y un número): es el mismo en todas las bases de datos. */
+export const WikidataIdSchema = z.string().regex(/^Q[1-9]\d{0,11}$/);
+export const WikidataIdParamSchema = z.strictObject({ wikidataId: WikidataIdSchema });
+export type WikidataIdParam = z.infer<typeof WikidataIdParamSchema>;
 export type ReservationParam = z.infer<typeof ReservationParamSchema>;
 
 export const RenewedSchema = z.object({ reservedUntil: z.iso.datetime() });
@@ -136,6 +141,13 @@ export const GeneratorContextSchema = z.object({
   }),
 });
 export type GeneratorContext = z.infer<typeof GeneratorContextSchema>;
+
+/**
+ * El contexto para evaluar los modelos (F-22): el de una reserva, de ficha normal, pero sin
+ * reservar la obra.
+ */
+export const EvaluationContextSchema = GeneratorContextSchema.omit({ reservationId: true });
+export type EvaluationContext = z.infer<typeof EvaluationContextSchema>;
 
 const ModelNameSchema = z.string().trim().min(1).max(100);
 

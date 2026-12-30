@@ -14,6 +14,7 @@
 - **Referencias cortas.** El modelo ve los fragmentos como F1, F2… y no sus UUID. Una afirmación que cita una referencia que no existe se quita. Si el texto lleva las referencias escritas, como «(F1)», se borran: el lector no sabe qué son.
 - **Por tandas.** Cada modelo hace todas las fichas reservadas antes de pasar al siguiente: redactar, repasar, redactar otra vez lo que perdió más de la mitad (una vez), repasar lo nuevo, traducir y entregar. Así Ollama no cambia de modelo en cada ficha.
 - **Repaso por sección**, una llamada cada una. Una afirmación sin veredicto cuenta como sin respaldo.
+- **Evaluación sin tocar la cola** (acordado con el autor el 2026-12-30). `pnpm generator:evaluate` pide el contexto con `GET /api/generator/works/{wikidataId}/context`, con el mismo token, que no reserva. Las obras van por su id de Wikidata, porque el código corto se crea al azar en cada base de datos. Por ahora evalúa fichas normales: el análisis completo se añade cuando se programe.
 - **Reintentos.** Hasta 3 veces si la respuesta no cumple el esquema. Si Ollama no responde, el programa libera sus reservas y se para. Si la API no responde, espera 30 s y sigue. Una entrega se intenta 3 veces y, si no, la obra vuelve a la cola cuando caduca su reserva.
 
 ## Consecuencias

@@ -1,6 +1,7 @@
 import { HttpStatus, Injectable, Logger } from "@nestjs/common";
 import {
   type ContextFragment,
+  type EvaluationContext,
   type GeneratorContext,
   RESERVATION_MINUTES,
   type Renewed,
@@ -8,7 +9,7 @@ import {
   type ReservationList,
 } from "@music/schemas";
 import { AppException } from "../common/app-exception.js";
-import type { Genre } from "../generated/prisma/client.js";
+import type { Composer, Genre, Work } from "../generated/prisma/client.js";
 import { PrismaService } from "../prisma/prisma.service.js";
 import {
   type FoundFragment,
@@ -30,6 +31,11 @@ export function itemDepth(): SheetDepth {
 
 export const reservationExpired = () =>
   new AppException("RESERVATION_EXPIRED", HttpStatus.CONFLICT);
+
+const sourcesUnavailable = () =>
+  new AppException("SOURCES_UNAVAILABLE", HttpStatus.SERVICE_UNAVAILABLE);
+
+type WorkWithComposer = Work & { composer: Composer };
 
 /** Los temas con que se buscan los fragmentos de cada sección (specs/rag.md). */
 const topics = (title: string, composer: string) => ({
@@ -138,40 +144,62 @@ export class GeneratorService {
       where: { id: item.subjectId },
       include: { composer: true },
     });
-    const topic = topics(work.title, work.composer.name);
     try {
-      const sourcesStatus = await this.sources.ensureSources(work.id);
-      await this.facts.ensure(work.id);
-      const [verified, about, form] = await Promise.all([
-        this.facts.verified(work.id),
-        this.sources.findFragments(work.id, topic.about, { target: "LOCAL" }),
-        this.sources.findFragments(work.id, topic.form, { target: "LOCAL" }),
-      ]);
-      return {
-        reservationId,
-        depth: itemDepth(),
-        work: {
-          code: work.shortCode,
-          title: work.title,
-          titleEs: work.titleEs,
-          titleCa: work.titleCa,
-          genre: work.genre as Genre | null,
-          composer: {
-            name: work.composer.name,
-            birthYear: work.composer.birthYear,
-            deathYear: work.composer.deathYear,
-          },
-        },
-        facts: verified.facts,
-        movements: verified.movements,
-        sourcesStatus,
-        fragments: { about: about.map(toContext), form: form.map(toContext) },
-      };
+      return { reservationId, ...(await this.#workContext(work)) };
     } catch (error) {
       if (!(error instanceof SourcesUnavailableError)) throw error;
       await this.release(reservationId, now);
-      throw new AppException("SOURCES_UNAVAILABLE", HttpStatus.SERVICE_UNAVAILABLE);
+      throw sourcesUnavailable();
     }
+  }
+
+  /**
+   * El contexto para evaluar los modelos (F-22): el mismo que el de una reserva, de ficha normal,
+   * pero sin reservar la obra ni tocar la cola. Como una reserva, la primera vez prepara las fuentes
+   * y los datos básicos.
+   */
+  async evaluationContext(wikidataId: string): Promise<EvaluationContext> {
+    const work = await this.prisma.work.findUnique({
+      where: { wikidataId },
+      include: { composer: true },
+    });
+    if (work === null) throw new AppException("WORK_NOT_FOUND", HttpStatus.NOT_FOUND);
+    try {
+      return await this.#workContext(work);
+    } catch (error) {
+      if (!(error instanceof SourcesUnavailableError)) throw error;
+      throw sourcesUnavailable();
+    }
+  }
+
+  async #workContext(work: WorkWithComposer): Promise<EvaluationContext> {
+    const topic = topics(work.title, work.composer.name);
+    const sourcesStatus = await this.sources.ensureSources(work.id);
+    await this.facts.ensure(work.id);
+    const [verified, about, form] = await Promise.all([
+      this.facts.verified(work.id),
+      this.sources.findFragments(work.id, topic.about, { target: "LOCAL" }),
+      this.sources.findFragments(work.id, topic.form, { target: "LOCAL" }),
+    ]);
+    return {
+      depth: itemDepth(),
+      work: {
+        code: work.shortCode,
+        title: work.title,
+        titleEs: work.titleEs,
+        titleCa: work.titleCa,
+        genre: work.genre as Genre | null,
+        composer: {
+          name: work.composer.name,
+          birthYear: work.composer.birthYear,
+          deathYear: work.composer.deathYear,
+        },
+      },
+      facts: verified.facts,
+      movements: verified.movements,
+      sourcesStatus,
+      fragments: { about: about.map(toContext), form: form.map(toContext) },
+    };
   }
 
   /** La reserva sin caducar, o RESERVATION_EXPIRED. */

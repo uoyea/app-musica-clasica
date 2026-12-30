@@ -92,6 +92,23 @@ Para pararlo, pulsa Ctrl+C: libera las obras que tenía reservadas, que vuelven 
 
 El generador pide a Ollama una ventana de contexto de 16.384 tokens y le pide que no razone antes de responder ([ADR 0014](adr/0014-programa-del-generador.md)). Con esa ventana, `ministral-3:14b` no cabe entero en una tarjeta de 12 GB (`ollama ps` muestra algo como `15%/85% CPU/GPU`): funciona, pero algo más lento.
 
+## 7. Elegir los modelos
+
+Antes del primer lote grande, compara fichas de prueba de los modelos candidatos. Con la API en marcha y el token en `.env`:
+
+```powershell
+pnpm generator:evaluate gemma4:12b ministral-3:14b
+```
+
+Sin nombres, usa el modelo de redactar y el de repasar de `.env`. Hacen falta al menos dos: cada uno redacta y traduce, y cada uno de los otros repasa. Con dos son 2 combinaciones de 10 obras, unos 20 o 30 minutos.
+
+No reserva ni entrega nada: la cola no cambia. Deja las fichas en la carpeta `evaluations` del proyecto, que no se sube al repositorio, en una subcarpeta con la fecha y la hora:
+
+- `resumen.md`: por combinación, las fichas hechas y fallidas, el tiempo medio por ficha, las afirmaciones que quitó el repaso, las respuestas no válidas, las secciones redactadas otra vez y cuántas salieron con catalán.
+- Una carpeta por combinación, con una ficha por obra en castellano y catalán. Cada afirmación lleva el número de sus fuentes, que están al final.
+
+Las obras son las 10 de `apps/local-generator/evaluation-works.json`. Si una no está en tu catálogo o sus fuentes no responden, el resumen la marca y sigue con las demás. Estas fichas no pasan las comprobaciones del servidor, como la de las cifras.
+
 ## Seguridad
 
 - El token del generador va solo en `.env`, que no se sube al repositorio. Si se filtra, revócalo en «Lotes» y crea otro.
