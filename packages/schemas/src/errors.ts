@@ -20,6 +20,8 @@ export const ERROR_CODES = [
   "PORTRAIT_NOT_FOUND",
   "REQUEST_LIST_FULL",
   "REQUEST_NOT_FOUND",
+  "RESERVATION_EXPIRED",
+  "SOURCES_UNAVAILABLE",
 ] as const;
 
 export const ErrorCodeSchema = z.enum(ERROR_CODES);
