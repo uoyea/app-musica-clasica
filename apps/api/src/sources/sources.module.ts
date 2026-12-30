@@ -3,6 +3,7 @@ import { ConfigService } from "@nestjs/config";
 import type { Env } from "../config/env.js";
 import { EmbeddingsModule } from "../embeddings/embeddings.module.js";
 import { CatalogEmbeddingService } from "./catalog-embedding.service.js";
+import { LibraryImportService } from "./library/library-import.service.js";
 import { SourcesService, WIKIMEDIA_API } from "./sources.service.js";
 import { WikimediaClient } from "./wikimedia-client.js";
 
@@ -18,7 +19,8 @@ import { WikimediaClient } from "./wikimedia-client.js";
     },
     SourcesService,
     CatalogEmbeddingService,
+    LibraryImportService,
   ],
-  exports: [SourcesService, CatalogEmbeddingService],
+  exports: [SourcesService, CatalogEmbeddingService, LibraryImportService],
 })
 export class SourcesModule {}

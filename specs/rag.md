@@ -40,6 +40,8 @@ Las siguientes veces se salta los pasos 2 y 3. El manual y los libros no se busc
 
 ### Obras sin artículo propio
 
+- Una obra con textos propios del manual o de un libro cuenta como «con artículo propio», aunque no tenga artículo en Wikipedia ([RAG, parte 2](rag-parte-2.md)).
+
 - Se usan los datos verificados y el artículo del compositor. La ficha será más corta y avisará de que hay poca información; las secciones sin respaldo no aparecen (RN-02).
 - El resultado se marca como «sin artículo propio», para que F-03 pueda mostrar el aviso.
 - Se vuelve a buscar pasados 90 días, si alguien pide de nuevo las fuentes.
@@ -49,7 +51,7 @@ Las siguientes veces se salta los pasos 2 y 3. El manual y los libros no se busc
 - Forman una selección cerrada. Añadir un título exige revisarlo antes, y la app nunca descarga libros mientras funciona.
 - Los textos y su índice van en `data/sources`. El índice guarda, de cada título, el autor, el traductor si lo hay, sus años de muerte, el año de la edición, la licencia y la dirección de origen.
 - El índice dice también a qué obra o compositor del catálogo corresponde cada parte del texto. Se asigna a mano, no por parecido del título. Lo que no está asignado no se carga.
-- `pnpm sources:import` valida el índice, parte los textos y calcula sus embeddings. Se puede repetir sin duplicar nada.
+- `pnpm sources:import` valida el índice, parte los textos y calcula sus embeddings. Se puede repetir sin duplicar nada. Cómo se descargan, se asignan y se importan: [RAG, parte 2](rag-parte-2.md).
 - Selección inicial de libros, en inglés: Goepp, _Symphonies and Their Meaning_ (tercera serie); Gilman, _Stories of Symphonic Music_; Upton, _The Standard Operas_, _The Standard Oratorios_ y _The Standard Cantatas_; Huneker, _Chopin: The Man and His Music_; y las biografías del diccionario Grove antiguo que están en Wikisource, comprobando el autor de cada una.
 - Un libro solo entra si han pasado 80 años completos desde el año de la muerte de su autor y de su traductor, y si es de dominio público en Estados Unidos. Sin esos años, no entra.
 - De Project Gutenberg se guarda solo el texto de la obra, sin su cabecera, su pie ni su marca, que tiene condiciones propias.

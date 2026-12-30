@@ -120,10 +120,15 @@ export class SourcesService {
     if (work === null) throw new AppException("WORK_NOT_FOUND", HttpStatus.NOT_FOUND);
 
     if (!refresh) {
-      if (work.sourcesStatus === "OWN_ARTICLE") return "OWN_ARTICLE";
       const recent =
         work.sourcesCheckedAt !== null && Date.now() - work.sourcesCheckedAt.getTime() < RECHECK_MS;
       if (work.sourcesStatus === "NO_ARTICLE" && recent) return "NO_ARTICLE";
+      if (work.sourcesStatus === "OWN_ARTICLE") {
+        // Con textos propios del manual o de un libro, Wikipedia se sigue buscando como en una
+        // obra sin artículo: si nunca se buscó o si han pasado 90 días (specs/rag-parte-2.md).
+        const hasArticle = (await this.#wikipediaCount({ workId: work.id })) > 0;
+        if (hasArticle || recent) return "OWN_ARTICLE";
+      }
     }
 
     let prepared: { linkTo: string | null; articles: PreparedArticle[] };
@@ -139,14 +144,18 @@ export class SourcesService {
     return this.#save(work.id, prepared);
   }
 
+  #wikipediaCount(owner: { workId: string } | { composerId: string }) {
+    return this.prisma.sourceDocument.count({ where: { ...owner, type: "WIKIPEDIA" } });
+  }
+
   /** Todo lo que viene de fuera, antes de tocar la base de datos: si algo falla, no se guarda nada. */
   async #prepare(work: WorkToSource, refresh: boolean) {
     const linkTo = work.wikidataId === null ? await this.#findEntity(work) : null;
     const entityId = work.wikidataId ?? linkTo;
     const composerEntityId = work.composer.wikidataId;
 
-    const composerHasTexts =
-      (await this.prisma.sourceDocument.count({ where: { composerId: work.composer.id } })) > 0;
+    // Los textos del manual o de los libros no cuentan: el artículo de Wikipedia se busca igual.
+    const composerHasTexts = (await this.#wikipediaCount({ composerId: work.composer.id })) > 0;
     const wantComposer = composerEntityId !== null && (refresh || !composerHasTexts);
 
     const ids = [entityId, wantComposer ? composerEntityId : null].filter((id) => id !== null);

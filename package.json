@@ -29,6 +29,8 @@
     "ai:check": "pnpm --filter api ai:check",
     "models:fetch": "pnpm --filter api models:fetch",
     "catalog:embed": "pnpm --filter api catalog:embed",
+    "sources:fetch": "pnpm --filter api sources:fetch",
+    "sources:import": "pnpm --filter api sources:import",
     "test:embeddings": "pnpm --filter api test:embeddings",
     "generator:start": "pnpm --filter local-generator... build && pnpm --filter local-generator start",
     "generator:evaluate": "pnpm --filter local-generator... build && pnpm --filter local-generator evaluate"
