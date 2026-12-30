@@ -17,15 +17,15 @@ describe("contenido de la ficha", () => {
     expect(ClaimSchema.safeParse({ ...claim(), extra: true }).success).toBe(false);
   });
 
-  it("«La obra» se redacta con 2 a 4 párrafos", () => {
+  it("«La obra» llega con 1 a 4 párrafos: el repaso puede dejar uno solo", () => {
     const draft = (paragraphs: number) => ({
       about: { paragraphs: Array.from({ length: paragraphs }, () => paragraph), deeper: [] },
       overview: null,
       analysis: null,
       facts: [],
     });
-    expect(SheetDraftSchema.safeParse(draft(1)).success).toBe(false);
-    expect(SheetDraftSchema.safeParse(draft(2)).success).toBe(true);
+    expect(SheetDraftSchema.safeParse(draft(0)).success).toBe(false);
+    expect(SheetDraftSchema.safeParse(draft(1)).success).toBe(true);
     expect(SheetDraftSchema.safeParse(draft(5)).success).toBe(false);
   });
 

@@ -102,11 +102,12 @@ export const AiFactSchema = z.strictObject({
 });
 export type AiFact = z.infer<typeof AiFactSchema>;
 
-/** La ficha en un idioma, tal como la redacta el generador. */
+/**
+ * La ficha en un idioma, tal como la entrega el generador, ya repasada: por eso «La obra» puede
+ * llegar con un solo párrafo. El mínimo de 2 lo exige el generador a lo que redacta el modelo.
+ */
 export const SheetDraftSchema = z.strictObject({
-  about: AboutSectionSchema.extend({
-    paragraphs: z.array(ParagraphSchema).min(L.aboutParagraphs.min).max(L.aboutParagraphs.max),
-  }).nullable(),
+  about: AboutSectionSchema.nullable(),
   overview: FormOverviewSectionSchema.nullable(),
   /** Solo en una ficha con análisis completo. */
   analysis: FormAnalysisSectionSchema.nullable(),
