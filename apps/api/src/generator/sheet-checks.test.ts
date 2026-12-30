@@ -72,6 +72,12 @@ describe("datos que encuentra la IA (F-03)", () => {
     expect(factIsBacked(fact({ fragmentId: OTHER }), context)).toBe(false);
     expect(factIsBacked(fact({ kind: "YEAR", value: "1808", quote: "1808" }), context)).toBe(false);
   });
+
+  it("no vale un dato que no dice nada, aunque traiga una cita real", () => {
+    for (const value of ["No disponible", "Desconocido", "No consta en el fragmento"]) {
+      expect(factIsBacked(fact({ kind: "INSTRUMENTS", value }), context)).toBe(false);
+    }
+  });
 });
 
 const draft = (): SheetDraft => ({
