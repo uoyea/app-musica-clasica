@@ -13,6 +13,7 @@ import {
 import { ApiBearerAuth, ApiTags } from "@nestjs/swagger";
 import {
   type CreatedGeneratorToken,
+  type EvaluationContext,
   type GeneratorContext,
   type GeneratorTokenStatus,
   type Renewed,
@@ -24,6 +25,8 @@ import {
   type SheetResult,
   type SheetResultResponse,
   SheetResultSchema,
+  type WikidataIdParam,
+  WikidataIdParamSchema,
 } from "@music/schemas";
 import { type AuthContext, CurrentUser, Public, RequireRole } from "../auth/auth.decorators.js";
 import { GeneratorTokenGuard } from "./generator-token.guard.js";
@@ -85,6 +88,27 @@ export class GeneratorController {
   @HttpCode(HttpStatus.NO_CONTENT)
   release(@Param({ schema: ReservationParamSchema }) { id }: ReservationParam): Promise<void> {
     return this.generator.release(id);
+  }
+}
+
+/**
+ * Las obras para evaluar los modelos (F-22), por su id de Wikidata. Igual que las reservas,
+ * `@Public()` solo quita la sesión de usuario: lo protege el token del generador.
+ */
+@ApiTags("generator")
+@ApiBearerAuth()
+@Controller("generator/works")
+@Public()
+@UseGuards(GeneratorTokenGuard)
+export class GeneratorWorksController {
+  constructor(private readonly generator: GeneratorService) {}
+
+  @Get(":wikidataId/context")
+  @Header("Cache-Control", "no-store")
+  context(
+    @Param({ schema: WikidataIdParamSchema }) { wikidataId }: WikidataIdParam,
+  ): Promise<EvaluationContext> {
+    return this.generator.evaluationContext(wikidataId);
   }
 }
 

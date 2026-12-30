@@ -1,6 +1,7 @@
 import { FakeEmbeddingProvider } from "@music/ai";
 import {
   CreatedGeneratorTokenSchema,
+  EvaluationContextSchema,
   GeneratorContextSchema,
   GeneratorTokenStatusSchema,
   type Labels,
@@ -491,6 +492,70 @@ describe("contexto de la obra (F-03)", () => {
     expect(await api.prisma.work.findUniqueOrThrow({ where: { id: work.id } })).toMatchObject({
       factsFetchedAt: null,
     });
+  });
+});
+
+describe("contexto para evaluar los modelos (F-22)", () => {
+  let token: Auth;
+  beforeEach(async () => {
+    token = await createToken();
+  });
+  const evaluation = (auth: Auth, wikidataId: string) =>
+    http().get(`/api/generator/works/${wikidataId}/context`).set(auth);
+
+  it("exige el token del generador: sin él o con una sesión de usuario, 401 sin preparar nada", async () => {
+    await createWork({ wikidataId: "Q12016" });
+    await http().get("/api/generator/works/Q12016/context").expect(401);
+    await evaluation(superadmin.auth, "Q12016").expect(401);
+    await evaluation({ Authorization: "Bearer gen_inventado" }, "Q12016").expect(401);
+    expect(wikidata.calls).toBe(0);
+  });
+
+  it("da el contexto de ficha normal sin reservar ni tocar la cola", async () => {
+    const work = await createWork({ wikidataId: "Q12016" });
+    await addDocument({ workId: work.id }, "WIKIPEDIA", ["Se publicaron en 1725."]);
+    wikidata.claims.set("Q12016", {
+      P571: [claim({ value: { time: "+1725-00-00T00:00:00Z", precision: 9 } })],
+    });
+    const item = await enqueue(work.id);
+
+    const response = await evaluation(token, "Q12016").expect(200);
+    expect(response.headers["cache-control"]).toBe("no-store");
+    const result = EvaluationContextSchema.parse(response.body);
+    expect(response.body).not.toHaveProperty("reservationId");
+    expect(result.depth).toBe("STANDARD");
+    expect(result.work).toMatchObject({ code: work.shortCode, title: work.title });
+    expect(result.facts).toEqual([
+      {
+        value: { kind: "YEAR", from: 1725, to: null },
+        sourceUrl: "https://www.wikidata.org/wiki/Q12016",
+      },
+    ]);
+    expect(result.fragments.about.map((fragment) => fragment.text)).toEqual([
+      "Se publicaron en 1725.",
+    ]);
+    // La petición sigue en la cola, sin reservar.
+    expect(
+      await api.prisma.generationItem.findUniqueOrThrow({ where: { id: item.id } }),
+    ).toMatchObject({ status: "PENDING", reservationId: null, reservedUntil: null });
+    expect(await reserved(token)).toHaveLength(1);
+  });
+
+  it("una obra que no está en el catálogo da WORK_NOT_FOUND; un id mal escrito, VALIDATION_ERROR", async () => {
+    await evaluation(token, "Q999999").expect(404, { code: "WORK_NOT_FOUND" });
+    await evaluation(token, "P571").expect(400);
+    expect((await evaluation(token, "q1").expect(400)).body).toMatchObject({
+      code: "VALIDATION_ERROR",
+    });
+  });
+
+  it("si las fuentes no responden, SOURCES_UNAVAILABLE y la cola no cambia", async () => {
+    const work = await createWork({ wikidataId: "Q11985", withSources: false });
+    const item = await enqueue(work.id);
+    await evaluation(token, "Q11985").expect(503, { code: "SOURCES_UNAVAILABLE" });
+    expect(
+      await api.prisma.generationItem.findUniqueOrThrow({ where: { id: item.id } }),
+    ).toMatchObject({ status: "PENDING", reservationId: null });
   });
 });
 
