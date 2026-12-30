@@ -1,6 +1,6 @@
 # Análisis completo de una selección de obras
 
-**Estado:** Borrador, pendiente de aprobar · **Fecha:** 2026-12-30
+**Estado:** Aprobada · **Fecha:** 2026-12-30
 
 ## Objetivo
 
@@ -52,7 +52,7 @@ Está en `data/catalog/full-analysis.json`, con el id de Open Opus y el de Wikid
 - Las señaladas con \* están en el catálogo sin enlazar con Wikidata, así que no tendrían fechas ni artículo seguro. Su id se busca y **se revisa a mano**, como los compositores de la [precarga](precarga-catalogo.md), y `catalog:refresh` lo respeta. Son 11.
 - Todas menos dos están entre las destacadas de Open Opus. Las dos son las Variaciones Goldberg y El lago de los cisnes.
 
-Propuesta, a revisar por el autor:
+La lista, aprobada por el autor el 2026-12-30:
 
 1. Monteverdi, La fábula de Orfeo
 2. Purcell, Dido y Eneas \*
@@ -130,7 +130,7 @@ En `generated_contents`, «Cómo es» usa la sección `FORM_OVERVIEW` y «Forma 
 
 ## Cambios en otras specs
 
-Ya escritos en F-02, F-03, F-05 y F-22, a falta de aprobarlos.
+Ya escritos en F-02, F-03, F-05 y F-22.
 
 ## Fuera de esta spec
 
@@ -142,4 +142,4 @@ Ninguna.
 
 ## Dudas abiertas
 
-- La lista de las 50 obras.
+Ninguna.

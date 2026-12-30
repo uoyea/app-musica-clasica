@@ -31,16 +31,19 @@ Lo ya programado sigue valiendo. Al implementar F-03 hay que cambiar un texto de
 
 De las pantallas diseñadas hay que rehacer «Obra sin ficha» y «Preparando la ficha», que pasa a ser «Pendiente», y añadir las peticiones a la de lotes. Cambian textos en «Buscar fuera», «Mis notas (visitante)», «Mapa» (el contador es de usos de IA) y «Revisión: sección».
 
+## Cambio del 2026-12-30: ficha normal y análisis completo
+
+Aprobado por el autor ([spec](../specs/analisis-completo.md)). El análisis movimiento a movimiento y la guía de escucha se hacen solo para una selección, que empieza con 50 obras. Las demás tienen ficha normal. Cambian F-02, F-03, F-05 y F-22, sin implementar en lo que toca a las fichas. El archivo `data/catalog/full-analysis.json` con la lista está por crear: hay que buscar y revisar a mano el id de Wikidata de 11 obras.
+
 ## Specs nuevas, pendientes de aprobar (2026-12-30)
 
-- [Análisis completo](../specs/analisis-completo.md): solo para una selección que empieza con 50 obras; las demás tienen ficha normal. **Cambia specs aprobadas**: F-02, F-03, F-05 y F-22, con los cambios ya escritos en ellas.
 - [Fechas del catálogo](../specs/fechas-catalogo.md): las necesita también «Tal día como hoy» de F-16, que está en el MVP y no decía de dónde salen los días exactos.
 - [F-24](../specs/F-24.md) viaje en el tiempo, [F-25](../specs/F-25.md) tal día como hoy y [F-26](../specs/F-26.md) obra de la semana: para después del MVP, aunque se pueden adelantar.
 - [F-27](../specs/F-27.md) modo concierto: por decidir si entra antes.
 
 ## Siguiente
 
-Todas las specs del MVP están aprobadas, salvo los cambios de análisis completo de arriba.
+Todas las specs del MVP están aprobadas, menos la de [fechas del catálogo](../specs/fechas-catalogo.md), que F-16 necesita.
 
 1. La parte 2 del RAG (manual, libros y conciertos) u otro bloque, por decidir con el autor. La parte 2 de F-02 (buscar fuera, con foto y añadir obras) espera a F-23 y F-07.
 
