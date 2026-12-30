@@ -272,16 +272,20 @@ describe("esquemas de la precarga del catálogo", () => {
     });
   });
 
-  describe("CATALOG_CONTACT", () => {
+  describe("EXTERNAL_API_CONTACT", () => {
     it.each(["https://github.com/uoyea/app-musica-clasica", "contacto@example.test"])(
       "acepta %s",
       (value) => {
-        expect(CatalogNetworkEnvSchema.safeParse({ CATALOG_CONTACT: value }).success).toBe(true);
+        expect(CatalogNetworkEnvSchema.safeParse({ EXTERNAL_API_CONTACT: value }).success).toBe(
+          true,
+        );
       },
     );
 
     it.each([undefined, "", "http://example.test", "no es un contacto"])("rechaza %s", (value) => {
-      expect(CatalogNetworkEnvSchema.safeParse({ CATALOG_CONTACT: value }).success).toBe(false);
+      expect(CatalogNetworkEnvSchema.safeParse({ EXTERNAL_API_CONTACT: value }).success).toBe(
+        false,
+      );
     });
   });
 });

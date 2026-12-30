@@ -12,6 +12,14 @@ export default defineConfig({
           hookTimeout: 120_000,
         },
       },
+      // Con el modelo real: solo con `pnpm test:embeddings`, después de `pnpm models:fetch`.
+      {
+        test: {
+          name: "embeddings",
+          include: ["test-embeddings/**/*.test.ts"],
+          testTimeout: 120_000,
+        },
+      },
     ],
     coverage: {
       provider: "v8",

@@ -113,7 +113,7 @@ Las reglas van primero porque dan el título completo y siempre con el mismo for
 - No se usan los retratos de Open Opus, porque no indica su autor ni su origen.
 - Los retratos tienen cada uno su licencia, que se guarda con ellos y se respeta en el repositorio.
 - La copia guarda su fecha de descarga.
-- Las peticiones a Wikidata y Commons se identifican con un User-Agent que lleva un contacto, como piden las normas de Wikimedia. El contacto va en la variable `CATALOG_CONTACT` de `.env`, nunca en el código: una URL o un correo. Sin ella, `catalog:refresh` y `catalog:match-composers` no arrancan.
+- Las peticiones a Wikidata y Commons se identifican con un User-Agent que lleva un contacto, como piden las normas de Wikimedia. El contacto va en la variable `EXTERNAL_API_CONTACT` de `.env` (antes `CATALOG_CONTACT`; la comparte con el [RAG](rag.md)), nunca en el código: una URL o un correo. Sin ella, `catalog:refresh` y `catalog:match-composers` no arrancan.
 
 ## Datos
 

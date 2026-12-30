@@ -189,8 +189,9 @@ model Composer {
   createdAt          DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt          DateTime         @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  works       Work[]
-  searchNames SearchName[]
+  works           Work[]
+  searchNames     SearchName[]
+  sourceDocuments SourceDocument[]
 
   @@map("composers")
 }
@@ -217,9 +218,19 @@ model Work {
   createdAt     DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt     DateTime    @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  composer    Composer     @relation(fields: [composerId], references: [id], onDelete: Restrict)
-  searchNames SearchName[]
-  facets      WorkFacet[]
+  /// RAG (specs/rag.md): el de sus títulos, compositor, género y época. Lo calcula catalog:embed.
+  /// Prisma no modela los vectores: se leen y escriben con SQL.
+  embedding         Unsupported("vector(384)")?
+  embeddingModel    String?                     @map("embedding_model") @db.VarChar(100)
+  /// Huella del texto del que sale: si cambia, se recalcula.
+  embeddingTextHash String?                     @map("embedding_text_hash") @db.VarChar(64)
+  sourcesStatus     SourcesStatus               @default(PENDING) @map("sources_status")
+  sourcesCheckedAt  DateTime?                   @map("sources_checked_at") @db.Timestamptz(3)
+
+  composer        Composer         @relation(fields: [composerId], references: [id], onDelete: Restrict)
+  searchNames     SearchName[]
+  sourceDocuments SourceDocument[]
+  facets          WorkFacet[]
 
   @@index([composerId])
   @@index([isFeatured])
@@ -313,4 +324,63 @@ model WorkFacet {
   @@unique([workId, kind, value])
   @@index([kind, value])
   @@map("work_facets")
+}
+
+// RAG (specs/rag.md): los textos fiables de cada obra y compositor, partidos en fragmentos.
+
+enum SourcesStatus {
+  PENDING
+  OWN_ARTICLE
+  NO_ARTICLE
+}
+
+enum SourceType {
+  WIKIPEDIA
+  TEXTBOOK
+  BOOK
+}
+
+/// Un artículo en una versión exacta, o una parte de un libro o del manual. Es de una obra o de un
+/// compositor, nunca de los dos (restricción en la migración). Se conserva mientras haya contenido
+/// que lo cite: una versión nueva es otro documento.
+model SourceDocument {
+  id         String     @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  type       SourceType
+  language   String     @db.VarChar(5)
+  title      String     @db.VarChar(300)
+  /// De los libros y el manual. En Wikipedia, vacío.
+  author     String?    @db.VarChar(300)
+  year       Int?       @db.SmallInt
+  url        String     @db.VarChar(2000)
+  /// La versión del artículo en Wikipedia, o la huella (SHA-256) del texto de un libro.
+  revisionId String     @map("revision_id") @db.VarChar(64)
+  license    String     @db.VarChar(50)
+  fetchedAt  DateTime   @default(now()) @map("fetched_at") @db.Timestamptz(3)
+  workId     String?    @map("work_id") @db.Uuid
+  composerId String?    @map("composer_id") @db.Uuid
+
+  work      Work?            @relation(fields: [workId], references: [id], onDelete: Restrict)
+  composer  Composer?        @relation(fields: [composerId], references: [id], onDelete: Restrict)
+  fragments SourceFragment[]
+
+  @@unique([type, language, title, revisionId])
+  @@index([workId])
+  @@index([composerId])
+  @@map("source_documents")
+}
+
+/// Un trozo de un documento con su embedding. No se modifica nunca: puede haber fichas que lo citen.
+model SourceFragment {
+  id             String                     @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  documentId     String                     @map("document_id") @db.Uuid
+  section        String                     @db.VarChar(500)
+  position       Int
+  text           String
+  embedding      Unsupported("vector(384)")
+  embeddingModel String                     @map("embedding_model") @db.VarChar(100)
+
+  document SourceDocument @relation(fields: [documentId], references: [id], onDelete: Cascade)
+
+  @@unique([documentId, position])
+  @@map("source_fragments")
 }

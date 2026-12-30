@@ -26,7 +26,10 @@
     "catalog:match-composers": "pnpm --filter api catalog:match-composers",
     "catalog:refresh": "pnpm --filter api catalog:refresh",
     "catalog:import": "pnpm --filter api catalog:import",
-    "ai:check": "pnpm --filter api ai:check"
+    "ai:check": "pnpm --filter api ai:check",
+    "models:fetch": "pnpm --filter api models:fetch",
+    "catalog:embed": "pnpm --filter api catalog:embed",
+    "test:embeddings": "pnpm --filter api test:embeddings"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",

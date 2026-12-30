@@ -32,6 +32,8 @@ export interface PoliteHttpOptions {
   timeoutMs?: number;
   /** Lo más que se espera si el servidor pide esperar. */
   maxWaitMs?: number;
+  /** Lo más que puede ocupar una respuesta JSON. */
+  maxJsonBytes?: number;
   fetch?: typeof fetch;
   sleep?: (ms: number) => Promise<void>;
   now?: () => number;
@@ -49,6 +51,7 @@ export class PoliteHttp {
       maxRetries: 3,
       timeoutMs: 120_000,
       maxWaitMs: 120_000,
+      maxJsonBytes: MAX_JSON_BYTES,
       fetch: globalThis.fetch,
       sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
       now: () => Date.now(),
@@ -60,7 +63,7 @@ export class PoliteHttp {
     const { bytes } = await this.#get(
       url,
       { Accept: "application/json", ...headers },
-      MAX_JSON_BYTES,
+      this.#options.maxJsonBytes,
     );
     try {
       return JSON.parse(new TextDecoder().decode(bytes));

@@ -291,7 +291,7 @@ export type CatalogCopy = z.infer<typeof CatalogCopySchema>;
 
 /** Variables de los comandos que consultan Wikidata y Commons (spec, «Fuentes»). */
 export const CatalogNetworkEnvSchema = z.object({
-  CATALOG_CONTACT: z
+  EXTERNAL_API_CONTACT: z
     .string()
     .trim()
     .max(200)

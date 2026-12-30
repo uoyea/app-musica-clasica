@@ -1,4 +1,4 @@
-# 0011. Facetas con vocabulario cerrado
+# 0012. Facetas con vocabulario cerrado
 
 - **Estado:** Aceptado
 - **Fecha:** 2026-12-30
