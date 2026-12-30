@@ -1,9 +1,17 @@
 import type { Locale } from "@music/schemas";
+import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Logo } from "@/components/logo";
 import { APP_NAME } from "@/config/brand";
+import { publicAlternates } from "@/lib/page-metadata";
 
-export default async function HomePage({ params }: { params: Promise<{ locale: string }> }) {
+type Props = { params: Promise<{ locale: string }> };
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  return { alternates: publicAlternates("home", (await params).locale as Locale) };
+}
+
+export default async function HomePage({ params }: Props) {
   const locale = (await params).locale as Locale; // validado en el layout
   setRequestLocale(locale);
   const t = await getTranslations("Home");

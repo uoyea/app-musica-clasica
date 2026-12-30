@@ -667,5 +667,56 @@
     "SHEET_READY": "La ficha de <link>{title}</link> ya está lista.",
     "SHEET_DISCARDED": "No se ha podido preparar la ficha de <link>{title}</link>. Puedes volver a pedirla.",
     "close": "Cerrar el aviso sobre «{title}»"
+  },
+  "WorkSheet": {
+    "metaBy": "de {composer}",
+    "factsTitle": "Datos básicos",
+    "facts": {
+      "YEAR": "Año",
+      "PREMIERE_DATE": "Estreno",
+      "PREMIERE_PLACE": "Lugar del estreno",
+      "KEY": "Tonalidad",
+      "INSTRUMENTS": "Instrumentos",
+      "DURATION": "Duración"
+    },
+    "minutes": "unos {minutes, number} minutos",
+    "movements": "Movimientos",
+    "verified": "Verificado",
+    "verifiedIn": "Verificado en <link>{source}</link>",
+    "aiText": "Redactado con IA a partir de las fuentes",
+    "aiFact": "Leído por la IA en Wikipedia",
+    "aboutTitle": "La obra",
+    "parts": {
+      "ORIGIN": "Origen y composición",
+      "PREMIERE": "Estreno y recepción",
+      "LEGACY": "Legado"
+    },
+    "overviewTitle": "Cómo es",
+    "composerTitle": "Compositor",
+    "composerLink": "Ver la página de {name}",
+    "deeper": "Profundizar",
+    "sourcesTitle": "Fuentes",
+    "sourcesNote": "Los textos de Wikipedia y del manual Understanding Music son CC BY-SA 4.0, y los libros son de dominio público.",
+    "lowInformation": "Esta obra no tiene artículo propio en las fuentes: hay poca información sobre ella.",
+    "notTranslated": "Esta ficha aún no está traducida al catalán: la ves en castellano.",
+    "showSource": "ver la fuente",
+    "panelTitle": "Fuente",
+    "panelTitleMany": "Fuentes",
+    "close": "Cerrar",
+    "section": "Sección: {section}",
+    "bookBy": "{author}, {year}",
+    "license": "Licencia: {license}",
+    "open": "Abrir la fuente",
+    "opensOutside": "se abre fuera de la app",
+    "sourceTypes": {
+      "WIKIPEDIA": "Wikipedia",
+      "TEXTBOOK": "Manual",
+      "BOOK": "Libro"
+    },
+    "verifiedSources": {
+      "WIKIDATA": "Wikidata",
+      "IMSLP": "IMSLP",
+      "MUSICBRAINZ": "MusicBrainz"
+    }
   }
 }

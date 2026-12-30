@@ -8,7 +8,7 @@ import createNextIntlPlugin from "next-intl/plugin";
 const envPath = fileURLToPath(new URL("../../.env", import.meta.url));
 if (existsSync(envPath)) {
   const env = parseEnv(readFileSync(envPath, "utf8"));
-  for (const name of ["API_URL", "LEGAL_OWNER_NAME", "LEGAL_CONTACT_EMAIL"]) {
+  for (const name of ["API_URL", "LEGAL_OWNER_NAME", "LEGAL_CONTACT_EMAIL", "SITE_URL"]) {
     if (env[name]) process.env[name] ??= env[name];
   }
 }

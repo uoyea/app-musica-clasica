@@ -28,3 +28,23 @@ test.describe("navegador en catalán", () => {
     await expect(page).toHaveURL(/\/ca$/);
   });
 });
+
+test("la portada enlaza sus dos idiomas con hreflang, con la dirección pública", async ({
+  page,
+}) => {
+  const response = await page.goto("/ca");
+  // Los pone la página, no la cabecera Link de next-intl.
+  expect(response?.headers()["link"] ?? "").not.toContain("hreflang");
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    "href",
+    "http://localhost:3100/ca",
+  );
+  await expect(page.locator('link[rel="alternate"][hreflang="es"]')).toHaveAttribute(
+    "href",
+    "http://localhost:3100/es",
+  );
+  await expect(page.locator('link[rel="alternate"][hreflang="x-default"]')).toHaveAttribute(
+    "href",
+    "http://localhost:3100/es",
+  );
+});
