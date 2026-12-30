@@ -10,7 +10,7 @@ export const PAGE_PATHS = {
   adminOverview: { es: "/administracion", ca: "/administracio" },
   adminUsers: { es: "/administracion/usuarios", ca: "/administracio/usuaris" },
   adminLogs: { es: "/administracion/logs", ca: "/administracio/logs" },
-  adminRequests: { es: "/administracion/peticiones", ca: "/administracio/peticions" },
+  adminBatches: { es: "/administracion/lotes", ca: "/administracio/lots" },
   search: { es: "/buscar", ca: "/cercar" },
   /** Van seguidas de la parte legible y el código corto: /es/obra/beethoven-sinfonia-5-x7k2p. */
   work: { es: "/obra", ca: "/obra" },

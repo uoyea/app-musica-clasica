@@ -39,10 +39,14 @@ model User {
 
   sessions        Session[]
   /// Cambios de rol de esta persona y los que ha hecho ella (F-18).
-  roleChanges     RoleChange[]   @relation("RoleChangeUser")
-  roleChangesMade RoleChange[]   @relation("RoleChangeAuthor")
+  roleChanges     RoleChange[]       @relation("RoleChangeUser")
+  roleChangesMade RoleChange[]       @relation("RoleChangeAuthor")
   sheetRequests   SheetRequest[]
   notices         Notice[]
+  generatorTokens GeneratorToken[]
+  confirmedFacts  WorkFact[]         @relation("FactConfirmedBy")
+  confirmedMoves  Movement[]         @relation("MovementConfirmedBy")
+  reviewedContent GeneratedContent[]
 
   @@map("users")
 }
@@ -228,12 +232,16 @@ model Work {
   embeddingTextHash String?                     @map("embedding_text_hash") @db.VarChar(64)
   sourcesStatus     SourcesStatus               @default(PENDING) @map("sources_status")
   sourcesCheckedAt  DateTime?                   @map("sources_checked_at") @db.Timestamptz(3)
+  /// Cuándo se buscaron sus datos básicos en Wikidata (F-03): se buscan una sola vez.
+  factsFetchedAt    DateTime?                   @map("facts_fetched_at") @db.Timestamptz(3)
 
   composer        Composer         @relation(fields: [composerId], references: [id], onDelete: Restrict)
   searchNames     SearchName[]
   sourceDocuments SourceDocument[]
   facets          WorkFacet[]
   notices         Notice[]
+  workFacts       WorkFact[]
+  movements       Movement[]
 
   @@index([composerId])
   @@index([isFeatured])
@@ -382,7 +390,10 @@ model SourceFragment {
   embedding      Unsupported("vector(384)")
   embeddingModel String                     @map("embedding_model") @db.VarChar(100)
 
-  document SourceDocument @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  document  SourceDocument    @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  facts     WorkFact[]
+  movements Movement[]
+  contents  ContentFragment[]
 
   @@unique([documentId, position])
   @@map("source_fragments")
@@ -421,6 +432,9 @@ model GenerationItem {
   subjectId     String           @map("subject_id") @db.Uuid
   status        GenerationStatus @default(PENDING)
   failureReason String?          @map("failure_reason") @db.VarChar(500)
+  /// La reserva del generador (F-22): cambia en cada reserva y caduca si no se renueva.
+  reservationId String?          @unique @map("reservation_id") @db.Uuid
+  reservedUntil DateTime?        @map("reserved_until") @db.Timestamptz(3)
   createdAt     DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
   finishedAt    DateTime?        @map("finished_at") @db.Timestamptz(3)
 
@@ -465,4 +479,150 @@ model Notice {
   @@index([userId, readAt])
   @@index([createdAt])
   @@map("notices")
+}
+
+// Fichas de obras: el generador local (F-22), los datos básicos y el contenido (F-03, parte 2a).
+
+/// El token del generador. Se guarda solo su hash; solo hay uno activo (F-22).
+model GeneratorToken {
+  id          String    @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  tokenHash   String    @unique @map("token_hash") @db.Char(64)
+  createdById String    @map("created_by_id") @db.Uuid
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  expiresAt   DateTime  @map("expires_at") @db.Timestamptz(3)
+  revokedAt   DateTime? @map("revoked_at") @db.Timestamptz(3)
+  lastUsedAt  DateTime? @map("last_used_at") @db.Timestamptz(3)
+
+  createdBy User @relation(fields: [createdById], references: [id], onDelete: Cascade)
+
+  @@map("generator_tokens")
+}
+
+enum FactKind {
+  YEAR
+  PREMIERE_DATE
+  PREMIERE_PLACE
+  KEY
+  INSTRUMENTS
+  DURATION
+}
+
+/// De dónde sale un dato básico, por orden de preferencia (F-03).
+enum FactSource {
+  WIKIDATA
+  IMSLP
+  MUSICBRAINZ
+  WIKIPEDIA_AI
+}
+
+/// Un dato básico de una obra. El valor se valida con su esquema de @music/schemas.
+model WorkFact {
+  id            String     @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  workId        String     @map("work_id") @db.Uuid
+  kind          FactKind
+  value         Json
+  source        FactSource
+  sourceUrl     String?    @map("source_url") @db.VarChar(2000)
+  /// Solo los de Wikipedia leídos por la IA: el fragmento en que se apoyan.
+  fragmentId    String?    @map("fragment_id") @db.Uuid
+  confirmedById String?    @map("confirmed_by_id") @db.Uuid
+  confirmedAt   DateTime?  @map("confirmed_at") @db.Timestamptz(3)
+
+  work        Work            @relation(fields: [workId], references: [id], onDelete: Restrict)
+  fragment    SourceFragment? @relation(fields: [fragmentId], references: [id], onDelete: Restrict)
+  confirmedBy User?           @relation("FactConfirmedBy", fields: [confirmedById], references: [id], onDelete: SetNull)
+
+  @@unique([workId, kind])
+  @@map("work_facts")
+}
+
+model Movement {
+  id            String     @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  workId        String     @map("work_id") @db.Uuid
+  position      Int
+  /// El título en los idiomas que lo tenga la fuente.
+  title         Json
+  key           String?    @db.VarChar(100)
+  source        FactSource
+  sourceUrl     String?    @map("source_url") @db.VarChar(2000)
+  fragmentId    String?    @map("fragment_id") @db.Uuid
+  confirmedById String?    @map("confirmed_by_id") @db.Uuid
+  confirmedAt   DateTime?  @map("confirmed_at") @db.Timestamptz(3)
+
+  work        Work            @relation(fields: [workId], references: [id], onDelete: Restrict)
+  fragment    SourceFragment? @relation(fields: [fragmentId], references: [id], onDelete: Restrict)
+  confirmedBy User?           @relation("MovementConfirmedBy", fields: [confirmedById], references: [id], onDelete: SetNull)
+
+  @@unique([workId, position])
+  @@map("movements")
+}
+
+/// «La obra», «Cómo es» y, solo con análisis completo, «Forma y análisis» (specs/analisis-completo.md).
+enum SheetSection {
+  ABOUT
+  FORM_OVERVIEW
+  FORM_ANALYSIS
+}
+
+/// Al público solo le llegan UNREVIEWED y REVIEWED (F-03).
+enum ContentStatus {
+  GENERATING
+  UNREVIEWED
+  REVIEWED
+  HIDDEN
+  FAILED
+}
+
+/// Una sección redactada con IA, de una obra, un compositor u otra parte. Su contenido se valida
+/// con el esquema de su sección al guardarlo y al leerlo.
+model GeneratedContent {
+  id            String        @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  subjectType   SubjectType   @map("subject_type")
+  subjectId     String        @map("subject_id") @db.Uuid
+  section       SheetSection
+  content       Json
+  status        ContentStatus
+  /// Los modelos que la redactaron, repasaron y tradujeron.
+  models        Json
+  promptVersion String        @map("prompt_version") @db.VarChar(50)
+  reviewedById  String?       @map("reviewed_by_id") @db.Uuid
+  reviewedAt    DateTime?     @map("reviewed_at") @db.Timestamptz(3)
+  createdAt     DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  reviewedBy   User?             @relation(fields: [reviewedById], references: [id], onDelete: SetNull)
+  fragments    ContentFragment[]
+  translations Translation[]
+
+  @@unique([subjectType, subjectId, section])
+  @@map("generated_contents")
+}
+
+/// Los fragmentos que cita un contenido. Mientras lo cite, el fragmento no se borra (RAG).
+model ContentFragment {
+  contentId  String @map("content_id") @db.Uuid
+  fragmentId String @map("fragment_id") @db.Uuid
+
+  content  GeneratedContent @relation(fields: [contentId], references: [id], onDelete: Cascade)
+  fragment SourceFragment   @relation(fields: [fragmentId], references: [id], onDelete: Restrict)
+
+  @@id([contentId, fragmentId])
+  @@index([fragmentId])
+  @@map("content_fragments")
+}
+
+model Translation {
+  id        String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  contentId String   @map("content_id") @db.Uuid
+  locale    String   @db.VarChar(5)
+  content   Json
+  /// Si se corrige el castellano, deja de mostrarse hasta rehacerla (F-03).
+  isStale   Boolean  @default(false) @map("is_stale")
+  model     String?  @db.VarChar(100)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  original GeneratedContent @relation(fields: [contentId], references: [id], onDelete: Cascade)
+
+  @@unique([contentId, locale])
+  @@map("translations")
 }

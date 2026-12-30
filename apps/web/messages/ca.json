@@ -16,7 +16,7 @@
     "adminUsers": "Usuaris",
     "adminLogs": "Logs tècnics",
     "search": "Cercar",
-    "adminRequests": "Peticions de fitxes"
+    "adminBatches": "Lots"
   },
   "Languages": {
     "label": "Idioma",
@@ -171,7 +171,9 @@
     "COMPOSER_NOT_FOUND": "Aquest compositor no és al catàleg.",
     "PORTRAIT_NOT_FOUND": "Aquest retrat no està disponible.",
     "REQUEST_LIST_FULL": "Ja tens el màxim de fitxes pendents. Podràs demanar-ne una altra quan alguna deixi d'estar pendent.",
-    "REQUEST_NOT_FOUND": "Aquesta petició ja no està pendent. Torna a carregar la llista."
+    "REQUEST_NOT_FOUND": "Aquesta petició ja no està pendent. Torna a carregar la llista.",
+    "RESERVATION_EXPIRED": "La reserva ha caducat.",
+    "SOURCES_UNAVAILABLE": "Les fonts no responen. Prova-ho més tard."
   },
   "Legal": {
     "eyebrow": "Textos legals",
@@ -393,7 +395,7 @@
       "users": "Usuaris",
       "logs": "Logs tècnics",
       "back": "Tornar a l'app",
-      "requests": "Peticions"
+      "batches": "Lots"
     },
     "loading": "Carregant…",
     "retry": "Torna-ho a provar",
@@ -507,6 +509,7 @@
       }
     },
     "requests": {
+      "title": "Peticions",
       "intro": "Les fitxes que demanen els usuaris, primer les que vol més gent. No es veu qui les demana.",
       "count": "{count, plural, one {# petició} other {# peticions}}",
       "empty": "No hi ha peticions pendents.",
@@ -521,7 +524,33 @@
       "cancel": "Cancel·lar",
       "confirmTitle": "Descartar la petició?",
       "confirmText": "{count, plural, one {# persona la va demanar: rebrà un avís i podrà tornar a demanar-la.} other {# persones la van demanar: rebran un avís i podran tornar a demanar-la.}}",
-      "discarded": "Petició descartada: «{title}». S'ha avisat qui la va demanar."
+      "discarded": "Petició descartada: «{title}». S'ha avisat qui la va demanar.",
+      "retry": "Tornar-ho a provar",
+      "retried": "La petició torna a la cua: «{title}»."
+    },
+    "batches": {
+      "intro": "El generador del PC redacta les fitxes. Aquí hi ha el seu token i les fitxes que demanen els usuaris."
+    },
+    "generator": {
+      "title": "Generador",
+      "intro": "El programa del PC s'identifica amb aquest token. Només serveix per generar fitxes i caduca als 90 dies.",
+      "none": "No hi ha cap token actiu.",
+      "active": "Token actiu. Caduca el {expires}. Últim ús: {used}.",
+      "create": "Crear token",
+      "replace": "Crear-ne un altre",
+      "revoke": "Revocar",
+      "cancel": "Cancel·lar",
+      "createTitle": "Crear el token?",
+      "createText": "Es veurà una sola vegada. Copia'l i desa'l al fitxer .env del PC, que mai no es puja al repositori.",
+      "replaceTitle": "Crear un altre token?",
+      "replaceText": "El token actual deixarà de valer a l'instant. El nou es veurà una sola vegada.",
+      "revokeTitle": "Revocar el token?",
+      "revokeText": "El generador deixarà de funcionar a l'instant, fins que en creïs un altre.",
+      "createdLabel": "Token nou",
+      "createdHint": "Copia'l ara: no es tornarà a veure. Desa'l al fitxer .env del PC.",
+      "copy": "Copiar",
+      "copied": "Copiat",
+      "revoked": "Token revocat."
     }
   },
   "Scorings": {

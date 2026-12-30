@@ -37,7 +37,8 @@ describe("embeddings del catálogo", () => {
   afterAll(() => api?.close());
 
   beforeEach(async () => {
-    await api.prisma.$executeRaw`TRUNCATE source_fragments, source_documents`;
+    await api.prisma
+      .$executeRaw`TRUNCATE content_fragments, work_facts, movements, source_fragments, source_documents`;
     await api.prisma.work.deleteMany();
     await api.prisma.composer.deleteMany();
     composerId = (

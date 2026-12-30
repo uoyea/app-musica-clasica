@@ -13,6 +13,7 @@ import {
 import { Prisma } from "../generated/prisma/client.js";
 import { recognizeFacets } from "../facets/facet-words.js";
 import { PrismaService } from "../prisma/prisma.service.js";
+import { worksWithSheet } from "../sheets/sheet-status.js";
 import { type ParsedQuery, onlyStopWords, parseQuery } from "./search-text.js";
 
 /**
@@ -250,7 +251,8 @@ export class SearchService {
       include: { composer: true },
     });
     const byId = new Map(rows.map((row) => [row.id, row]));
-    return ids.map((id) => toWorkSummary(byId.get(id)!, locale));
+    const withSheet = await worksWithSheet(this.prisma, ids);
+    return ids.map((id) => toWorkSummary(byId.get(id)!, locale, withSheet.has(id)));
   }
 
   async #composerSummaries(ids: string[], locale: Locale): Promise<ComposerSummary[]> {
@@ -269,7 +271,7 @@ export const composerName = (composer: ComposerRow, locale: Locale): string =>
 export const workTitle = (work: Omit<WorkRow, "composer">, locale: Locale): string =>
   locale === "es" ? work.titleEs : work.titleCa;
 
-export function toWorkSummary(work: WorkRow, locale: Locale): WorkSummary {
+export function toWorkSummary(work: WorkRow, locale: Locale, hasSheet: boolean): WorkSummary {
   const title = workTitle(work, locale);
   const composer = composerName(work.composer, locale);
   return {
@@ -284,8 +286,7 @@ export function toWorkSummary(work: WorkRow, locale: Locale): WorkSummary {
     },
     genre: work.genre,
     isFeatured: work.isFeatured,
-    // Hasta F-03 no hay fichas.
-    hasSheet: false,
+    hasSheet,
   };
 }
 

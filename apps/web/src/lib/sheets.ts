@@ -44,3 +44,7 @@ export async function listSheetRequests(
 export async function discardSheetRequest(id: string): Promise<void> {
   await apiFetch(`/api/admin/sheet-requests/${encodeURIComponent(id)}`, { method: "DELETE" });
 }
+
+export async function retrySheetRequest(id: string): Promise<void> {
+  await apiFetch(`/api/admin/sheet-requests/${encodeURIComponent(id)}/retry`, { method: "POST" });
+}

@@ -16,7 +16,7 @@ import { AppException } from "../common/app-exception.js";
 import type { Genre } from "../generated/prisma/client.js";
 import { PrismaService } from "../prisma/prisma.service.js";
 import { composerName, toWorkSummary, workTitle } from "../search/search.service.js";
-import { workSheetStatus } from "../sheets/sheet-status.js";
+import { workSheetStatus, worksWithSheet } from "../sheets/sheet-status.js";
 import { catalogPaths } from "./catalog-files.js";
 import { PORTRAITS_DIR } from "./copy-store.js";
 
@@ -36,7 +36,8 @@ export class CatalogService {
       include: { composer: true },
     });
     if (work === null) throw new AppException("WORK_NOT_FOUND", HttpStatus.NOT_FOUND);
-    const summary = toWorkSummary(work, locale);
+    const sheetStatus = await workSheetStatus(this.prisma, work.id);
+    const summary = toWorkSummary(work, locale, sheetStatus === "READY");
     return {
       code: summary.code,
       title: summary.title,
@@ -50,7 +51,7 @@ export class CatalogService {
         ca: workSlug(composerName(work.composer, "ca"), workTitle(work, "ca")),
       },
       subtitle: work.subtitle,
-      sheetStatus: await workSheetStatus(this.prisma, work.id),
+      sheetStatus,
     };
   }
 
@@ -104,9 +105,14 @@ export class CatalogService {
       skip: query.offset,
       take: COMPOSER_WORKS_PAGE_SIZE + 1,
     });
+    const page = works.slice(0, COMPOSER_WORKS_PAGE_SIZE);
+    const withSheet = await worksWithSheet(
+      this.prisma,
+      page.map((work) => work.id),
+    );
     return {
-      items: works.slice(0, COMPOSER_WORKS_PAGE_SIZE).map((work) => {
-        const summary = toWorkSummary({ ...work, composer }, query.locale);
+      items: page.map((work) => {
+        const summary = toWorkSummary({ ...work, composer }, query.locale, withSheet.has(work.id));
         return {
           code: summary.code,
           slug: summary.slug,

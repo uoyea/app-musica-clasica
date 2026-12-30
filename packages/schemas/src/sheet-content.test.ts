@@ -1,0 +1,82 @@
+import { describe, expect, it } from "vitest";
+import { ReserveRequestSchema, SheetResultSchema, VerifiedFactValueSchema } from "./generator.js";
+import { ClaimSchema, SHEET_CONTENT_LIMITS, SheetDraftSchema } from "./sheet-content.js";
+
+const ID = "01890a5d-ac96-774b-bcce-b302099a8057";
+const claim = (text = "Se estrenó en 1808.") => ({ text, fragmentIds: [ID] });
+const paragraph = { claims: [claim()] };
+
+describe("contenido de la ficha", () => {
+  it("una afirmación necesita de 1 a 3 fragmentos y como mucho 400 caracteres", () => {
+    expect(ClaimSchema.safeParse(claim()).success).toBe(true);
+    expect(ClaimSchema.safeParse({ text: "Sin cita.", fragmentIds: [] }).success).toBe(false);
+    expect(ClaimSchema.safeParse({ text: "x", fragmentIds: [ID, ID, ID, ID] }).success).toBe(false);
+    expect(
+      ClaimSchema.safeParse(claim("x".repeat(SHEET_CONTENT_LIMITS.claimLength + 1))).success,
+    ).toBe(false);
+    expect(ClaimSchema.safeParse({ ...claim(), extra: true }).success).toBe(false);
+  });
+
+  it("«La obra» se redacta con 2 a 4 párrafos", () => {
+    const draft = (paragraphs: number) => ({
+      about: { paragraphs: Array.from({ length: paragraphs }, () => paragraph), deeper: [] },
+      overview: null,
+      analysis: null,
+      facts: [],
+    });
+    expect(SheetDraftSchema.safeParse(draft(1)).success).toBe(false);
+    expect(SheetDraftSchema.safeParse(draft(2)).success).toBe(true);
+    expect(SheetDraftSchema.safeParse(draft(5)).success).toBe(false);
+  });
+
+  it("«Cómo es» es un párrafo, sin Profundizar", () => {
+    const draft = (overview: unknown) => ({ about: null, overview, analysis: null, facts: [] });
+    expect(SheetDraftSchema.safeParse(draft({ paragraph })).success).toBe(true);
+    expect(SheetDraftSchema.safeParse(draft({ paragraph, deeper: [] })).success).toBe(false);
+  });
+
+  it("«Forma y análisis» tiene de 1 a 12 movimientos", () => {
+    const draft = (count: number) => ({
+      about: null,
+      overview: null,
+      facts: [],
+      analysis: {
+        movements: Array.from({ length: count }, (_, i) => ({ title: `${i + 1}`, paragraph })),
+        deeper: [],
+      },
+    });
+    expect(SheetDraftSchema.safeParse(draft(12)).success).toBe(true);
+    expect(SheetDraftSchema.safeParse(draft(13)).success).toBe(false);
+    expect(SheetDraftSchema.safeParse(draft(0)).success).toBe(false);
+  });
+});
+
+describe("API del generador", () => {
+  it("reserva de 1 a 10 obras", () => {
+    expect(ReserveRequestSchema.safeParse({ max: 10 }).success).toBe(true);
+    expect(ReserveRequestSchema.safeParse({ max: 11 }).success).toBe(false);
+    expect(ReserveRequestSchema.safeParse({ max: 0 }).success).toBe(false);
+  });
+
+  it("un fallo lleva su motivo, y una ficha, sus modelos", () => {
+    expect(SheetResultSchema.safeParse({ outcome: "FAILED", reason: "Ollama" }).success).toBe(true);
+    expect(SheetResultSchema.safeParse({ outcome: "FAILED" }).success).toBe(false);
+    expect(
+      SheetResultSchema.safeParse({
+        outcome: "DONE",
+        promptVersion: "1",
+        es: { about: null, overview: null, analysis: null, facts: [] },
+        ca: null,
+      }).success,
+    ).toBe(false);
+  });
+
+  it("las fechas de Wikidata guardan solo su precisión", () => {
+    for (const date of ["1808", "1808-12", "1808-12-22"]) {
+      expect(VerifiedFactValueSchema.safeParse({ kind: "PREMIERE_DATE", date }).success).toBe(true);
+    }
+    expect(
+      VerifiedFactValueSchema.safeParse({ kind: "PREMIERE_DATE", date: "22/12/1808" }).success,
+    ).toBe(false);
+  });
+});

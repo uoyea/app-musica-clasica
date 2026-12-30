@@ -22,7 +22,7 @@ test.describe("panel del SuperAdmin", () => {
       "/es/administracion",
       "/es/administracion/usuarios",
       "/es/administracion/logs",
-      "/es/administracion/peticiones",
+      "/es/administracion/lotes",
     ]) {
       await page.goto(path);
       await expect(page.getByRole("heading", { name: "No encontramos esta página" })).toBeVisible();
@@ -140,5 +140,41 @@ test.describe("panel del SuperAdmin", () => {
     await expect(detail).toBeHidden();
     await expect(page).toHaveURL(/source=WEB/);
     await expect(page).not.toHaveURL(/log=/);
+  });
+});
+
+test.describe("token del generador (F-22)", () => {
+  // Solo hay un token activo para toda la app: si los tres navegadores lo crearan y revocaran a la
+  // vez, se pisarían. Se prueba en uno; los permisos y la caducidad, en los tests de la API.
+  test("se ve una sola vez al crearlo, y se puede revocar", async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== "desktop", "Solo hay un token para toda la app");
+    await signUp(page, superadmin());
+    await page.goto("/es/administracion");
+    await panelNav(page).getByRole("link", { name: "Lotes" }).click();
+    await expect(page).toHaveURL(/\/es\/administracion\/lotes$/);
+    await expect(page.getByRole("heading", { level: 1, name: "Lotes" })).toBeVisible();
+    const generator = page.getByRole("region", { name: "Generador" });
+
+    await generator.getByRole("button", { name: /^Crear (token|otro)$/ }).click();
+    const dialog = page.getByRole("dialog");
+    await expect(dialog).toContainText("Se verá una sola vez");
+    await dialog.getByRole("button", { name: /^Crear (token|otro)$/ }).click();
+    const token = generator.getByLabel("Token nuevo");
+    await expect(token).toHaveValue(/^gen_[\w-]{43}$/);
+    const value = await token.inputValue();
+    await expect(generator).toContainText("Token activo");
+
+    await page.reload();
+    await expect(generator).toContainText("Token activo");
+    await expect(generator.getByLabel("Token nuevo")).toHaveCount(0);
+    expect(await page.content()).not.toContain(value);
+
+    await page.goto("/ca/administracio/lots");
+    await expect(page.getByRole("heading", { level: 1, name: "Lots" })).toBeVisible();
+    await page.goto("/es/administracion/lotes");
+    await generator.getByRole("button", { name: "Revocar" }).click();
+    await page.getByRole("dialog").getByRole("button", { name: "Revocar" }).click();
+    await expect(generator.getByRole("status")).toHaveText("Token revocado.");
+    await expect(generator).toContainText("No hay ningún token activo.");
   });
 });

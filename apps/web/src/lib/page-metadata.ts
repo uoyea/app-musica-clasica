@@ -9,7 +9,7 @@ type PrivatePage =
   | "adminOverview"
   | "adminUsers"
   | "adminLogs"
-  | "adminRequests"
+  | "adminBatches"
   | "search";
 
 /** Título de una página que no se indexa: las de la cuenta y los resultados de búsqueda. */
