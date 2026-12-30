@@ -1,6 +1,6 @@
 # Fechas del catálogo
 
-**Estado:** Borrador, pendiente de aprobar · **Fecha:** 2026-12-30
+**Estado:** Aprobada · **Fecha:** 2026-12-30
 
 ## Objetivo
 
