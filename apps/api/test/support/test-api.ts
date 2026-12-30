@@ -16,8 +16,20 @@ export interface TestApi {
   close(): Promise<void>;
 }
 
-/** La misma API que arranca main.ts, con un PostgreSQL real y un Google falso. */
-export async function startTestApi(extraControllers: Type[] = []): Promise<TestApi> {
+/** Un proveedor sustituido por uno falso: Wikipedia, Wikidata o el modelo de embeddings. */
+export interface ProviderOverride {
+  provide: unknown;
+  useValue: unknown;
+}
+
+/**
+ * La misma API que arranca main.ts, con un PostgreSQL real y un Google falso. Los proveedores que
+ * salen a Internet se pueden sustituir: los tests nunca llaman a Wikipedia ni a Wikidata.
+ */
+export async function startTestApi(
+  extraControllers: Type[] = [],
+  overrides: ProviderOverride[] = [],
+): Promise<TestApi> {
   const [postgres, google] = await Promise.all([
     new PostgreSqlContainer("pgvector/pgvector:pg18").start(),
     FakeGoogle.start(TEST_ENV.GOOGLE_CLIENT_ID, TEST_ENV.GOOGLE_CLIENT_SECRET),
@@ -33,10 +45,14 @@ export async function startTestApi(extraControllers: Type[] = []): Promise<TestA
   const { AppModule } = await import("../../src/app.module.js");
   const { configureApp } = await import("../../src/configure-app.js");
   const { PrismaService } = await import("../../src/prisma/prisma.service.js");
-  const moduleRef = await Test.createTestingModule({
+  const builder = Test.createTestingModule({
     imports: [AppModule],
     controllers: extraControllers,
-  }).compile();
+  });
+  for (const override of overrides) {
+    builder.overrideProvider(override.provide).useValue(override.useValue);
+  }
+  const moduleRef = await builder.compile();
   const app = moduleRef.createNestApplication<NestExpressApplication>();
   configureApp(app);
   await app.init();

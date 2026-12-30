@@ -6,6 +6,7 @@ import { AuthModule } from "./auth/auth.module.js";
 import { CatalogModule } from "./catalog/catalog.module.js";
 import { validateEnv } from "./config/env.js";
 import { FacetsModule } from "./facets/facets.module.js";
+import { GeneratorModule } from "./generator/generator.module.js";
 import { SheetsModule } from "./sheets/sheets.module.js";
 import { HealthModule } from "./health/health.module.js";
 import { LogsModule } from "./logs/logs.module.js";
@@ -29,6 +30,7 @@ import { UsersModule } from "./users/users.module.js";
     SheetsModule,
     AiModule,
     SourcesModule,
+    GeneratorModule,
   ],
 })
 export class AppModule {}

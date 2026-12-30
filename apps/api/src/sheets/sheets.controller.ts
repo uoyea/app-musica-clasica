@@ -96,6 +96,12 @@ export class AdminSheetRequestsController {
     return this.requests.adminList(page, locale);
   }
 
+  @Post(":id/retry")
+  @HttpCode(HttpStatus.NO_CONTENT)
+  retry(@Param({ schema: IdParamSchema }) { id }: IdParam): Promise<void> {
+    return this.requests.retry(id);
+  }
+
   @Delete(":id")
   @HttpCode(HttpStatus.NO_CONTENT)
   discard(@Param({ schema: IdParamSchema }) { id }: IdParam): Promise<void> {

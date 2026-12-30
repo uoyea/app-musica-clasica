@@ -127,6 +127,25 @@ export class SheetRequestsService {
   }
 
   /**
+   * Vuelve a poner en la cola una petición fallida (F-22). Mientras tanto, para el público sigue
+   * «Pendiente» (F-03).
+   */
+  async retry(itemId: string): Promise<void> {
+    const { count } = await this.prisma.generationItem.updateMany({
+      where: { id: itemId, origin: "REQUEST", status: "FAILED" },
+      data: {
+        status: "PENDING",
+        failureReason: null,
+        finishedAt: null,
+        reservationId: null,
+        reservedUntil: null,
+      },
+    });
+    if (count === 0) throw new AppException("REQUEST_NOT_FOUND", HttpStatus.NOT_FOUND);
+    this.#logger.log({ event: "SHEET_REQUEST_RETRIED", itemId }, "Petición reintentada");
+  }
+
+  /**
    * Descarta una petición abierta y avisa a quienes la pidieron, que pueden volver a pedirla
    * (F-22). Una que se está generando ahora mismo no se descarta.
    */
