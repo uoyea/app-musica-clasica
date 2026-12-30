@@ -31,9 +31,16 @@ Lo ya programado sigue valiendo. Al implementar F-03 hay que cambiar un texto de
 
 De las pantallas diseñadas hay que rehacer «Obra sin ficha» y «Preparando la ficha», que pasa a ser «Pendiente», y añadir las peticiones a la de lotes. Cambian textos en «Buscar fuera», «Mis notas (visitante)», «Mapa» (el contador es de usos de IA) y «Revisión: sección».
 
+## Specs nuevas, pendientes de aprobar (2026-12-30)
+
+- [Análisis completo](../specs/analisis-completo.md): solo para una selección que empieza con 50 obras; las demás tienen ficha normal. **Cambia specs aprobadas**: F-02, F-03, F-05 y F-22, con los cambios ya escritos en ellas.
+- [Fechas del catálogo](../specs/fechas-catalogo.md): las necesita también «Tal día como hoy» de F-16, que está en el MVP y no decía de dónde salen los días exactos.
+- [F-24](../specs/F-24.md) viaje en el tiempo, [F-25](../specs/F-25.md) tal día como hoy y [F-26](../specs/F-26.md) obra de la semana: para después del MVP, aunque se pueden adelantar.
+- [F-27](../specs/F-27.md) modo concierto: por decidir si entra antes.
+
 ## Siguiente
 
-Todas las specs del MVP están aprobadas.
+Todas las specs del MVP están aprobadas, salvo los cambios de análisis completo de arriba.
 
 1. La parte 2 del RAG (manual, libros y conciertos) u otro bloque, por decidir con el autor. La parte 2 de F-02 (buscar fuera, con foto y añadir obras) espera a F-23 y F-07.
 
@@ -56,6 +63,9 @@ Para concretar al llegar a F-22 y F-17 (idea del autor, 2026-12-28). Con el camb
 - F-21, rutas de escucha: itinerarios de 5 a 8 obras. No tiene spec.
 - Ampliar las estadísticas y el perfil de oyente (F-15): qué otras cifras y tendencias se pueden ofrecer. Por concretar con el autor.
 - **A estudiar, sin decidir** (idea del autor, 2026-12-29): «Qué está sonando», un botón que graba unos segundos con el micrófono y dice qué obra suena, para abrir su ficha o pedirla. Los servicios como AudD (300 consultas gratis y después desde 5 $ al mes por 1.000) reconocen una grabación comercial concreta, no la obra tocada en directo. AcoustID no sirve, porque necesita el archivo entero. Primer paso: probar unas 30 grabaciones de clásica con las consultas gratis de AudD. Habría que explicar el uso del micrófono en Privacidad.
+
+- **A estudiar, sin decidir** (2026-12-30): **programa de mano con QR**. Una orquesta, una banda o un conservatorio crea la página de su concierto con las fichas de las obras, y el público la abre con un QR desde la butaca. Podría ser un servicio de pago. No tiene spec.
+- **A estudiar, sin decidir** (2026-12-30): **audioguía**. La app cuenta la obra en unos 3 minutos. Se podría empezar con la voz del navegador, aunque la calidad cambia según el móvil, sobre todo en catalán. No tiene spec.
 
 ## Por decidir
 
