@@ -125,6 +125,14 @@ export class SheetDeliveryService {
         ].flatMap((text) => (text === null ? [] : numbersIn(String(text)))),
       ),
       verifiedKinds: verified.verifiedKinds,
+      // Repetir el título de la obra o el de un movimiento no es copiar (fichas extensas).
+      titles: [
+        work.title,
+        work.subtitle,
+        work.titleEs,
+        work.titleCa,
+        ...verified.movements.flatMap((movement) => Object.values(movement.title)),
+      ].flatMap((title) => (title ? [title] : [])),
     });
 
     const counts = {

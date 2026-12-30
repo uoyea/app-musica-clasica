@@ -9,13 +9,14 @@ import type {
   SheetDraft,
   SheetTranslation,
 } from "@music/schemas";
-import { isEmptyFactValue } from "@music/schemas";
+import { isCopied, isEmptyFactValue } from "@music/schemas";
 
 /**
  * Las comprobaciones del servidor, sin IA (F-03 y F-22). El servidor no se fía de lo que recibe:
  * cada afirmación cita fragmentos de la obra o de su compositor, y sus cifras escritas con dígitos
  * están en esos fragmentos o en los datos verificados. Una cifra no se apoya solo en un libro.
  * Las cifras escritas con letras las vigila el repaso del PC (acordado con el autor el 2026-12-30).
+ * Tampoco copia su fragmento: 8 palabras seguidas iguales no valen (specs/fichas-extensas.md).
  */
 
 export interface CheckFragment {
@@ -30,6 +31,8 @@ export interface CheckContext {
   verifiedNumbers: ReadonlySet<string>;
   /** Los datos básicos que ya tiene de una fuente verificada: la IA no los sustituye. */
   verifiedKinds: ReadonlySet<FactKind>;
+  /** Los títulos de la obra y de sus movimientos: repetirlos no es copiar. */
+  titles: readonly string[];
 }
 
 /** Las tres secciones de texto de la ficha, en un idioma. */
@@ -59,6 +62,7 @@ const normalize = (text: string) => text.replace(/\s+/g, " ").trim().toLowerCase
 export function claimIsBacked(claim: Claim, context: CheckContext): boolean {
   const cited = claim.fragmentIds.map((id) => context.fragments.get(id));
   if (cited.some((fragment) => fragment === undefined)) return false;
+  if (cited.some((fragment) => isCopied(claim.text, fragment!.text, context.titles))) return false;
   const backing = new Set<string>(context.verifiedNumbers);
   for (const fragment of cited) {
     if (fragment!.type !== "BOOK")
@@ -93,15 +97,20 @@ function filterParagraphs(paragraphs: Paragraph[], prefix: string, keep: Keep): 
 }
 
 /**
- * Quita las afirmaciones que no pasan. Una sección se queda fuera si pierde su parte principal:
- * los párrafos de «La obra», el de «Cómo es» o todos los movimientos de «Forma y análisis».
+ * Quita las afirmaciones que no pasan. Una parte se queda fuera si pierde lo principal: un apartado
+ * de «La obra» sus párrafos, «La obra» todos sus apartados, «Cómo es» sus párrafos y «Forma y
+ * análisis» todos sus movimientos.
  */
 function filterSections(sheet: SheetSections, keep: Keep): SheetSections {
-  const about = sheet.about && {
-    paragraphs: filterParagraphs(sheet.about.paragraphs, "about.p", keep),
-    deeper: filterParagraphs(sheet.about.deeper, "about.d", keep),
+  const parts = (sheet.about?.parts ?? []).flatMap((part) => {
+    const paragraphs = filterParagraphs(part.paragraphs, `about.${part.part}.p`, keep);
+    const deeper = filterParagraphs(part.deeper, `about.${part.part}.d`, keep);
+    return paragraphs.length === 0 ? [] : [{ part: part.part, paragraphs, deeper }];
+  });
+  const overview = sheet.overview && {
+    paragraphs: filterParagraphs(sheet.overview.paragraphs, "overview.p", keep),
+    deeper: filterParagraphs(sheet.overview.deeper, "overview.d", keep),
   };
-  const overview = sheet.overview && filterParagraph(sheet.overview.paragraph, "overview", keep);
   const analysis = sheet.analysis && {
     movements: sheet.analysis.movements.flatMap((movement, index) => {
       const paragraph = filterParagraph(movement.paragraph, `analysis.m.${index}`, keep);
@@ -110,8 +119,8 @@ function filterSections(sheet: SheetSections, keep: Keep): SheetSections {
     deeper: filterParagraphs(sheet.analysis.deeper, "analysis.d", keep),
   };
   return {
-    about: about && about.paragraphs.length > 0 ? about : null,
-    overview: overview ? { paragraph: overview } : null,
+    about: parts.length > 0 ? { parts } : null,
+    overview: overview && overview.paragraphs.length > 0 ? overview : null,
     analysis: analysis && analysis.movements.length > 0 ? analysis : null,
   };
 }

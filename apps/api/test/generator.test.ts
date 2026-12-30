@@ -462,8 +462,11 @@ describe("contexto de la obra (F-03)", () => {
     expect(result.movements).toEqual([
       { position: 1, title: { es: "Allegro con brio" }, sourceUrl: url },
     ]);
-    const texts = result.fragments.about.map((fragment) => fragment.text).sort();
+    // Cada apartado de «La obra» y «Cómo es» hace su búsqueda (fichas extensas).
+    const texts = result.fragments.origin.map((fragment) => fragment.text).sort();
     expect(texts).toEqual(["Beethoven nació en Bonn.", "Se estrenó en Viena en 1808."]);
+    expect(result.fragments.premiere).toHaveLength(2);
+    expect(result.fragments.legacy).toHaveLength(2);
     expect(result.fragments.form).toHaveLength(2);
 
     const calls = wikidata.calls;
@@ -531,7 +534,7 @@ describe("contexto para evaluar los modelos (F-22)", () => {
         sourceUrl: "https://www.wikidata.org/wiki/Q12016",
       },
     ]);
-    expect(result.fragments.about.map((fragment) => fragment.text)).toEqual([
+    expect(result.fragments.origin.map((fragment) => fragment.text)).toEqual([
       "Se publicaron en 1725.",
     ]);
     // La petición sigue en la cola, sin reservar.
@@ -595,24 +598,40 @@ describe("entrega de la ficha (F-03 y F-22)", () => {
       promptVersion: "2026-12-30",
       es: {
         about: {
+          parts: [
+            {
+              part: "ORIGIN",
+              paragraphs: [
+                { claims: [c("Se estrenó en 1808 en Viena.", [ids.premiere])] },
+                {
+                  claims: [
+                    c("Se estrenó en 1805.", [ids.premiere]),
+                    c("Se estrenó en 1808, según otra fuente.", [ids.foreign]),
+                  ],
+                },
+              ],
+              deeper: [],
+            },
+            {
+              // Copia 8 palabras seguidas de su fragmento: el apartado se queda vacío y no sale.
+              part: "LEGACY",
+              paragraphs: [
+                { claims: [c("Se estrenó el 22 de diciembre de 1808 en Viena.", [ids.premiere])] },
+              ],
+              deeper: [],
+            },
+          ],
+        },
+        overview: {
           paragraphs: [
-            { claims: [c("Se estrenó en 1808 en Viena.", [ids.premiere])] },
             {
               claims: [
-                c("Se estrenó en 1805.", [ids.premiere]),
-                c("Se estrenó en 1808, según otra fuente.", [ids.foreign]),
+                c("Su forma sigue el modelo clásico.", [ids.premiere]),
+                c("Tiene 4 movimientos.", [ids.book]),
               ],
             },
           ],
           deeper: [],
-        },
-        overview: {
-          paragraph: {
-            claims: [
-              c("Su forma sigue el modelo clásico.", [ids.premiere]),
-              c("Tiene 4 movimientos.", [ids.book]),
-            ],
-          },
         },
         analysis: null,
         facts: [
@@ -626,24 +645,41 @@ describe("entrega de la ficha (F-03 y F-22)", () => {
       },
       ca: {
         about: {
+          parts: [
+            {
+              part: "ORIGIN",
+              paragraphs: [
+                { claims: [c("Es va estrenar el 1808 a Viena.", [ids.premiere])] },
+                {
+                  claims: [
+                    c("Es va estrenar el 1805.", [ids.premiere]),
+                    c("Es va estrenar el 1808, segons una altra font.", [ids.foreign]),
+                  ],
+                },
+              ],
+              deeper: [],
+            },
+            {
+              part: "LEGACY",
+              paragraphs: [
+                {
+                  claims: [c("Es va estrenar el 22 de desembre de 1808 a Viena.", [ids.premiere])],
+                },
+              ],
+              deeper: [],
+            },
+          ],
+        },
+        overview: {
           paragraphs: [
-            { claims: [c("Es va estrenar el 1808 a Viena.", [ids.premiere])] },
             {
               claims: [
-                c("Es va estrenar el 1805.", [ids.premiere]),
-                c("Es va estrenar el 1808, segons una altra font.", [ids.foreign]),
+                c("La seva forma segueix el model clàssic.", [ids.premiere]),
+                c("Té 4 moviments.", [ids.book]),
               ],
             },
           ],
           deeper: [],
-        },
-        overview: {
-          paragraph: {
-            claims: [
-              c("La seva forma segueix el model clàssic.", [ids.premiere]),
-              c("Té 4 moviments.", [ids.book]),
-            ],
-          },
         },
         analysis: null,
         facts: [{ kind: "DURATION", value: "33 minuts" }],
@@ -659,9 +695,9 @@ describe("entrega de la ficha (F-03 y F-22)", () => {
     expect(SheetResultResponseSchema.parse(response.body)).toEqual({
       status: "PUBLISHED",
       alreadyDelivered: false,
-      // 1805 no está en su fragmento, el de otra obra no vale y una cifra no se apoya solo en un
-      // libro.
-      discardedClaims: 3,
+      // 1805 no está en su fragmento, el de otra obra no vale, una cifra no se apoya solo en un
+      // libro y la de «Legado» copia su fragmento.
+      discardedClaims: 4,
       discardedFacts: 0,
       translationKept: true,
     });
@@ -673,10 +709,17 @@ describe("entrega de la ficha (F-03 y F-22)", () => {
     expect(contents.map((content) => content.section)).toEqual(["ABOUT", "FORM_OVERVIEW"]);
     expect(contents[1]).toMatchObject({
       status: "UNREVIEWED",
-      content: { paragraph: { claims: [{ text: "Su forma sigue el modelo clásico." }] } },
+      content: {
+        paragraphs: [{ claims: [{ text: "Su forma sigue el modelo clásico." }] }],
+        deeper: [],
+      },
     });
     expect(contents[1]!.translations).toMatchObject([
-      { content: { paragraph: { claims: [{ text: "La seva forma segueix el model clàssic." }] } } },
+      {
+        content: {
+          paragraphs: [{ claims: [{ text: "La seva forma segueix el model clàssic." }] }],
+        },
+      },
     ]);
     expect(contents[0]).toMatchObject({
       subjectType: "WORK",
@@ -686,8 +729,13 @@ describe("entrega de la ficha (F-03 y F-22)", () => {
       models,
       promptVersion: "2026-12-30",
       content: {
-        paragraphs: [{ claims: [{ text: "Se estrenó en 1808 en Viena." }] }],
-        deeper: [],
+        parts: [
+          {
+            part: "ORIGIN",
+            paragraphs: [{ claims: [{ text: "Se estrenó en 1808 en Viena." }] }],
+            deeper: [],
+          },
+        ],
       },
     });
     expect(contents[0]!.fragments.map((row) => row.fragmentId)).toEqual([ids.premiere]);
@@ -695,7 +743,14 @@ describe("entrega de la ficha (F-03 y F-22)", () => {
       {
         locale: "ca",
         model: "gemma4:12b",
-        content: { paragraphs: [{ claims: [{ text: "Es va estrenar el 1808 a Viena." }] }] },
+        content: {
+          parts: [
+            {
+              part: "ORIGIN",
+              paragraphs: [{ claims: [{ text: "Es va estrenar el 1808 a Viena." }] }],
+            },
+          ],
+        },
       },
     ]);
     expect(await api.prisma.workFact.findMany({ where: { workId: work.id } })).toMatchObject([
@@ -742,7 +797,7 @@ describe("entrega de la ficha (F-03 y F-22)", () => {
   it("una traducción que cambia una cifra o pierde una sección se descarta; el castellano se guarda", async () => {
     const { reservation, ids } = await reservedWork();
     const result = sheet(ids) as Extract<SheetResult, { outcome: "DONE" }>;
-    result.ca!.about!.paragraphs[0]!.claims[0]!.text = "Es va estrenar el 1809 a Viena.";
+    result.ca!.about!.parts[0]!.paragraphs[0]!.claims[0]!.text = "Es va estrenar el 1809 a Viena.";
     const response = await deliver(token, reservation, result).expect(200);
     expect(SheetResultResponseSchema.parse(response.body)).toMatchObject({
       status: "PUBLISHED",
@@ -777,7 +832,7 @@ describe("entrega de la ficha (F-03 y F-22)", () => {
     const ana = await listener();
     const { work, item, reservation, ids } = await reservedWork([ana.id]);
     const result = sheet(ids) as Extract<SheetResult, { outcome: "DONE" }>;
-    result.es.about!.paragraphs[0]!.claims[0]!.text = "Se estrenó en 1806 en Viena.";
+    result.es.about!.parts[0]!.paragraphs[0]!.claims[0]!.text = "Se estrenó en 1806 en Viena.";
     result.es.overview = null;
     result.ca = null;
     const response = await deliver(token, reservation, result).expect(200);
