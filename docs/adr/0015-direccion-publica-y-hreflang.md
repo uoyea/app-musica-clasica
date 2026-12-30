@@ -18,4 +18,5 @@ Además, next-intl añadía en la cabecera `Link` de todas las páginas los `hre
 ## Consecuencias
 
 - Una página pública nueva tiene que poner sus `hreflang` ella misma (`publicAlternates` en `apps/web/src/lib/page-metadata.ts`, o los suyos si dependen del contenido).
-- Antes de publicar la web hay que poner `SITE_URL` en el servidor.
+- La portada y los textos legales se generan al compilar, con su canónica dentro: `SITE_URL` hace falta también en `pnpm build` de producción. La CI usa la dirección local, porque solo compila.
+- Antes de publicar la web hay que poner `SITE_URL` en el servidor y al compilar.
