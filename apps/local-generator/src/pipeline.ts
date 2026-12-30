@@ -10,6 +10,7 @@ import {
   type Paragraph,
   type SheetResult,
   type SheetTranslation,
+  isEmptyFactValue,
 } from "@music/schemas";
 import {
   FIND_FACTS_SYSTEM,
@@ -204,7 +205,13 @@ async function findFacts(llm: LlmProvider, job: SheetJob): Promise<boolean> {
   const seen = new Set<string>();
   job.facts = found.facts.flatMap((fact) => {
     const fragment = job.refs.byRef.get(fact.source);
-    if (!missing.includes(fact.kind) || seen.has(fact.kind) || fragment?.type !== "WIKIPEDIA") {
+    if (
+      !missing.includes(fact.kind) ||
+      seen.has(fact.kind) ||
+      fragment?.type !== "WIKIPEDIA" ||
+      // El modelo a veces rellena lo que no encuentra: «No disponible» no es un dato.
+      isEmptyFactValue(fact.value)
+    ) {
       return [];
     }
     seen.add(fact.kind);

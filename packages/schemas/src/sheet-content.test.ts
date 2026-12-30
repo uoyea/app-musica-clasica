@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { ReserveRequestSchema, SheetResultSchema, VerifiedFactValueSchema } from "./generator.js";
-import { ClaimSchema, SHEET_CONTENT_LIMITS, SheetDraftSchema } from "./sheet-content.js";
+import {
+  ClaimSchema,
+  SHEET_CONTENT_LIMITS,
+  SheetDraftSchema,
+  isEmptyFactValue,
+} from "./sheet-content.js";
 
 const ID = "01890a5d-ac96-774b-bcce-b302099a8057";
 const claim = (text = "Se estrenó en 1808.") => ({ text, fragmentIds: [ID] });
@@ -48,6 +53,43 @@ describe("contenido de la ficha", () => {
     expect(SheetDraftSchema.safeParse(draft(12)).success).toBe(true);
     expect(SheetDraftSchema.safeParse(draft(13)).success).toBe(false);
     expect(SheetDraftSchema.safeParse(draft(0)).success).toBe(false);
+  });
+});
+
+describe("datos de la IA que no dicen nada (F-03)", () => {
+  it("reconoce «no disponible» y parecidos, en castellano, catalán e inglés", () => {
+    for (const value of [
+      "No disponible",
+      "no disponible.",
+      "Desconocido",
+      "desconocida",
+      "No se conoce",
+      "No consta",
+      "Sin datos",
+      "No especificado",
+      "No se menciona en el fragmento",
+      "N/A",
+      "—",
+      "Desconegut",
+      "No consta en el fragment",
+      "Unknown",
+      "Not available",
+    ]) {
+      expect(isEmptyFactValue(value), value).toBe(true);
+    }
+  });
+
+  it("no confunde un dato de verdad", () => {
+    for (const value of [
+      "22 de diciembre de 1808",
+      "Theater an der Wien de Viena",
+      "orquesta sinfónica",
+      "unos 30 a 40 minutos",
+      "do menor",
+      "Nottingham",
+    ]) {
+      expect(isEmptyFactValue(value), value).toBe(false);
+    }
   });
 });
 

@@ -103,6 +103,47 @@ export const AiFactSchema = z.strictObject({
 export type AiFact = z.infer<typeof AiFactSchema>;
 
 /**
+ * Lo que dice un modelo cuando no encuentra un dato y lo rellena igual: «No disponible»,
+ * «Desconocido», «No consta en el fragmento»… En castellano, catalán e inglés.
+ */
+const EMPTY_FACT_VALUE = new RegExp(
+  "^(" +
+    [
+      "n/?a",
+      "[-–—?]+",
+      "ningun[oa]?",
+      "none",
+      "cap",
+      "unknown",
+      "desconocid[oa]s?",
+      "desconeg(ut|uda|uts|udes)",
+      "inciert[oa]",
+      "sin datos",
+      "sense dades",
+      "no disponibles?",
+      "not available",
+      "no consta\\b.*",
+      "no se (conoce|sabe|menciona|indica|especifica|dice)\\b.*",
+      "no (especificad|indicad|mencionad)[oa]s?\\b.*",
+      "no es (coneix|menciona|indica|especifica)\\b.*",
+      "not (specified|mentioned|known|stated)\\b.*",
+    ].join("|") +
+    ")$",
+);
+
+/** Si el valor de un dato de la IA no dice nada. Ese dato no se guarda (F-03). */
+export function isEmptyFactValue(value: string): boolean {
+  const normalized = value
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
+    .toLowerCase()
+    .trim()
+    .replace(/[.;:!]+$/, "")
+    .trim();
+  return EMPTY_FACT_VALUE.test(normalized);
+}
+
+/**
  * La ficha en un idioma, tal como la entrega el generador, ya repasada: por eso «La obra» puede
  * llegar con un solo párrafo. El mínimo de 2 lo exige el generador a lo que redacta el modelo.
  */

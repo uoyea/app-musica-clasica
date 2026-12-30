@@ -85,6 +85,8 @@ const FACTS = {
     { kind: "DURATION", value: "unos 33 minutos", source: "F1", quote: "Dura unos 33 minutos." },
     // Ya está verificado en Wikidata: se ignora.
     { kind: "YEAR", value: "1808", source: "F1", quote: "1808" },
+    // No es un dato, aunque cite el fragmento: se ignora.
+    { kind: "INSTRUMENTS", value: "No disponible", source: "F1", quote: "Dura unos 33 minutos." },
   ],
 };
 

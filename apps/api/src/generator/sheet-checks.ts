@@ -9,6 +9,7 @@ import type {
   SheetDraft,
   SheetTranslation,
 } from "@music/schemas";
+import { isEmptyFactValue } from "@music/schemas";
 
 /**
  * Las comprobaciones del servidor, sin IA (F-03 y F-22). El servidor no se fía de lo que recibe:
@@ -70,6 +71,8 @@ export function factIsBacked(fact: AiFact, context: CheckContext): boolean {
   const fragment = context.fragments.get(fact.fragmentId);
   if (fragment === undefined || fragment.type !== "WIKIPEDIA") return false;
   if (context.verifiedKinds.has(fact.kind)) return false;
+  // «No disponible» no es un dato, aunque traiga una cita real.
+  if (isEmptyFactValue(fact.value)) return false;
   if (!normalize(fragment.text).includes(normalize(fact.quote))) return false;
   const quoted = new Set(numbersIn(fact.quote));
   return numbersIn(fact.value).every((number) => quoted.has(number));
