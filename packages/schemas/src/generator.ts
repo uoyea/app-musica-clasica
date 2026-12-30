@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { GenreSchema, ShortCodeSchema } from "./catalog.js";
-import { SheetDraftSchema, SheetTranslationSchema } from "./sheet-content.js";
+import { SheetDepthSchema, SheetDraftSchema, SheetTranslationSchema } from "./sheet-content.js";
 
 /**
  * La API del generador local (F-22): reservas, contexto de cada obra y entrega de la ficha. La
@@ -108,6 +108,12 @@ export type ContextFragment = z.infer<typeof ContextFragmentSchema>;
 
 export const GeneratorContextSchema = z.object({
   reservationId: z.uuid(),
+  /**
+   * Ficha normal o con análisis completo. Las peticiones de los usuarios son siempre normales; el
+   * análisis completo llega con los lotes de F-22. En una normal, el servidor rechaza «Forma y
+   * análisis».
+   */
+  depth: SheetDepthSchema,
   work: z.object({
     code: ShortCodeSchema,
     title: z.string(),

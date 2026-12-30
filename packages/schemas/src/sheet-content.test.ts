@@ -20,7 +20,8 @@ describe("contenido de la ficha", () => {
   it("«La obra» se redacta con 2 a 4 párrafos", () => {
     const draft = (paragraphs: number) => ({
       about: { paragraphs: Array.from({ length: paragraphs }, () => paragraph), deeper: [] },
-      form: null,
+      overview: null,
+      analysis: null,
       facts: [],
     });
     expect(SheetDraftSchema.safeParse(draft(1)).success).toBe(false);
@@ -28,18 +29,25 @@ describe("contenido de la ficha", () => {
     expect(SheetDraftSchema.safeParse(draft(5)).success).toBe(false);
   });
 
-  it("«Forma y análisis» admite hasta 12 movimientos", () => {
-    const form = (count: number) => ({
+  it("«Cómo es» es un párrafo, sin Profundizar", () => {
+    const draft = (overview: unknown) => ({ about: null, overview, analysis: null, facts: [] });
+    expect(SheetDraftSchema.safeParse(draft({ paragraph })).success).toBe(true);
+    expect(SheetDraftSchema.safeParse(draft({ paragraph, deeper: [] })).success).toBe(false);
+  });
+
+  it("«Forma y análisis» tiene de 1 a 12 movimientos", () => {
+    const draft = (count: number) => ({
       about: null,
+      overview: null,
       facts: [],
-      form: {
-        general: paragraph,
+      analysis: {
         movements: Array.from({ length: count }, (_, i) => ({ title: `${i + 1}`, paragraph })),
         deeper: [],
       },
     });
-    expect(SheetDraftSchema.safeParse(form(12)).success).toBe(true);
-    expect(SheetDraftSchema.safeParse(form(13)).success).toBe(false);
+    expect(SheetDraftSchema.safeParse(draft(12)).success).toBe(true);
+    expect(SheetDraftSchema.safeParse(draft(13)).success).toBe(false);
+    expect(SheetDraftSchema.safeParse(draft(0)).success).toBe(false);
   });
 });
 
@@ -57,7 +65,7 @@ describe("API del generador", () => {
       SheetResultSchema.safeParse({
         outcome: "DONE",
         promptVersion: "1",
-        es: { about: null, form: null, facts: [] },
+        es: { about: null, overview: null, analysis: null, facts: [] },
         ca: null,
       }).success,
     ).toBe(false);

@@ -445,6 +445,8 @@ describe("contexto de la obra (F-03)", () => {
       deathYear: null,
     });
     expect(result.sourcesStatus).toBe("OWN_ARTICLE");
+    // Una petición es siempre de ficha normal (F-22).
+    expect(result.depth).toBe("STANDARD");
     const url = "https://www.wikidata.org/wiki/Q188709";
     expect(result.facts).toEqual([
       { value: { kind: "YEAR", from: 1808, to: null }, sourceUrl: url },
@@ -539,11 +541,15 @@ describe("entrega de la ficha (F-03 y F-22)", () => {
           ],
           deeper: [],
         },
-        form: {
-          general: { claims: [c("Tiene 4 movimientos.", [ids.book])] },
-          movements: [],
-          deeper: [],
+        overview: {
+          paragraph: {
+            claims: [
+              c("Su forma sigue el modelo clásico.", [ids.premiere]),
+              c("Tiene 4 movimientos.", [ids.book]),
+            ],
+          },
         },
+        analysis: null,
         facts: [
           {
             kind: "DURATION",
@@ -566,11 +572,15 @@ describe("entrega de la ficha (F-03 y F-22)", () => {
           ],
           deeper: [],
         },
-        form: {
-          general: { claims: [c("Té 4 moviments.", [ids.book])] },
-          movements: [],
-          deeper: [],
+        overview: {
+          paragraph: {
+            claims: [
+              c("La seva forma segueix el model clàssic.", [ids.premiere]),
+              c("Té 4 moviments.", [ids.book]),
+            ],
+          },
         },
+        analysis: null,
         facts: [{ kind: "DURATION", value: "33 minuts" }],
       },
     };
@@ -585,7 +595,7 @@ describe("entrega de la ficha (F-03 y F-22)", () => {
       status: "PUBLISHED",
       alreadyDelivered: false,
       // 1805 no está en su fragmento, el de otra obra no vale y una cifra no se apoya solo en un
-      // libro: sin el párrafo general, «Forma» no se publica.
+      // libro.
       discardedClaims: 3,
       discardedFacts: 0,
       translationKept: true,
@@ -593,8 +603,16 @@ describe("entrega de la ficha (F-03 y F-22)", () => {
 
     const contents = await api.prisma.generatedContent.findMany({
       include: { fragments: true, translations: true },
+      orderBy: { section: "asc" },
     });
-    expect(contents).toHaveLength(1);
+    expect(contents.map((content) => content.section)).toEqual(["ABOUT", "FORM_OVERVIEW"]);
+    expect(contents[1]).toMatchObject({
+      status: "UNREVIEWED",
+      content: { paragraph: { claims: [{ text: "Su forma sigue el modelo clásico." }] } },
+    });
+    expect(contents[1]!.translations).toMatchObject([
+      { content: { paragraph: { claims: [{ text: "La seva forma segueix el model clàssic." }] } } },
+    ]);
     expect(contents[0]).toMatchObject({
       subjectType: "WORK",
       subjectId: work.id,
@@ -651,8 +669,8 @@ describe("entrega de la ficha (F-03 y F-22)", () => {
       discardedFacts: 0,
       translationKept: true,
     });
-    expect(await api.prisma.generatedContent.count()).toBe(1);
-    expect(await api.prisma.translation.count()).toBe(1);
+    expect(await api.prisma.generatedContent.count()).toBe(2);
+    expect(await api.prisma.translation.count()).toBe(2);
     expect(await api.prisma.notice.count()).toBe(1);
   });
 
@@ -665,7 +683,7 @@ describe("entrega de la ficha (F-03 y F-22)", () => {
       status: "PUBLISHED",
       translationKept: false,
     });
-    expect(await api.prisma.generatedContent.count()).toBe(1);
+    expect(await api.prisma.generatedContent.count()).toBe(2);
     expect(await api.prisma.translation.count()).toBe(0);
     const fact = await api.prisma.workFact.findFirstOrThrow();
     expect(fact.value).toEqual({ text: { es: "33 minutos" }, quote: "dura unos 33 minutos" });
@@ -695,6 +713,7 @@ describe("entrega de la ficha (F-03 y F-22)", () => {
     const { work, item, reservation, ids } = await reservedWork([ana.id]);
     const result = sheet(ids) as Extract<SheetResult, { outcome: "DONE" }>;
     result.es.about!.paragraphs[0]!.claims[0]!.text = "Se estrenó en 1806 en Viena.";
+    result.es.overview = null;
     result.ca = null;
     const response = await deliver(token, reservation, result).expect(200);
     expect(SheetResultResponseSchema.parse(response.body)).toMatchObject({
@@ -733,6 +752,19 @@ describe("entrega de la ficha (F-03 y F-22)", () => {
     const { reservation, ids } = await reservedWork();
     await deliver(token, reservation, { ...sheet(ids), extra: 1 }).expect(400);
     await deliver(token, reservation, { outcome: "DONE" }).expect(400);
+    // Una petición es de ficha normal: no puede traer «Forma y análisis».
+    const full = sheet(ids) as Extract<SheetResult, { outcome: "DONE" }>;
+    full.es.analysis = {
+      movements: [
+        {
+          title: "Allegro con brio",
+          paragraph: { claims: [{ text: "Abre con fuerza.", fragmentIds: [ids.premiere] }] },
+        },
+      ],
+      deeper: [],
+    };
+    full.ca = null;
+    await deliver(token, reservation, full).expect(400, { code: "VALIDATION_ERROR" });
     // Pasa del límite normal de 100 KB pero no del de 1 MB: llega al esquema, que lo rechaza.
     const big = { outcome: "FAILED", reason: "x".repeat(200_000) };
     await deliver(token, reservation, big).expect(400, { code: "VALIDATION_ERROR" });

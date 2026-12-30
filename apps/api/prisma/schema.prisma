@@ -557,9 +557,11 @@ model Movement {
   @@map("movements")
 }
 
+/// «La obra», «Cómo es» y, solo con análisis completo, «Forma y análisis» (specs/analisis-completo.md).
 enum SheetSection {
   ABOUT
-  FORM
+  FORM_OVERVIEW
+  FORM_ANALYSIS
 }
 
 /// Al público solo le llegan UNREVIEWED y REVIEWED (F-03).

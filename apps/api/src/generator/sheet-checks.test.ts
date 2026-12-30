@@ -82,8 +82,8 @@ const draft = (): SheetDraft => ({
     ],
     deeper: [],
   },
-  form: {
-    general: { claims: [claim("Tiene 4 movimientos.")] },
+  overview: { paragraph: { claims: [claim("Tiene 4 movimientos.")] } },
+  analysis: {
     movements: [{ title: "Allegro", paragraph: { claims: [claim("Abre en 1808.")] } }],
     deeper: [],
   },
@@ -105,8 +105,8 @@ const translation = (): SheetTranslation => ({
     ],
     deeper: [],
   },
-  form: {
-    general: { claims: [claim("Té 4 moviments.")] },
+  overview: { paragraph: { claims: [claim("Té 4 moviments.")] } },
+  analysis: {
     movements: [{ title: "Allegro", paragraph: { claims: [claim("Obre el 1808.")] } }],
     deeper: [],
   },
@@ -114,32 +114,44 @@ const translation = (): SheetTranslation => ({
 });
 
 describe("comprobación de la ficha (F-03)", () => {
-  it("quita las afirmaciones sin respaldo y los párrafos que se quedan vacíos", () => {
+  it("quita las afirmaciones sin respaldo y lo que se queda vacío", () => {
     const checked = checkSheet(draft(), translation(), context);
     expect(checked.about).toEqual({
       paragraphs: [{ claims: [claim("Se estrenó en 1808.")] }],
       deeper: [],
     });
-    // Sin el párrafo general, «Forma» no se publica.
-    expect(checked.form).toBeNull();
-    expect(checked.discardedClaims).toBe(4);
+    // El «4» no está en su fragmento: «Cómo es» se queda sin su único párrafo y no se publica.
+    expect(checked.overview).toBeNull();
+    expect(checked.analysis?.movements.map((movement) => movement.title)).toEqual(["Allegro"]);
+    expect(checked.discardedClaims).toBe(3);
     expect(checked.facts).toHaveLength(1);
     expect(checked.discardedFacts).toBe(0);
     expect([...checked.fragmentIds]).toEqual([WIKI]);
     expect(checked.translation).toEqual({
       about: { paragraphs: [{ claims: [claim("Es va estrenar el 1808.")] }], deeper: [] },
-      form: null,
+      overview: null,
+      analysis: {
+        movements: [{ title: "Allegro", paragraph: { claims: [claim("Obre el 1808.")] } }],
+        deeper: [],
+      },
       facts: [{ kind: "PREMIERE_PLACE", value: "Theater an der Wien" }],
     });
   });
 
-  it("guarda Forma cuando el párrafo general tiene respaldo, aunque se pierda un movimiento", () => {
+  it("«Forma y análisis» pierde los movimientos sin respaldo, y sin ninguno no se publica", () => {
     const sheet = draft();
-    sheet.form!.general = { claims: [claim("Es para orquesta.")] };
-    sheet.form!.movements.push({ title: "Scherzo", paragraph: { claims: [claim("Dura 99.")] } });
+    sheet.overview = { paragraph: { claims: [claim("Es para orquesta.")] } };
+    sheet.analysis!.movements.push({
+      title: "Scherzo",
+      paragraph: { claims: [claim("Dura 99.")] },
+    });
     const checked = checkSheet(sheet, null, context);
-    expect(checked.form?.movements.map((movement) => movement.title)).toEqual(["Allegro"]);
+    expect(checked.overview).toEqual(sheet.overview);
+    expect(checked.analysis?.movements.map((movement) => movement.title)).toEqual(["Allegro"]);
     expect(checked.translation).toBeNull();
+
+    sheet.analysis!.movements.shift();
+    expect(checkSheet(sheet, null, context).analysis).toBeNull();
   });
 
   it("descarta la traducción si cambia las cifras, las citas o la estructura", () => {
@@ -151,12 +163,12 @@ describe("comprobación de la ficha (F-03)", () => {
     cites.about!.paragraphs[0]!.claims[0] = claim("Es va estrenar el 1808.", [BOOK]);
     expect(translationMatches(draft(), cites)).toBe(false);
     const missing = translation();
-    missing.form!.movements = [];
+    missing.analysis!.movements.push(missing.analysis!.movements[0]!);
     expect(translationMatches(draft(), missing)).toBe(false);
     const facts = translation();
     facts.facts = [];
     expect(translationMatches(draft(), facts)).toBe(false);
-    expect(translationMatches(draft(), { ...translation(), form: null })).toBe(false);
+    expect(translationMatches(draft(), { ...translation(), overview: null })).toBe(false);
     expect(checkSheet(draft(), numbers, context).translation).toBeNull();
   });
 

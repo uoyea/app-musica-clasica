@@ -45,9 +45,16 @@ export const AboutSectionSchema = z.strictObject({
 });
 export type AboutSection = z.infer<typeof AboutSectionSchema>;
 
-/** «Forma y análisis»: un párrafo general, uno por movimiento y hasta 2 en Profundizar. */
-export const FormSectionSchema = z.strictObject({
-  general: ParagraphSchema,
+/** «Cómo es» (F-03): un párrafo sobre su forma, sin Profundizar. La llevan todas las fichas. */
+export const FormOverviewSectionSchema = z.strictObject({ paragraph: ParagraphSchema });
+export type FormOverviewSection = z.infer<typeof FormOverviewSectionSchema>;
+
+/**
+ * «Forma y análisis» (specs/analisis-completo.md): un párrafo por
+ * movimiento y hasta 2 en Profundizar. No repite lo que cuenta «Cómo es». Solo la llevan las obras
+ * de la selección.
+ */
+export const FormAnalysisSectionSchema = z.strictObject({
   movements: z
     .array(
       z.strictObject({
@@ -55,15 +62,21 @@ export const FormSectionSchema = z.strictObject({
         paragraph: ParagraphSchema,
       }),
     )
+    .min(1)
     .max(L.movementParagraphs),
   deeper,
 });
-export type FormSection = z.infer<typeof FormSectionSchema>;
+export type FormAnalysisSection = z.infer<typeof FormAnalysisSectionSchema>;
 
 /** Las secciones de F-03 que redacta el generador. Las demás llegan con sus specs. */
-export const SHEET_SECTIONS = ["ABOUT", "FORM"] as const;
+export const SHEET_SECTIONS = ["ABOUT", "FORM_OVERVIEW", "FORM_ANALYSIS"] as const;
 export const SheetSectionSchema = z.enum(SHEET_SECTIONS);
 export type SheetSection = z.infer<typeof SheetSectionSchema>;
+
+/** Ficha normal, para cualquier obra, o con análisis completo, solo para la selección. */
+export const SHEET_DEPTHS = ["STANDARD", "FULL"] as const;
+export const SheetDepthSchema = z.enum(SHEET_DEPTHS);
+export type SheetDepth = z.infer<typeof SheetDepthSchema>;
 
 /** Datos básicos (F-03). La instrumentación y los movimientos tienen su propia forma. */
 export const FACT_KINDS = [
@@ -94,7 +107,9 @@ export const SheetDraftSchema = z.strictObject({
   about: AboutSectionSchema.extend({
     paragraphs: z.array(ParagraphSchema).min(L.aboutParagraphs.min).max(L.aboutParagraphs.max),
   }).nullable(),
-  form: FormSectionSchema.nullable(),
+  overview: FormOverviewSectionSchema.nullable(),
+  /** Solo en una ficha con análisis completo. */
+  analysis: FormAnalysisSectionSchema.nullable(),
   facts: z.array(AiFactSchema).max(L.aiFacts),
 });
 export type SheetDraft = z.infer<typeof SheetDraftSchema>;
@@ -102,7 +117,8 @@ export type SheetDraft = z.infer<typeof SheetDraftSchema>;
 /** La traducción: las mismas secciones, citas y cifras. Los datos, solo con su valor traducido. */
 export const SheetTranslationSchema = z.strictObject({
   about: AboutSectionSchema.nullable(),
-  form: FormSectionSchema.nullable(),
+  overview: FormOverviewSectionSchema.nullable(),
+  analysis: FormAnalysisSectionSchema.nullable(),
   facts: z
     .array(
       z.strictObject({

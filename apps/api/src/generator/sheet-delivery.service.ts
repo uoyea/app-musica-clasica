@@ -1,6 +1,7 @@
 import { Injectable, Logger } from "@nestjs/common";
 import type {
   AiFactValue,
+  SheetSection,
   SheetResult,
   SheetResultResponse,
   VerifiedFact,
@@ -8,10 +9,12 @@ import type {
 } from "@music/schemas";
 import type { Prisma } from "../generated/prisma/client.js";
 import { PrismaService } from "../prisma/prisma.service.js";
-import { reservationExpired } from "./generator.service.js";
+import { validationError } from "../common/app-exception.js";
+import { itemDepth, reservationExpired } from "./generator.service.js";
 import {
   type CheckFragment,
   type CheckedSheet,
+  type SheetSections,
   checkSheet,
   citedFragments,
   numbersIn,
@@ -20,6 +23,13 @@ import { WorkFactsService } from "./work-facts.service.js";
 
 type Tx = Prisma.TransactionClient;
 type Done = Extract<SheetResult, { outcome: "DONE" }>;
+
+/** Cada sección de la ficha y dónde llega en la entrega. */
+const SECTIONS = [
+  ["ABOUT", "about"],
+  ["FORM_OVERVIEW", "overview"],
+  ["FORM_ANALYSIS", "analysis"],
+] as const satisfies readonly (readonly [SheetSection, keyof SheetSections])[];
 
 /** El motivo que queda en el panel cuando no pasa ninguna afirmación. Es un código, no un texto. */
 export const NO_VALID_CLAIMS = "NO_VALID_CLAIMS";
@@ -46,7 +56,12 @@ export class SheetDeliveryService {
       async (tx) => {
         // Bloquea el trabajo: dos entregas a la vez de la misma reserva no se pisan.
         const [item] = await tx.$queryRaw<
-          { id: string; status: string; reserved_until: Date | null; subject_id: string }[]
+          {
+            id: string;
+            status: string;
+            reserved_until: Date | null;
+            subject_id: string;
+          }[]
         >`
           SELECT id, status::text AS status, reserved_until, subject_id
           FROM generation_items
@@ -64,6 +79,14 @@ export class SheetDeliveryService {
           throw reservationExpired();
         }
 
+        // Una ficha normal no lleva «Forma y análisis» (specs/analisis-completo.md): si llega, el
+        // generador tiene un fallo, y no se guarda nada.
+        const depth = itemDepth();
+        if (result.outcome === "DONE" && depth === "STANDARD") {
+          if (result.es.analysis !== null || (result.ca?.analysis ?? null) !== null) {
+            throw validationError();
+          }
+        }
         if (result.outcome === "FAILED") {
           await this.#fail(tx, item.id, result.reason, now);
           return { ...EMPTY, status: "FAILED" };
@@ -108,18 +131,18 @@ export class SheetDeliveryService {
       discardedClaims: checked.discardedClaims,
       discardedFacts: checked.discardedFacts,
     };
-    if (checked.about === null && checked.form === null) {
+    if (checked.about === null && checked.overview === null && checked.analysis === null) {
       await this.#fail(tx, itemId, NO_VALID_CLAIMS, now);
       return { ...EMPTY, ...counts, status: "FAILED" };
     }
 
     const models = result.models;
-    for (const section of ["ABOUT", "FORM"] as const) {
-      const content = section === "ABOUT" ? checked.about : checked.form;
+    for (const [section, key] of SECTIONS) {
+      const content = checked[key];
       if (content === null) continue;
-      const translated =
-        section === "ABOUT" ? checked.translation?.about : checked.translation?.form;
-      await this.#saveSection(tx, workId, section, content, translated ?? null, result);
+      const translated = checked.translation?.[key] ?? null;
+      const cited = citedFragments({ [key]: content });
+      await this.#saveSection(tx, workId, section, content, translated, cited, result);
     }
     await this.#saveAiFacts(tx, workId, checked);
 
@@ -179,9 +202,10 @@ export class SheetDeliveryService {
   async #saveSection(
     tx: Tx,
     workId: string,
-    section: "ABOUT" | "FORM",
-    content: NonNullable<CheckedSheet["about"] | CheckedSheet["form"]>,
-    translated: CheckedSheet["about"] | CheckedSheet["form"],
+    section: SheetSection,
+    content: NonNullable<SheetSections[keyof SheetSections]>,
+    translated: SheetSections[keyof SheetSections],
+    cited: Set<string>,
     result: Done,
   ) {
     const data = {
@@ -199,10 +223,6 @@ export class SheetDeliveryService {
       select: { id: true },
     });
     await tx.contentFragment.deleteMany({ where: { contentId: saved.id } });
-    const cited =
-      section === "ABOUT"
-        ? citedFragments({ about: content as CheckedSheet["about"], form: null })
-        : citedFragments({ about: null, form: content as CheckedSheet["form"] });
     await tx.contentFragment.createMany({
       data: [...cited].map((fragmentId) => ({ contentId: saved.id, fragmentId })),
     });

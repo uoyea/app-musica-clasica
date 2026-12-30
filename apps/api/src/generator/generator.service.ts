@@ -4,6 +4,7 @@ import {
   type GeneratorContext,
   RESERVATION_MINUTES,
   type Renewed,
+  type SheetDepth,
   type ReservationList,
 } from "@music/schemas";
 import { AppException } from "../common/app-exception.js";
@@ -17,6 +18,15 @@ import {
 import { WorkFactsService } from "./work-facts.service.js";
 
 const RESERVATION_MS = RESERVATION_MINUTES * 60 * 1000;
+
+/**
+ * El nivel de la ficha que se genera. Las peticiones de los usuarios son siempre de ficha normal
+ * (F-22). El análisis completo llegará con los lotes, que guardan su nivel; hasta entonces, todo
+ * trabajo es de ficha normal.
+ */
+export function itemDepth(): SheetDepth {
+  return "STANDARD";
+}
 
 export const reservationExpired = () =>
   new AppException("RESERVATION_EXPIRED", HttpStatus.CONFLICT);
@@ -139,6 +149,7 @@ export class GeneratorService {
       ]);
       return {
         reservationId,
+        depth: itemDepth(),
         work: {
           code: work.shortCode,
           title: work.title,

@@ -3,7 +3,8 @@ import type {
   AiFact,
   Claim,
   FactKind,
-  FormSection,
+  FormAnalysisSection,
+  FormOverviewSection,
   Paragraph,
   SheetDraft,
   SheetTranslation,
@@ -30,9 +31,14 @@ export interface CheckContext {
   verifiedKinds: ReadonlySet<FactKind>;
 }
 
-export interface CheckedSheet {
+/** Las tres secciones de texto de la ficha, en un idioma. */
+export interface SheetSections {
   about: AboutSection | null;
-  form: FormSection | null;
+  overview: FormOverviewSection | null;
+  analysis: FormAnalysisSection | null;
+}
+
+export interface CheckedSheet extends SheetSections {
   facts: AiFact[];
   /** Los fragmentos que citan las afirmaciones que quedan. */
   fragmentIds: Set<string>;
@@ -83,64 +89,62 @@ function filterParagraphs(paragraphs: Paragraph[], prefix: string, keep: Keep): 
   );
 }
 
-function filterAbout(section: AboutSection | null, keep: Keep): AboutSection | null {
-  if (section === null) return null;
-  const paragraphs = filterParagraphs(section.paragraphs, "about.p", keep);
-  if (paragraphs.length === 0) return null;
-  return { paragraphs, deeper: filterParagraphs(section.deeper, "about.d", keep) };
-}
-
-/** Sin el párrafo general, la sección no se sostiene y no se publica. */
-function filterForm(section: FormSection | null, keep: Keep): FormSection | null {
-  if (section === null) return null;
-  const general = filterParagraph(section.general, "form.g", keep);
-  if (general === null) return null;
-  return {
-    general,
-    movements: section.movements.flatMap((movement, index) => {
-      const paragraph = filterParagraph(movement.paragraph, `form.m.${index}`, keep);
+/**
+ * Quita las afirmaciones que no pasan. Una sección se queda fuera si pierde su parte principal:
+ * los párrafos de «La obra», el de «Cómo es» o todos los movimientos de «Forma y análisis».
+ */
+function filterSections(sheet: SheetSections, keep: Keep): SheetSections {
+  const about = sheet.about && {
+    paragraphs: filterParagraphs(sheet.about.paragraphs, "about.p", keep),
+    deeper: filterParagraphs(sheet.about.deeper, "about.d", keep),
+  };
+  const overview = sheet.overview && filterParagraph(sheet.overview.paragraph, "overview", keep);
+  const analysis = sheet.analysis && {
+    movements: sheet.analysis.movements.flatMap((movement, index) => {
+      const paragraph = filterParagraph(movement.paragraph, `analysis.m.${index}`, keep);
       return paragraph === null ? [] : [{ title: movement.title, paragraph }];
     }),
-    deeper: filterParagraphs(section.deeper, "form.d", keep),
+    deeper: filterParagraphs(sheet.analysis.deeper, "analysis.d", keep),
+  };
+  return {
+    about: about && about.paragraphs.length > 0 ? about : null,
+    overview: overview ? { paragraph: overview } : null,
+    analysis: analysis && analysis.movements.length > 0 ? analysis : null,
   };
 }
 
-function claimsOf(sheet: {
-  about: AboutSection | null;
-  form: FormSection | null;
-}): Map<string, Claim> {
+function claimsOf(sheet: SheetSections): Map<string, Claim> {
   const claims = new Map<string, Claim>();
-  const add = (prefix: string, paragraph: Paragraph) =>
-    paragraph.claims.forEach((claim, index) => claims.set(`${prefix}.${index}`, claim));
-  sheet.about?.paragraphs.forEach((paragraph, p) => add(`about.p.${p}`, paragraph));
-  sheet.about?.deeper.forEach((paragraph, p) => add(`about.d.${p}`, paragraph));
-  if (sheet.form) add("form.g", sheet.form.general);
-  sheet.form?.movements.forEach((movement, m) => add(`form.m.${m}`, movement.paragraph));
-  sheet.form?.deeper.forEach((paragraph, p) => add(`form.d.${p}`, paragraph));
+  filterSections(sheet, (key, claim) => {
+    claims.set(key, claim);
+    return true;
+  });
   return claims;
 }
 
 /** Los fragmentos que citan las afirmaciones de una o varias secciones. */
-export function citedFragments(sheet: {
-  about: AboutSection | null;
-  form: FormSection | null;
-}): Set<string> {
-  return new Set([...claimsOf(sheet).values()].flatMap((claim) => claim.fragmentIds));
+export function citedFragments(sheet: Partial<SheetSections>): Set<string> {
+  const claims = claimsOf({
+    about: sheet.about ?? null,
+    overview: sheet.overview ?? null,
+    analysis: sheet.analysis ?? null,
+  });
+  return new Set([...claims.values()].flatMap((claim) => claim.fragmentIds));
 }
 
 const sameNumbers = (a: string, b: string) =>
   [...numbersIn(a)].sort().join(",") === [...numbersIn(b)].sort().join(",");
+
+const presence = (sheet: SheetSections) =>
+  [sheet.about, sheet.overview, sheet.analysis].map((section) => section === null).join();
 
 /**
  * La traducción vale si tiene las mismas secciones y afirmaciones, con las mismas citas y las
  * mismas cifras, y los mismos datos. Si no, se descarta entera (F-22).
  */
 export function translationMatches(draft: SheetDraft, translation: SheetTranslation): boolean {
-  if ((draft.about === null) !== (translation.about === null)) return false;
-  if ((draft.form === null) !== (translation.form === null)) return false;
-  if (draft.form !== null && translation.form !== null) {
-    if (draft.form.movements.length !== translation.form.movements.length) return false;
-  }
+  if (presence(draft) !== presence(translation)) return false;
+  if (draft.analysis?.movements.length !== translation.analysis?.movements.length) return false;
   const original = claimsOf(draft);
   const translated = claimsOf(translation);
   if (original.size !== translated.size) return false;
@@ -165,13 +169,11 @@ export function checkSheet(
   context: CheckContext,
 ): CheckedSheet {
   const verdicts = new Map<string, boolean>();
-  const keep: Keep = (key, claim) => {
+  const sections = filterSections(draft, (key, claim) => {
     const backed = claimIsBacked(claim, context);
     verdicts.set(key, backed);
     return backed;
-  };
-  const about = filterAbout(draft.about, keep);
-  const form = filterForm(draft.form, keep);
+  });
   const kinds = new Set<FactKind>();
   const factVerdicts = draft.facts.map((fact) => {
     const backed = factIsBacked(fact, context) && !kinds.has(fact.kind);
@@ -180,33 +182,26 @@ export function checkSheet(
   });
   const facts = draft.facts.filter((_, index) => factVerdicts[index]);
 
-  // Lo que el filtro no llegó a mirar (un párrafo general vacío quita su sección entera) cuenta
-  // también como descartado.
-  const kept = claimsOf({ about, form });
+  // Lo que se queda fuera con su sección (una «Cómo es» vacía, por ejemplo) cuenta también como
+  // descartado.
+  const kept = claimsOf(sections);
   const total = claimsOf(draft).size;
 
   let checkedTranslation: SheetTranslation | null = null;
   if (translation !== null && translationMatches(draft, translation)) {
-    const sameAsSpanish: Keep = (key) => verdicts.get(key) === true;
-    const translatedAbout = filterAbout(translation.about, sameAsSpanish);
-    const translatedForm = filterForm(translation.form, sameAsSpanish);
-    if (
-      (translatedAbout === null) === (about === null) &&
-      (translatedForm === null) === (form === null)
-    ) {
+    const translated = filterSections(translation, (key) => verdicts.get(key) === true);
+    if (presence(translated) === presence(sections)) {
       checkedTranslation = {
-        about: translatedAbout,
-        form: translatedForm,
+        ...translated,
         facts: translation.facts.filter((_, index) => factVerdicts[index]),
       };
     }
   }
 
-  const fragmentIds = citedFragments({ about, form });
+  const fragmentIds = citedFragments(sections);
   for (const fact of facts) fragmentIds.add(fact.fragmentId);
   return {
-    about,
-    form,
+    ...sections,
     facts,
     fragmentIds,
     discardedClaims: total - kept.size,
