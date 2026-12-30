@@ -4,6 +4,7 @@ import {
   ClaimSchema,
   SHEET_CONTENT_LIMITS,
   SheetDraftSchema,
+  isCopied,
   isEmptyFactValue,
 } from "./sheet-content.js";
 
@@ -22,22 +23,48 @@ describe("contenido de la ficha", () => {
     expect(ClaimSchema.safeParse({ ...claim(), extra: true }).success).toBe(false);
   });
 
-  it("«La obra» llega con 1 a 4 párrafos: el repaso puede dejar uno solo", () => {
-    const draft = (paragraphs: number) => ({
-      about: { paragraphs: Array.from({ length: paragraphs }, () => paragraph), deeper: [] },
+  it("«La obra» tiene de 1 a 3 apartados, en orden y sin repetir (fichas extensas)", () => {
+    const part = (name: string, paragraphs = 1, deeper = 0) => ({
+      part: name,
+      paragraphs: Array.from({ length: paragraphs }, () => paragraph),
+      deeper: Array.from({ length: deeper }, () => paragraph),
+    });
+    const draft = (...parts: unknown[]) => ({
+      about: { parts },
       overview: null,
       analysis: null,
       facts: [],
     });
-    expect(SheetDraftSchema.safeParse(draft(0)).success).toBe(false);
-    expect(SheetDraftSchema.safeParse(draft(1)).success).toBe(true);
-    expect(SheetDraftSchema.safeParse(draft(5)).success).toBe(false);
+    expect(
+      SheetDraftSchema.safeParse(draft(part("ORIGIN", 3, 1), part("PREMIERE"), part("LEGACY")))
+        .success,
+    ).toBe(true);
+    // Un apartado puede faltar: el repaso le quitó todo.
+    expect(SheetDraftSchema.safeParse(draft(part("ORIGIN"), part("LEGACY"))).success).toBe(true);
+    expect(SheetDraftSchema.safeParse(draft()).success).toBe(false);
+    expect(SheetDraftSchema.safeParse(draft(part("LEGACY"), part("ORIGIN"))).success).toBe(false);
+    expect(SheetDraftSchema.safeParse(draft(part("ORIGIN"), part("ORIGIN"))).success).toBe(false);
+    expect(SheetDraftSchema.safeParse(draft(part("ORIGIN", 4))).success).toBe(false);
+    expect(SheetDraftSchema.safeParse(draft(part("ORIGIN", 0))).success).toBe(false);
+    expect(SheetDraftSchema.safeParse(draft(part("ORIGIN", 1, 2))).success).toBe(false);
+    expect(SheetDraftSchema.safeParse(draft(part("OTRO"))).success).toBe(false);
   });
 
-  it("«Cómo es» es un párrafo, sin Profundizar", () => {
-    const draft = (overview: unknown) => ({ about: null, overview, analysis: null, facts: [] });
-    expect(SheetDraftSchema.safeParse(draft({ paragraph })).success).toBe(true);
-    expect(SheetDraftSchema.safeParse(draft({ paragraph, deeper: [] })).success).toBe(false);
+  it("«Cómo es» tiene de 1 a 3 párrafos y hasta 2 en Profundizar (fichas extensas)", () => {
+    const draft = (paragraphs: number, deeper = 0) => ({
+      about: null,
+      overview: {
+        paragraphs: Array.from({ length: paragraphs }, () => paragraph),
+        deeper: Array.from({ length: deeper }, () => paragraph),
+      },
+      analysis: null,
+      facts: [],
+    });
+    expect(SheetDraftSchema.safeParse(draft(1)).success).toBe(true);
+    expect(SheetDraftSchema.safeParse(draft(3, 2)).success).toBe(true);
+    expect(SheetDraftSchema.safeParse(draft(0)).success).toBe(false);
+    expect(SheetDraftSchema.safeParse(draft(4)).success).toBe(false);
+    expect(SheetDraftSchema.safeParse(draft(1, 3)).success).toBe(false);
   });
 
   it("«Forma y análisis» tiene de 1 a 12 movimientos", () => {
@@ -53,6 +80,41 @@ describe("contenido de la ficha", () => {
     expect(SheetDraftSchema.safeParse(draft(12)).success).toBe(true);
     expect(SheetDraftSchema.safeParse(draft(13)).success).toBe(false);
     expect(SheetDraftSchema.safeParse(draft(0)).success).toBe(false);
+  });
+});
+
+describe("control de copia (fichas extensas)", () => {
+  const fragment =
+    "La Sinfonía n.º 5 en do menor, op. 67, fue compuesta por Ludwig van Beethoven entre 1804 y 1808.";
+
+  it("8 palabras seguidas de su fragmento son copia, sin contar mayúsculas, acentos ni signos", () => {
+    expect(
+      isCopied("Fue COMPUESTA por Ludwig van Beethoven entre 1804 y 1808, en Viena.", fragment, []),
+    ).toBe(true);
+    expect(isCopied("fue compuesta, por Ludwig van Beethoven; entre 1804 y", fragment, [])).toBe(
+      true,
+    );
+  });
+
+  it("7 palabras seguidas no son copia", () => {
+    expect(
+      isCopied("Fue compuesta por Ludwig van Beethoven entre los años 1804 y 1808.", fragment, []),
+    ).toBe(false);
+  });
+
+  it("repetir el título de la obra o de un movimiento no es copia", () => {
+    const title = "Sinfonía n.º 5 en do menor, op. 67";
+    expect(isCopied("La Sinfonía n.º 5 en do menor, op. 67 se oye mucho.", fragment, [title])).toBe(
+      false,
+    );
+    // Pero sí lo es si copia más allá del título.
+    expect(
+      isCopied(
+        "La Sinfonía n.º 5 en do menor, op. 67, fue compuesta por Ludwig van Beethoven entre 1804 y 1808.",
+        fragment,
+        [title],
+      ),
+    ).toBe(true);
   });
 });
 
