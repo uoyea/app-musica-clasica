@@ -15,7 +15,8 @@
     "adminOverview": "Resumen del panel",
     "adminUsers": "Usuarios",
     "adminLogs": "Logs técnicos",
-    "search": "Buscar"
+    "search": "Buscar",
+    "adminRequests": "Peticiones de fichas"
   },
   "Languages": {
     "label": "Idioma",
@@ -39,7 +40,7 @@
       "benefits": {
         "analyse": {
           "title": "Pide cualquier obra",
-          "text": "Prepara la ficha de una obra que aún no la tiene, también con la foto de su carátula."
+          "text": "Pide la ficha de una obra que aún no la tiene, también con la foto de su carátula."
         },
         "recommendations": {
           "title": "¿Qué escucho?",
@@ -168,7 +169,9 @@
     "LOG_NOT_FOUND": "Ese log ya no existe: se borran a los 90 días.",
     "WORK_NOT_FOUND": "Esa obra no está en el catálogo.",
     "COMPOSER_NOT_FOUND": "Ese compositor no está en el catálogo.",
-    "PORTRAIT_NOT_FOUND": "Ese retrato no está disponible."
+    "PORTRAIT_NOT_FOUND": "Ese retrato no está disponible.",
+    "REQUEST_LIST_FULL": "Ya tienes el máximo de fichas pendientes. Podrás pedir otra cuando alguna deje de estar pendiente.",
+    "REQUEST_NOT_FOUND": "Esa petición ya no está pendiente. Recarga la lista."
   },
   "Legal": {
     "eyebrow": "Textos legales",
@@ -339,8 +342,7 @@
   },
   "Work": {
     "originalTitle": "Título original: {title}",
-    "by": "de <link>{composer}</link>",
-    "noSheet": "Esta obra aún no tiene ficha."
+    "by": "de <link>{composer}</link>"
   },
   "Composer": {
     "portrait": "Retrato de {name}",
@@ -390,7 +392,8 @@
       "overview": "Resumen",
       "users": "Usuarios",
       "logs": "Logs técnicos",
-      "back": "Volver a la app"
+      "back": "Volver a la app",
+      "requests": "Peticiones"
     },
     "loading": "Cargando…",
     "retry": "Reintentar",
@@ -502,6 +505,23 @@
         "none": "—",
         "note": "Se guardan 90 días. Nunca correos, nombres, IP, tokens ni el contenido de las peticiones."
       }
+    },
+    "requests": {
+      "intro": "Las fichas que piden los usuarios, primero las que quiere más gente. No se ve quién las pide.",
+      "count": "{count, plural, one {# petición} other {# peticiones}}",
+      "empty": "No hay peticiones pendientes.",
+      "people": "{count, plural, one {# persona} other {# personas}}",
+      "since": "desde {day}",
+      "status": {
+        "PENDING": "En cola",
+        "RESERVED": "Generándose",
+        "FAILED": "Fallida"
+      },
+      "discard": "Descartar",
+      "cancel": "Cancelar",
+      "confirmTitle": "¿Descartar la petición?",
+      "confirmText": "{count, plural, one {# persona la pidió: recibirá un aviso y podrá volver a pedirla.} other {# personas la pidieron: recibirán un aviso y podrán volver a pedirla.}}",
+      "discarded": "Petición descartada: «{title}». Se ha avisado a quienes la pidieron."
     }
   },
   "Scorings": {
@@ -598,5 +618,25 @@
     "REQUIEM": "Réquiem",
     "CANTATA": "Cantata",
     "SONG": "Canción"
+  },
+  "Sheet": {
+    "newEyebrow": "Ficha nueva",
+    "noneTitle": "Esta obra aún no tiene ficha",
+    "pendingEyebrow": "Pendiente",
+    "pendingTitle": "Su ficha está pendiente",
+    "noneVisitor": "Con una cuenta puedes pedirla: la preparamos con sus fuentes y te avisamos aquí dentro cuando esté lista.",
+    "pendingVisitor": "Ya se ha pedido y se preparará. Puede tardar: no hay fecha. Con una cuenta puedes pedirla también y te avisaremos.",
+    "noneListener": "Pídela y la prepararemos con sus fuentes. Puede tardar: te avisaremos aquí dentro cuando esté lista.",
+    "pendingListener": "Ya se ha pedido. Si la pides también, te avisaremos aquí dentro cuando esté lista y subirá en la cola.",
+    "ask": "Pedir la ficha",
+    "askToo": "Pedirla también",
+    "requested": "La has pedido. Puede tardar: te avisaremos aquí dentro cuando esté lista.",
+    "full": "Ya tienes {limit, number} fichas pendientes, el máximo. Podrás pedir otra cuando alguna deje de estar pendiente."
+  },
+  "Notices": {
+    "label": "Avisos",
+    "SHEET_READY": "La ficha de <link>{title}</link> ya está lista.",
+    "SHEET_DISCARDED": "No se ha podido preparar la ficha de <link>{title}</link>. Puedes volver a pedirla.",
+    "close": "Cerrar el aviso sobre «{title}»"
   }
 }

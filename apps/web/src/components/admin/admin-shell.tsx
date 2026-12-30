@@ -12,6 +12,7 @@ const SECTIONS = [
   { href: "/admin", key: "overview", icon: "grid" },
   { href: "/admin/users", key: "users", icon: "users" },
   { href: "/admin/logs", key: "logs", icon: "list" },
+  { href: "/admin/requests", key: "requests", icon: "document" },
 ] as const satisfies readonly { href: string; key: string; icon: IconName }[];
 
 /**
