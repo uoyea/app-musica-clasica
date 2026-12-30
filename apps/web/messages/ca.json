@@ -667,5 +667,56 @@
     "SHEET_READY": "La fitxa de <link>{title}</link> ja està llesta.",
     "SHEET_DISCARDED": "No s'ha pogut preparar la fitxa de <link>{title}</link>. Pots tornar a demanar-la.",
     "close": "Tancar l'avís sobre «{title}»"
+  },
+  "WorkSheet": {
+    "metaBy": "de {composer}",
+    "factsTitle": "Dades bàsiques",
+    "facts": {
+      "YEAR": "Any",
+      "PREMIERE_DATE": "Estrena",
+      "PREMIERE_PLACE": "Lloc de l'estrena",
+      "KEY": "Tonalitat",
+      "INSTRUMENTS": "Instruments",
+      "DURATION": "Durada"
+    },
+    "minutes": "uns {minutes, number} minuts",
+    "movements": "Moviments",
+    "verified": "Verificat",
+    "verifiedIn": "Verificat a <link>{source}</link>",
+    "aiText": "Redactat amb IA a partir de les fonts",
+    "aiFact": "Llegit per la IA a la Viquipèdia",
+    "aboutTitle": "L'obra",
+    "parts": {
+      "ORIGIN": "Origen i composició",
+      "PREMIERE": "Estrena i recepció",
+      "LEGACY": "Llegat"
+    },
+    "overviewTitle": "Com és",
+    "composerTitle": "Compositor",
+    "composerLink": "Vés a la pàgina de {name}",
+    "deeper": "Aprofundir",
+    "sourcesTitle": "Fonts",
+    "sourcesNote": "Els textos de la Viquipèdia i del manual Understanding Music són CC BY-SA 4.0, i els llibres són de domini públic.",
+    "lowInformation": "Aquesta obra no té article propi a les fonts: n'hi ha poca informació.",
+    "notTranslated": "Aquesta fitxa encara no està traduïda al català: la veus en castellà.",
+    "showSource": "veure la font",
+    "panelTitle": "Font",
+    "panelTitleMany": "Fonts",
+    "close": "Tanca",
+    "section": "Secció: {section}",
+    "bookBy": "{author}, {year}",
+    "license": "Llicència: {license}",
+    "open": "Obre la font",
+    "opensOutside": "s'obre fora de l'aplicació",
+    "sourceTypes": {
+      "WIKIPEDIA": "Viquipèdia",
+      "TEXTBOOK": "Manual",
+      "BOOK": "Llibre"
+    },
+    "verifiedSources": {
+      "WIKIDATA": "Wikidata",
+      "IMSLP": "IMSLP",
+      "MUSICBRAINZ": "MusicBrainz"
+    }
   }
 }

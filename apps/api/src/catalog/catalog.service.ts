@@ -18,6 +18,7 @@ import { PrismaService } from "../prisma/prisma.service.js";
 import { composerName, toWorkSummary, workTitle } from "../search/search.service.js";
 import { workSheetStatus, worksWithSheet } from "../sheets/sheet-status.js";
 import { catalogPaths } from "./catalog-files.js";
+import { loadWorkSheet } from "./work-sheet-view.js";
 import { PORTRAITS_DIR } from "./copy-store.js";
 
 /**
@@ -38,6 +39,7 @@ export class CatalogService {
     if (work === null) throw new AppException("WORK_NOT_FOUND", HttpStatus.NOT_FOUND);
     const sheetStatus = await workSheetStatus(this.prisma, work.id);
     const summary = toWorkSummary(work, locale, sheetStatus === "READY");
+    const { facts, movements, sources, sheet } = await loadWorkSheet(this.prisma, work, locale);
     return {
       code: summary.code,
       title: summary.title,
@@ -52,6 +54,10 @@ export class CatalogService {
       },
       subtitle: work.subtitle,
       sheetStatus,
+      facts,
+      movements,
+      sources,
+      sheet,
     };
   }
 

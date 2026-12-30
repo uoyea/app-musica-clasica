@@ -1,4 +1,10 @@
 import { z } from "zod";
+import {
+  SheetSourceSchema,
+  ViewFactSchema,
+  ViewMovementSchema,
+  WorkSheetViewSchema,
+} from "./sheet-view.js";
 import { type Locale, LocaleSchema } from "./locale.js";
 import { PAGE_PATHS } from "./paths.js";
 
@@ -89,6 +95,13 @@ export const WorkDetailSchema = WorkSummarySchema.omit({ slug: true }).extend({
   subtitle: z.string().nullable(),
   /** Sin decir nunca quién la ha pedido ni cuántos (F-03). */
   sheetStatus: SheetStatusSchema,
+  /** Los datos básicos guardados, con o sin ficha (specs/ficha-pagina.md). */
+  facts: z.array(ViewFactSchema),
+  movements: z.array(ViewMovementSchema),
+  /** Los documentos que citan la ficha y los datos leídos por la IA, cada uno una vez. */
+  sources: z.array(SheetSourceSchema),
+  /** Nulo salvo con la ficha hecha. */
+  sheet: WorkSheetViewSchema.nullable(),
 });
 export type WorkDetail = z.infer<typeof WorkDetailSchema>;
 

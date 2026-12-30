@@ -8,6 +8,9 @@ export const routing = defineRouting({
   // Abrir un enlace a otro idioma no cambia el de la persona: solo cuenta elegirlo (F-19).
   // La cookie la escribe el selector y la lee src/proxy.ts.
   localeCookie: false,
+  // Sin la cabecera Link de next-intl: pondría hreflang en todas las páginas, también en las que no
+  // se indexan, y con el dominio de la petición. Cada página pública los pone en sus metadatos.
+  alternateLinks: false,
   // La carpeta de cada página va en inglés; su dirección pública, en cada idioma.
   pathnames: {
     "/": "/",

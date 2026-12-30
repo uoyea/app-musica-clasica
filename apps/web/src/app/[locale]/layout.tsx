@@ -10,6 +10,7 @@ import { RegisterSw } from "@/components/register-sw";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { COLORS, APP_NAME, APP_SHORT_NAME } from "@/config/brand";
+import { readSiteUrl } from "@/config/server-env";
 import { routing } from "@/i18n/routing";
 import { THEME_SCRIPT } from "@/lib/theme";
 import "../globals.css";
@@ -27,6 +28,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!hasLocale(routing.locales, locale)) notFound();
   const t = await getTranslations({ locale, namespace: "Home" });
   return {
+    // Las direcciones canónicas y los hreflang se completan con la dirección pública.
+    metadataBase: new URL(readSiteUrl()),
     title: { default: APP_NAME[locale], template: `%s · ${APP_NAME[locale]}` },
     description: t("description"),
     icons: {

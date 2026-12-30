@@ -18,3 +18,4 @@ Un archivo por decisión, `NNNN-titulo-corto.md`, con Contexto, Decisión y Cons
 | [0012](0012-facetas-con-vocabulario-cerrado.md) | Facetas con vocabulario cerrado          | Aceptado | 2026-12-30 |
 | [0013](0013-generador-local-y-entregas.md)      | Token, reservas y entregas del generador | Aceptado | 2026-12-30 |
 | [0014](0014-programa-del-generador.md)          | Programa del generador en el PC          | Aceptado | 2026-12-30 |
+| [0015](0015-direccion-publica-y-hreflang.md)    | Dirección pública de la web y hreflang   | Aceptado | 2026-12-30 |

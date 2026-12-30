@@ -39,6 +39,9 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm build
+        env:
+          # Las páginas fijas guardan su dirección canónica al compilar (ADR 0015). Aquí solo se compila.
+          SITE_URL: http://localhost:3000
 
   integration:
     name: Integración con PostgreSQL real y cobertura

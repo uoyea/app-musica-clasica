@@ -29,6 +29,7 @@ export default defineConfig({
       timeout: 180_000,
       env: {
         API_URL,
+        SITE_URL: BASE_URL,
         LEGAL_OWNER_NAME: "Responsable de prueba",
         LEGAL_CONTACT_EMAIL: "contacto@example.test",
       },
