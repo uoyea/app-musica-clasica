@@ -10,4 +10,5 @@ export * from "./logs.js";
 export * from "./pagination.js";
 export * from "./paths.js";
 export * from "./search.js";
+export * from "./sheets.js";
 export * from "./users.js";

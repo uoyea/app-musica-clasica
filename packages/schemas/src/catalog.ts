@@ -41,6 +41,14 @@ const ComposerRefSchema = z.object({
   name: z.string(),
 });
 
+/**
+ * El estado de la ficha de una obra (F-03): sin ficha, pedida o hecha. Una petición fallida sigue
+ * «Pendiente» para el público hasta que el SuperAdmin la reintenta o la descarta.
+ */
+export const SHEET_STATUSES = ["NONE", "PENDING", "READY"] as const;
+export const SheetStatusSchema = z.enum(SHEET_STATUSES);
+export type SheetStatus = z.infer<typeof SheetStatusSchema>;
+
 export const WorkSummarySchema = z.object({
   code: ShortCodeSchema,
   slug: z.string(),
@@ -79,6 +87,8 @@ export const WorkDetailSchema = WorkSummarySchema.omit({ slug: true }).extend({
   /** La parte legible de la dirección en cada idioma: para redirigir y enlazar el otro. */
   slugs: SlugsSchema,
   subtitle: z.string().nullable(),
+  /** Sin decir nunca quién la ha pedido ni cuántos (F-03). */
+  sheetStatus: SheetStatusSchema,
 });
 export type WorkDetail = z.infer<typeof WorkDetailSchema>;
 
