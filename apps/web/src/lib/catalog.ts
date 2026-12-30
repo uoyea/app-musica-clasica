@@ -24,12 +24,17 @@ interface Schema<T> {
 /** El catálogo es público (F-02): estas peticiones no llevan la sesión. */
 
 async function getPublic<T>(url: string, schema: Schema<T>, init?: RequestInit): Promise<T> {
+  return schema.parse(await getJson(url, init));
+}
+
+/** La respuesta sin comprobar. Un error de la API sale como ApiError con su código. */
+async function getJson(url: string, init?: RequestInit): Promise<unknown> {
   const response = await fetch(url, init);
   if (!response.ok) {
     const body = ErrorResponseSchema.safeParse(await response.json().catch(() => null));
     throw new ApiError(body.success ? body.data.code : "INTERNAL_ERROR");
   }
-  return schema.parse(await response.json());
+  return response.json();
 }
 
 export interface SearchRequest {
@@ -79,9 +84,17 @@ const serverApi = () => process.env.API_URL ?? "http://localhost:3001";
 
 /** null si no existe: la página muestra «no encontrado». */
 async function getOnServer<T>(path: string, schema: Schema<T>): Promise<T | null> {
+  const url = `${serverApi()}${path}`;
   try {
     // El catálogo cambia poco: se guarda unos minutos.
-    return await getPublic(`${serverApi()}${path}`, schema, { next: { revalidate: 300 } });
+    const cached = await getJson(url, { next: { revalidate: 300 } });
+    try {
+      return schema.parse(cached);
+    } catch {
+      // Una respuesta guardada por una versión anterior de la API puede no cumplir el esquema de
+      // ahora: se pide otra vez, sin caché, en lugar de romper la página hasta que caduque.
+      return await getPublic(url, schema, { cache: "no-store" });
+    }
   } catch (error) {
     if (
       error instanceof ApiError &&
