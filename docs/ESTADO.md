@@ -38,7 +38,7 @@ Aprobado por el autor ([spec](../specs/analisis-completo.md)). El análisis movi
 
 ## Specs nuevas, pendientes de aprobar (2026-12-30)
 
-- [F-25](../specs/F-25.md) tal día como hoy y [F-26](../specs/F-26.md) obra de la semana: para después del MVP, aunque se pueden adelantar.
+- [F-26](../specs/F-26.md), obra de la semana: para después del MVP, aunque se puede adelantar.
 
 ## Siguiente
 
@@ -60,7 +60,7 @@ Para concretar al llegar a F-22 y F-17 (idea del autor, 2026-12-28). Con el camb
 
 ## Para fases posteriores al MVP
 
-- [F-24](../specs/F-24.md), viaje en el tiempo: spec aprobada el 2026-12-30, sin implementar. **Quizá se haga dentro del MVP** (nota del autor); se decide más adelante.
+- [F-24](../specs/F-24.md), viaje en el tiempo y tal día como hoy, en una sola sección (la F-25 se unió a ella): spec aprobada el 2026-12-30, sin implementar. **Quizá se haga dentro del MVP** (nota del autor); se decide más adelante.
 - F-13, previa de concierto: preparar un concierto a partir del texto o la foto de su programa. Sacada del MVP el 2026-12-24. No tiene spec. Quedó sin decidir cómo se piden las fichas de las obras del programa que no la tienen.
 - F-20, pregunta a la obra: chat que responde solo con la ficha y sus fuentes. Descartada para el MVP porque gastaría la cuota gratuita de IA en cada pregunta. No tiene spec.
 - F-21, rutas de escucha: itinerarios de 5 a 8 obras. No tiene spec.

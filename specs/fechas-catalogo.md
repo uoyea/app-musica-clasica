@@ -6,7 +6,7 @@
 
 Que la app sepa, con día, mes y año cuando se conocen, cuándo nació y murió cada compositor y cuándo se compuso, se estrenó y se publicó cada obra.
 
-Es un trabajo interno, sin pantallas ni número propio. Lo usan «Tal día como hoy» de la portada ([F-16](F-16.md)), el viaje en el tiempo ([F-24](F-24.md)), la página de efemérides ([F-25](F-25.md)) y la obra de la semana ([F-26](F-26.md)).
+Es un trabajo interno, sin pantallas ni número propio. Lo usan «Tal día como hoy» de la portada ([F-16](F-16.md)), la sección de viaje en el tiempo y tal día como hoy ([F-24](F-24.md)) y la obra de la semana ([F-26](F-26.md)).
 
 Hace falta porque hoy el catálogo solo guarda el **año** de nacimiento y de muerte de los compositores, y ninguna fecha de las obras. F-16 pide fechas exactas y no dice dónde se guardan.
 
