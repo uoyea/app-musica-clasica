@@ -13,6 +13,9 @@ models/
 # Lo genera "next dev" para sus avisos de actualización
 apps/web/AGENTS.md
 
+# Las fichas de prueba de "pnpm generator:evaluate" (F-22)
+evaluations/
+
 # Secretos: nunca se suben
 .env
 .env.*

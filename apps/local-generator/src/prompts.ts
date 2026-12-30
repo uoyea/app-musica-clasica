@@ -2,7 +2,7 @@ import {
   type ContextFragment,
   FACT_KINDS,
   type FactKind,
-  type GeneratorContext,
+  type EvaluationContext,
   type Labels,
   SHEET_CONTENT_LIMITS,
   type VerifiedFactValue,
@@ -149,7 +149,7 @@ function describeFact(value: VerifiedFactValue): string | null {
 }
 
 /** La obra y sus datos verificados, como datos para el modelo. */
-export function workData(context: GeneratorContext) {
+export function workData(context: EvaluationContext) {
   const { work } = context;
   return {
     obra: {

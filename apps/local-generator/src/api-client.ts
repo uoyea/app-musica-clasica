@@ -1,9 +1,12 @@
 import {
   ErrorResponseSchema,
+  type EvaluationContext,
+  EvaluationContextSchema,
   type GeneratorContext,
   GeneratorContextSchema,
   type Reservation,
   ReservationListSchema,
+  WikidataIdSchema,
   type SheetResult,
   type SheetResultResponse,
   SheetResultResponseSchema,
@@ -42,6 +45,11 @@ export interface GeneratorApi {
   release(reservationId: string): Promise<void>;
 }
 
+/** Lo que usa la evaluación de los modelos: solo lee, nunca reserva ni entrega (F-22). */
+export interface EvaluationApi {
+  evaluationContext(wikidataId: string): Promise<EvaluationContext>;
+}
+
 export interface HttpGeneratorApiOptions {
   baseUrl: string;
   token: string;
@@ -49,7 +57,7 @@ export interface HttpGeneratorApiOptions {
 }
 
 /** La API del generador (F-22), con el token del `.env`. El token no sale nunca en un error. */
-export class HttpGeneratorApi implements GeneratorApi {
+export class HttpGeneratorApi implements GeneratorApi, EvaluationApi {
   readonly #options: HttpGeneratorApiOptions;
 
   constructor(options: HttpGeneratorApiOptions) {
@@ -57,36 +65,46 @@ export class HttpGeneratorApi implements GeneratorApi {
   }
 
   async reserve(max: number): Promise<Reservation[]> {
-    const body = await this.#send("POST", "", { max });
+    const body = await this.#send("POST", "/reservations", { max });
     return ReservationListSchema.parse(body).items;
   }
 
   async context(reservationId: string): Promise<GeneratorContext> {
-    return GeneratorContextSchema.parse(await this.#send("GET", `/${reservationId}/context`));
+    return GeneratorContextSchema.parse(
+      await this.#send("GET", `/reservations/${reservationId}/context`),
+    );
   }
 
   async renew(reservationId: string): Promise<void> {
-    await this.#send("POST", `/${reservationId}/renew`);
+    await this.#send("POST", `/reservations/${reservationId}/renew`);
   }
 
   async deliver(reservationId: string, result: SheetResult): Promise<SheetResultResponse> {
-    const body = await this.#send("POST", `/${reservationId}/result`, result);
+    const body = await this.#send("POST", `/reservations/${reservationId}/result`, result);
     return SheetResultResponseSchema.parse(body);
   }
 
   async release(reservationId: string): Promise<void> {
-    await this.#send("DELETE", `/${reservationId}`);
+    await this.#send("DELETE", `/reservations/${reservationId}`);
+  }
+
+  async evaluationContext(wikidataId: string): Promise<EvaluationContext> {
+    // Va en la ruta: solo se admite el formato de un id de Wikidata.
+    if (!WikidataIdSchema.safeParse(wikidataId).success) {
+      throw new Error("Id de Wikidata no válido");
+    }
+    return EvaluationContextSchema.parse(await this.#send("GET", `/works/${wikidataId}/context`));
   }
 
   async #send(method: string, path: string, body?: unknown): Promise<unknown> {
-    // El id viene de la propia API, pero va en la ruta: solo se admite su formato.
-    if (path !== "" && !/^\/[0-9a-f-]{36}(\/[a-z]+)?$/.test(path)) {
+    // El id de la reserva viene de la propia API, pero va en la ruta: solo se admite su formato.
+    if (!/^\/(reservations(\/[0-9a-f-]{36}(\/[a-z]+)?)?|works\/Q\d+\/context)$/.test(path)) {
       throw new Error("Id de reserva no válido");
     }
     let response: Response;
     try {
       response = await (this.#options.fetch ?? fetch)(
-        `${this.#options.baseUrl}/api/generator/reservations${path}`,
+        `${this.#options.baseUrl}/api/generator${path}`,
         {
           method,
           headers: {

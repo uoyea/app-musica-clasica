@@ -72,4 +72,36 @@ describe("cliente de la API del generador (F-22)", () => {
     await expect(client.release("../../admin")).rejects.toThrow("Id de reserva");
     expect(calls()).toHaveLength(0);
   });
+
+  it("pide el contexto de evaluación por el id de Wikidata, sin reservar", async () => {
+    const context = {
+      depth: "STANDARD",
+      work: {
+        code: "rr40m",
+        title: "The Four Seasons",
+        titleEs: "Las cuatro estaciones",
+        titleCa: "Les quatre estacions",
+        genre: "ORCHESTRAL",
+        composer: { name: "Antonio Vivaldi", birthYear: 1678, deathYear: 1741 },
+      },
+      facts: [],
+      movements: [],
+      sourcesStatus: "OWN_ARTICLE",
+      fragments: { about: [], form: [] },
+    };
+    const { client, calls } = api(json(context), json({ code: "WORK_NOT_FOUND" }, 404));
+    expect(await client.evaluationContext("Q12016")).toEqual(context);
+    expect(calls()[0]![0]).toBe("http://localhost:3001/api/generator/works/Q12016/context");
+    expect(calls()[0]![1].method).toBe("GET");
+    await expect(client.evaluationContext("Q1")).rejects.toMatchObject({
+      constructor: ApiRejectedError,
+      code: "WORK_NOT_FOUND",
+    });
+  });
+
+  it("no pone en la ruta un id que no es de Wikidata", async () => {
+    const { client, calls } = api();
+    await expect(client.evaluationContext("../reservations")).rejects.toThrow("Wikidata");
+    expect(calls()).toHaveLength(0);
+  });
 });
