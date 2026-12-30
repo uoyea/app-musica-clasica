@@ -36,10 +36,6 @@ De las pantallas diseñadas hay que rehacer «Obra sin ficha» y «Preparando la
 
 Aprobado por el autor ([spec](../specs/analisis-completo.md)). El análisis movimiento a movimiento y la guía de escucha se hacen solo para una selección, que empieza con 50 obras. Las demás tienen ficha normal. Cambian F-02, F-03, F-05 y F-22, sin implementar en lo que toca a las fichas. El archivo `data/catalog/full-analysis.json` con la lista está por crear: hay que buscar y revisar a mano el id de Wikidata de 11 obras.
 
-## Specs nuevas, pendientes de aprobar (2026-12-30)
-
-- [F-26](../specs/F-26.md), obra de la semana: para después del MVP, aunque se puede adelantar.
-
 ## Siguiente
 
 Todas las specs del MVP están aprobadas. La última, la de [fechas del catálogo](../specs/fechas-catalogo.md) (2026-12-30), sin implementar: la necesita «Tal día como hoy» de F-16. El [modo concierto](../specs/F-27.md) (F-27) entra en el MVP (2026-12-30), justo después de las fichas y la guía de escucha.
@@ -60,6 +56,7 @@ Para concretar al llegar a F-22 y F-17 (idea del autor, 2026-12-28). Con el camb
 
 ## Para fases posteriores al MVP
 
+- [F-26](../specs/F-26.md), obra de la semana: spec aprobada el 2026-12-30, sin implementar. Sustituirá a la obra del día de F-16. La pone el SuperAdmin a mano desde su panel, o la elige la IA de forma automática. Cómo elige la IA se concreta al implementarla.
 - [F-24](../specs/F-24.md), viaje en el tiempo y tal día como hoy, en una sola sección (la F-25 se unió a ella): spec aprobada el 2026-12-30, sin implementar. **Quizá se haga dentro del MVP** (nota del autor); se decide más adelante.
 - F-13, previa de concierto: preparar un concierto a partir del texto o la foto de su programa. Sacada del MVP el 2026-12-24. No tiene spec. Quedó sin decidir cómo se piden las fichas de las obras del programa que no la tienen.
 - F-20, pregunta a la obra: chat que responde solo con la ficha y sus fuentes. Descartada para el MVP porque gastaría la cuota gratuita de IA en cada pregunta. No tiene spec.
